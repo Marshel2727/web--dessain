@@ -36,16 +36,16 @@ export interface AdminOverviewPanelProps {
 const ARCHIVAL_EASE = [0.22, 1, 0.36, 1] as const;
 
 const ARCHIVE_STATUS_COLORS: Record<ArchiveItem["digitizedStatus"], string> = {
-  "Tersedia Digital": "#143A3B",
-  "Proses Alih Media": "#B4692D",
-  "Akses Terbatas (Fisik)": "#8C8578",
+  "Tersedia Digital": "#1F3A34",
+  "Proses Alih Media": "#B08D57",
+  "Akses Terbatas (Fisik)": "#6B675E",
 };
 
 const STAGE_BADGE_MAP: Record<1 | 2 | 3 | 4, string> = {
-  1: "bg-[#EDF3F8] text-[#1F4769] border-[#B7CCE0]",
-  2: "bg-[#F7EDE3] text-[#8C4E1D] border-[#E3C5AB]",
-  3: "bg-[#E8F0EF] text-[#143A3B] border-[#B3CCC9]",
-  4: "bg-[#E9F3EE] text-[#1A5236] border-[#B4D6C4]",
+  1: "bg-[#EFE6D3] text-[#2C4C45] border-[#D3C6AE]",
+  2: "bg-[#F3EBD9] text-[#7A5E33] border-[#D9BF8E]",
+  3: "bg-[#E6EFEA] text-[#1F3A34] border-[#B6C9C2]",
+  4: "bg-[#E6F0E8] text-[#285A3D] border-[#B6D4BE]",
 };
 
 function useCountUp(target: number, durationMs = 420): number {
@@ -128,10 +128,10 @@ export function AdminOverviewPanel({
         ratio: kpis.total > 0 ? 100 : 0,
         subtitle: "Tersinkron dengan portal publik",
         icon: FileText,
-        iconBg: "bg-[#E8F0EF]",
-        iconColor: "text-[#143A3B]",
-        valueColor: "text-[#1C1B18]",
-        barColor: "#143A3B",
+        iconBg: "bg-[#E6EFEA]",
+        iconColor: "text-[#1F3A34]",
+        valueColor: "text-[#2A2A28]",
+        barColor: "#1F3A34",
         onClick: () => onNavigateRequests?.("all"),
       },
       {
@@ -141,10 +141,10 @@ export function AdminOverviewPanel({
         ratio: safeRatio(kpis.waiting),
         subtitle: "Tahap 1 · Baru diajukan",
         icon: Clock,
-        iconBg: "bg-[#EDF3F8]",
-        iconColor: "text-[#2B5B84]",
-        valueColor: "text-[#2B5B84]",
-        barColor: "#2B5B84",
+        iconBg: "bg-[#EFE6D3]",
+        iconColor: "text-[#2C4C45]",
+        valueColor: "text-[#2C4C45]",
+        barColor: "#2C4C45",
         onClick: () => onNavigateRequests?.(1),
       },
       {
@@ -154,10 +154,10 @@ export function AdminOverviewPanel({
         ratio: safeRatio(kpis.processing),
         subtitle: "Tahap 2–3 · Sedang diproses",
         icon: Layers,
-        iconBg: "bg-[#F7EDE3]",
-        iconColor: "text-[#B4692D]",
-        valueColor: "text-[#B4692D]",
-        barColor: "#B4692D",
+        iconBg: "bg-[#F3EBD9]",
+        iconColor: "text-[#B08D57]",
+        valueColor: "text-[#7A5E33]",
+        barColor: "#B08D57",
         onClick: () => onNavigateRequests?.("processing"),
       },
       {
@@ -167,10 +167,10 @@ export function AdminOverviewPanel({
         ratio: safeRatio(kpis.completed),
         subtitle: "Tahap 4 · Siap diunduh pemohon",
         icon: CheckCircle2,
-        iconBg: "bg-[#E9F3EE]",
-        iconColor: "text-[#246A47]",
-        valueColor: "text-[#246A47]",
-        barColor: "#246A47",
+        iconBg: "bg-[#E6F0E8]",
+        iconColor: "text-[#3F7D58]",
+        valueColor: "text-[#3F7D58]",
+        barColor: "#3F7D58",
         onClick: () => onNavigateRequests?.(4),
       },
     ];
@@ -253,11 +253,11 @@ export function AdminOverviewPanel({
               <button
                 type="button"
                 onClick={card.onClick}
-                className="w-full h-full text-left bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#CFC8B8] hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#143A3B]/20 cursor-pointer flex flex-col justify-between"
+                className="w-full h-full text-left bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D3C6AE] hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A34]/20 cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#5F5B52]">
+                    <span className="text-xs font-medium text-[#6B675E]">
                       {card.label}
                     </span>
                     <span
@@ -273,18 +273,18 @@ export function AdminOverviewPanel({
                     >
                       {card.value}
                     </p>
-                    <span className="font-mono text-[11px] font-semibold text-[#5F5B52] tabular-nums">
+                    <span className="font-mono text-[11px] font-semibold text-[#6B675E] tabular-nums">
                       {card.ratio}%
                     </span>
                   </div>
 
-                  <p className="mt-1 text-[11px] text-[#5F5B52]">
+                  <p className="mt-1 text-[11px] text-[#6B675E]">
                     {card.subtitle}
                   </p>
                 </div>
 
                 {/* Mini Ratio Progress Bar */}
-                <div className="mt-3.5 h-1.5 w-full rounded-full bg-[#EFECE4] overflow-hidden">
+                <div className="mt-3.5 h-1.5 w-full rounded-full bg-[#EFE6D3] overflow-hidden">
                   <motion.div
                     className="h-full rounded-full"
                     style={{ backgroundColor: card.barColor }}
@@ -305,13 +305,13 @@ export function AdminOverviewPanel({
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-5">
+        <div className="lg:col-span-7 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="font-serif text-lg font-bold text-[#1C1B18]">
+              <h2 className="font-serif text-lg font-bold text-[#1F3A34]">
                 Distribusi Permohonan per Layanan
               </h2>
-              <p className="text-xs text-[#5F5B52]">
+              <p className="text-xs text-[#6B675E]">
                 Jumlah berkas aktif berdasarkan kode layanan LADS
               </p>
             </div>
@@ -325,29 +325,29 @@ export function AdminOverviewPanel({
                 >
                   <CartesianGrid
                     strokeDasharray="3 3"
-                    stroke="#E4DFD3"
+                    stroke="#E3DACA"
                     vertical={false}
                   />
                   <XAxis
                     dataKey="code"
-                    tick={{ fill: "#5F5B52", fontSize: 11 }}
-                    axisLine={{ stroke: "#E4DFD3" }}
+                    tick={{ fill: "#6B675E", fontSize: 11 }}
+                    axisLine={{ stroke: "#E3DACA" }}
                     tickLine={false}
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: "#5F5B52", fontSize: 11 }}
+                    tick={{ fill: "#6B675E", fontSize: 11 }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: "#F7F5F0" }}
+                    cursor={{ fill: "#F6F1E7" }}
                     contentStyle={{
-                      backgroundColor: "#FFFFFF",
-                      border: "1px solid #CFC8B8",
+                      backgroundColor: "#FFFDF8",
+                      border: "1px solid #D3C6AE",
                       borderRadius: "8px",
                       fontSize: "12px",
-                      color: "#1C1B18",
+                      color: "#2A2A28",
                     }}
                     formatter={(value) => [`${value} berkas`, "Permohonan"]}
                     labelFormatter={(_label, payload) =>
@@ -356,7 +356,7 @@ export function AdminOverviewPanel({
                   />
                   <Bar
                     dataKey="jumlah"
-                    fill="#143A3B"
+                    fill="#1F3A34"
                     radius={[5, 5, 0, 0]}
                     maxBarSize={42}
                     isAnimationActive={!prefersReducedMotion}
@@ -365,17 +365,17 @@ export function AdminOverviewPanel({
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full w-full rounded-lg bg-[#F7F5F0] animate-pulse" />
+              <div className="h-full w-full rounded-lg bg-[#F6F1E7] animate-pulse" />
             )}
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <h2 className="font-serif text-lg font-bold text-[#1C1B18]">
+            <h2 className="font-serif text-lg font-bold text-[#1F3A34]">
               Status Digitalisasi Arsip
             </h2>
-            <p className="text-xs text-[#5F5B52]">
+            <p className="text-xs text-[#6B675E]">
               Total {archives.length} khazanah terdaftar di katalog
             </p>
           </div>
@@ -404,11 +404,11 @@ export function AdminOverviewPanel({
                     <Tooltip
                       wrapperStyle={{ zIndex: 20 }}
                       contentStyle={{
-                        backgroundColor: "#FFFFFF",
-                        border: "1px solid #CFC8B8",
+                        backgroundColor: "#FFFDF8",
+                        border: "1px solid #D3C6AE",
                         borderRadius: "8px",
                         fontSize: "12px",
-                        color: "#1C1B18",
+                        color: "#2A2A28",
                       }}
                     />
                   </PieChart>
@@ -416,33 +416,33 @@ export function AdminOverviewPanel({
 
                 {/* Centered Donut Metric Overlay */}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="font-serif text-2xl font-bold leading-none text-[#1C1B18] tabular-nums">
+                  <span className="font-serif text-2xl font-bold leading-none text-[#2A2A28] tabular-nums">
                     {archives.length}
                   </span>
-                  <span className="mt-1 font-mono text-[10px] font-semibold text-[#143A3B] tabular-nums">
+                  <span className="mt-1 font-mono text-[10px] font-semibold text-[#1F3A34] tabular-nums">
                     {digitalPercent}% Digital
                   </span>
                 </div>
               </>
             ) : (
-              <div className="h-full w-full rounded-lg bg-[#F7F5F0] animate-pulse" />
+              <div className="h-full w-full rounded-lg bg-[#F6F1E7] animate-pulse" />
             )}
           </div>
 
-          <div className="space-y-1.5 pt-2 border-t border-[#E4DFD3]">
+          <div className="space-y-1.5 pt-2 border-t border-[#E3DACA]">
             {archiveStatusData.map((item) => (
               <div
                 key={item.name}
                 className="flex items-center justify-between text-xs"
               >
-                <span className="inline-flex items-center gap-2 text-[#1C1B18]">
+                <span className="inline-flex items-center gap-2 text-[#2A2A28]">
                   <span
                     className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: item.color }}
                   />
                   {item.name}
                 </span>
-                <span className="font-mono font-semibold text-[#1C1B18] tabular-nums">
+                <span className="font-mono font-semibold text-[#2A2A28] tabular-nums">
                   {item.value}
                 </span>
               </div>
@@ -452,13 +452,13 @@ export function AdminOverviewPanel({
       </div>
 
       {/* Latest Queue */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-5">
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
-            <h2 className="font-serif text-lg font-bold text-[#1C1B18]">
+            <h2 className="font-serif text-lg font-bold text-[#1F3A34]">
               Antrean Permohonan Terbaru
             </h2>
-            <p className="text-xs text-[#5F5B52]">
+            <p className="text-xs text-[#6B675E]">
               Permohonan aktif diprioritaskan untuk mempercepat verifikasi
               tahap berikutnya
             </p>
@@ -467,14 +467,14 @@ export function AdminOverviewPanel({
           <button
             type="button"
             onClick={() => onNavigateRequests?.("all")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E4DFD3] bg-[#F7F5F0] hover:bg-[#EFECE4] hover:border-[#CFC8B8] text-xs font-semibold text-[#143A3B] transition-all active:scale-[0.98] cursor-pointer shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3DACA] bg-[#F6F1E7] hover:bg-[#EFE6D3] hover:border-[#D3C6AE] text-xs font-semibold text-[#1F3A34] transition-all active:scale-[0.98] cursor-pointer shrink-0 self-start sm:self-auto"
           >
             <span>Lihat Semua Antrean</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="divide-y divide-[#E4DFD3]">
+        <div className="divide-y divide-[#E3DACA]">
           {recentQueue.map((record) => {
             const stageTitle =
               record.stages.find((s) => s.step === record.currentStep)?.title ??
@@ -482,11 +482,11 @@ export function AdminOverviewPanel({
             return (
               <div
                 key={record.receiptNumber}
-                className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F7F5F0]/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                className="py-3 px-2 -mx-2 rounded-lg hover:bg-[#F6F1E7]/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-[#1C1B18]">
+                    <span className="font-mono text-xs font-bold text-[#2A2A28]">
                       {record.receiptNumber}
                     </span>
                     <span
@@ -497,9 +497,9 @@ export function AdminOverviewPanel({
                       Tahap {record.currentStep}/4 · {stageTitle}
                     </span>
                   </div>
-                  <p className="text-sm font-medium text-[#1C1B18] mt-1 truncate">
+                  <p className="text-sm font-medium text-[#2A2A28] mt-1 truncate">
                     {record.applicantName} ·{" "}
-                    <span className="text-[#5F5B52] font-normal">
+                    <span className="text-[#6B675E] font-normal">
                       {record.serviceName}
                     </span>
                   </p>
@@ -508,7 +508,7 @@ export function AdminOverviewPanel({
                 <button
                   type="button"
                   onClick={() => onInspectReceipt(record.receiptNumber)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EFECE4] hover:bg-[#143A3B] text-[#1C1B18] hover:text-white text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer shrink-0 self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#EFE6D3] hover:bg-[#1F3A34] text-[#2A2A28] hover:text-white text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer shrink-0 self-start sm:self-auto"
                 >
                   <span>Tinjau</span>
                   <ArrowRight className="w-3.5 h-3.5" />

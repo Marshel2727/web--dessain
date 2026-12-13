@@ -251,21 +251,21 @@ export function AdminDocsFaqPanel({
   return (
     <div className="space-y-5">
       {/* 2-Sub-Tab Switcher */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-1.5 inline-flex flex-wrap items-center gap-1 shadow-[0_1px_2px_rgba(28,27,24,0.03)]">
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-1.5 inline-flex flex-wrap items-center gap-1 shadow-[0_1px_2px_rgba(31,58,52,0.03)]">
         <button
           type="button"
           onClick={() => setActiveSubTab("templates")}
           className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] ${
             activeSubTab === "templates"
               ? "text-white"
-              : "text-[#5F5B52] hover:bg-[#EFECE4]/70 hover:text-[#1C1B18]"
+              : "text-[#6B675E] hover:bg-[#EFE6D3]/70 hover:text-[#2A2A28]"
           }`}
         >
           {activeSubTab === "templates" && (
             <motion.span
               layoutId="admin-docs-subtab"
               transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-              className="absolute inset-0 rounded-lg bg-[#143A3B]"
+              className="absolute inset-0 rounded-lg bg-[#1F3A34]"
             />
           )}
           <span className="relative z-10 inline-flex items-center gap-2">
@@ -280,14 +280,14 @@ export function AdminDocsFaqPanel({
           className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] ${
             activeSubTab === "faqs"
               ? "text-white"
-              : "text-[#5F5B52] hover:bg-[#EFECE4]/70 hover:text-[#1C1B18]"
+              : "text-[#6B675E] hover:bg-[#EFE6D3]/70 hover:text-[#2A2A28]"
           }`}
         >
           {activeSubTab === "faqs" && (
             <motion.span
               layoutId="admin-docs-subtab"
               transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-              className="absolute inset-0 rounded-lg bg-[#143A3B]"
+              className="absolute inset-0 rounded-lg bg-[#1F3A34]"
             />
           )}
           <span className="relative z-10 inline-flex items-center gap-2">
@@ -310,7 +310,7 @@ export function AdminDocsFaqPanel({
             /* Sub-Tab 1: Template Dokumen */
             <div className="space-y-4">
               {/* Format Filter & Add Bar */}
-              <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {FORMAT_FILTERS.map((format) => {
                     const active = formatFilter === format;
@@ -322,8 +322,8 @@ export function AdminDocsFaqPanel({
                         onClick={() => setFormatFilter(format)}
                         className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] ${
                           active
-                            ? "text-white border-[#143A3B]"
-                            : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18] hover:border-[#CFC8B8]"
+                            ? "text-white border-[#1F3A34]"
+                            : "bg-[#F6F1E7] text-[#6B675E] border-[#E3DACA] hover:text-[#2A2A28] hover:border-[#D3C6AE]"
                         }`}
                       >
                         {active && (
@@ -333,14 +333,14 @@ export function AdminDocsFaqPanel({
                               duration: 0.2,
                               ease: EDITORIAL_EASE,
                             }}
-                            className="absolute inset-0 rounded-[7px] bg-[#143A3B]"
+                            className="absolute inset-0 rounded-[7px] bg-[#1F3A34]"
                           />
                         )}
                         <span className="relative z-10 inline-flex items-center gap-1.5">
                           <span>{format}</span>
                           <span
                             className={`font-mono text-[10px] tabular-nums ${
-                              active ? "text-[#E4DFD3]" : "text-[#5F5B52]/80"
+                              active ? "text-[#E3DACA]" : "text-[#6B675E]/80"
                             }`}
                           >
                             ({count})
@@ -354,7 +354,7 @@ export function AdminDocsFaqPanel({
                 <button
                   type="button"
                   onClick={openAddTemplateModal}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Tambah Template</span>
@@ -362,24 +362,24 @@ export function AdminDocsFaqPanel({
               </div>
 
               {/* Templates Table */}
-              <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#E4DFD3] flex items-center justify-between gap-3">
+              <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E3DACA] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <FolderDown className="w-4 h-4 text-[#143A3B]" />
-                    <h2 className="font-serif text-base font-bold text-[#1C1B18]">
+                    <FolderDown className="w-4 h-4 text-[#1F3A34]" />
+                    <h2 className="font-serif text-base font-bold text-[#1F3A34]">
                       Daftar Template Dokumen ({filteredTemplates.length})
                     </h2>
                   </div>
-                  <span className="text-xs text-[#5F5B52] hidden sm:inline">
+                  <span className="text-xs text-[#6B675E] hidden sm:inline">
                     Tersedia untuk diunduh pada halaman publik{" "}
-                    <span className="font-mono text-[#143A3B]">/unduhan</span>
+                    <span className="font-mono text-[#1F3A34]">/unduhan</span>
                   </span>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-[#EFECE4]/70 border-b border-[#E4DFD3] text-[11px] font-mono uppercase tracking-wider text-[#5F5B52]">
+                      <tr className="bg-[#EFE6D3]/70 border-b border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
                         <th className="py-3 px-4">Format &amp; Ukuran</th>
                         <th className="py-3 px-4">Judul Template</th>
                         <th className="py-3 px-4">Kategori</th>
@@ -389,7 +389,7 @@ export function AdminDocsFaqPanel({
                     </thead>
                     <tbody
                       key={formatFilter}
-                      className="divide-y divide-[#E4DFD3] text-sm"
+                      className="divide-y divide-[#E3DACA] text-sm"
                     >
                       {filteredTemplates.map((doc, index) => {
                         const isPdf = doc.format === "PDF";
@@ -403,15 +403,15 @@ export function AdminDocsFaqPanel({
                               delay: Math.min(index * 0.02, 0.12),
                               ease: EDITORIAL_EASE,
                             }}
-                            className="hover:bg-[#F7F5F0]/70 transition-colors"
+                            className="hover:bg-[#F6F1E7]/70 transition-colors"
                           >
                             <td className="py-3.5 px-4 whitespace-nowrap align-top">
                               <div className="flex items-center gap-2">
                                 <span
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${
                                     isPdf
-                                      ? "bg-[#F7EDE3] text-[#945421] border-[#E3C5AB]"
-                                      : "bg-[#EDF3F8] text-[#1F4769] border-[#B7CCE0]"
+                                      ? "bg-[#F3EBD9] text-[#7A5E33] border-[#D9BF8E]"
+                                      : "bg-[#EFE6D3] text-[#2C4C45] border-[#D3C6AE]"
                                   }`}
                                 >
                                   {isPdf ? (
@@ -421,25 +421,25 @@ export function AdminDocsFaqPanel({
                                   )}
                                   {doc.format}
                                 </span>
-                                <span className="font-mono text-xs text-[#5F5B52] tabular-nums">
+                                <span className="font-mono text-xs text-[#6B675E] tabular-nums">
                                   {doc.fileSize}
                                 </span>
                               </div>
                             </td>
                             <td className="py-3.5 px-4 align-top">
-                              <p className="font-semibold text-[#1C1B18] leading-snug">
+                              <p className="font-semibold text-[#2A2A28] leading-snug">
                                 {doc.title}
                               </p>
-                              <p className="text-xs text-[#5F5B52] mt-0.5 line-clamp-2">
+                              <p className="text-xs text-[#6B675E] mt-0.5 line-clamp-2">
                                 {doc.description}
                               </p>
                             </td>
                             <td className="py-3.5 px-4 whitespace-nowrap align-top">
-                              <span className="inline-flex px-2.5 py-1 rounded-md bg-[#EFECE4] border border-[#E4DFD3] text-xs font-medium text-[#1C1B18]">
+                              <span className="inline-flex px-2.5 py-1 rounded-md bg-[#EFE6D3] border border-[#E3DACA] text-xs font-medium text-[#2A2A28]">
                                 {doc.category}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-xs text-[#5F5B52] align-top">
+                            <td className="py-3.5 px-4 font-mono text-xs text-[#6B675E] align-top">
                               {doc.fileName}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
@@ -451,7 +451,7 @@ export function AdminDocsFaqPanel({
                                     item: doc,
                                   })
                                 }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3C5AB] bg-[#F7EDE3]/70 hover:bg-[#F7EDE3] text-[#945421] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>Hapus</span>
@@ -465,7 +465,7 @@ export function AdminDocsFaqPanel({
                         <tr>
                           <td
                             colSpan={5}
-                            className="py-10 px-4 text-center text-sm text-[#5F5B52]"
+                            className="py-10 px-4 text-center text-sm text-[#6B675E]"
                           >
                             Tidak ada templat pada filter format {formatFilter}.
                           </td>
@@ -480,7 +480,7 @@ export function AdminDocsFaqPanel({
             /* Sub-Tab 2: Panduan FAQ */
             <div className="space-y-4">
               {/* Category Filter & Add Bar */}
-              <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {FAQ_FILTERS.map((cat) => {
                     const active = faqFilter === cat;
@@ -492,8 +492,8 @@ export function AdminDocsFaqPanel({
                         onClick={() => setFaqFilter(cat)}
                         className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] ${
                           active
-                            ? "text-white border-[#143A3B]"
-                            : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18] hover:border-[#CFC8B8]"
+                            ? "text-white border-[#1F3A34]"
+                            : "bg-[#F6F1E7] text-[#6B675E] border-[#E3DACA] hover:text-[#2A2A28] hover:border-[#D3C6AE]"
                         }`}
                       >
                         {active && (
@@ -503,14 +503,14 @@ export function AdminDocsFaqPanel({
                               duration: 0.2,
                               ease: EDITORIAL_EASE,
                             }}
-                            className="absolute inset-0 rounded-[7px] bg-[#143A3B]"
+                            className="absolute inset-0 rounded-[7px] bg-[#1F3A34]"
                           />
                         )}
                         <span className="relative z-10 inline-flex items-center gap-1.5">
                           <span>{cat}</span>
                           <span
                             className={`font-mono text-[10px] tabular-nums ${
-                              active ? "text-[#E4DFD3]" : "text-[#5F5B52]/80"
+                              active ? "text-[#E3DACA]" : "text-[#6B675E]/80"
                             }`}
                           >
                             ({count})
@@ -524,7 +524,7 @@ export function AdminDocsFaqPanel({
                 <button
                   type="button"
                   onClick={openAddFaqModal}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Tambah FAQ</span>
@@ -543,16 +543,16 @@ export function AdminDocsFaqPanel({
                       delay: Math.min(index * 0.025, 0.14),
                       ease: EDITORIAL_EASE,
                     }}
-                    className="bg-[#FFFFFF] border border-[#E4DFD3] hover:border-[#CFC8B8] rounded-xl p-5 transition-colors flex flex-col md:flex-row md:items-start justify-between gap-4"
+                    className="bg-[#FFFDF8] border border-[#E3DACA] hover:border-[#D3C6AE] rounded-xl p-5 transition-colors flex flex-col md:flex-row md:items-start justify-between gap-4"
                   >
                     <div className="min-w-0 flex-1 space-y-1.5">
-                      <span className="inline-flex px-2.5 py-0.5 rounded-md bg-[#F7EDE3] border border-[#E3C5AB] text-[11px] font-semibold uppercase tracking-wide text-[#945421]">
+                      <span className="inline-flex px-2.5 py-0.5 rounded-md bg-[#F3EBD9] border border-[#D9BF8E] text-[11px] font-semibold uppercase tracking-wide text-[#7A5E33]">
                         {faq.category}
                       </span>
-                      <h3 className="font-serif text-base font-bold text-[#1C1B18] leading-snug">
+                      <h3 className="font-serif text-base font-bold text-[#1F3A34] leading-snug">
                         {faq.question}
                       </h3>
-                      <p className="text-sm text-[#5F5B52] leading-relaxed line-clamp-2">
+                      <p className="text-sm text-[#6B675E] leading-relaxed line-clamp-2">
                         {faq.answer}
                       </p>
                     </div>
@@ -561,9 +561,9 @@ export function AdminDocsFaqPanel({
                       <button
                         type="button"
                         onClick={() => openEditFaqModal(faq)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:bg-[#EFECE4] text-[#1C1B18] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#EFE6D3] text-[#2A2A28] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                       >
-                        <Pencil className="w-3.5 h-3.5 text-[#143A3B]" />
+                        <Pencil className="w-3.5 h-3.5 text-[#1F3A34]" />
                         <span>Edit</span>
                       </button>
                       <button
@@ -571,7 +571,7 @@ export function AdminDocsFaqPanel({
                         onClick={() =>
                           setConfirmDelete({ kind: "faq", item: faq })
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3C5AB] bg-[#F7EDE3]/70 hover:bg-[#F7EDE3] text-[#945421] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Hapus</span>
@@ -585,7 +585,7 @@ export function AdminDocsFaqPanel({
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-                    className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-8 text-center text-sm text-[#5F5B52]"
+                    className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-8 text-center text-sm text-[#6B675E]"
                   >
                     Belum ada panduan FAQ untuk kategori {faqFilter}.
                   </motion.div>
@@ -602,7 +602,7 @@ export function AdminDocsFaqPanel({
         onClose={() => setTemplateModalOpen(false)}
         title="Tambah Template Dokumen"
         subtitle="Formulir siap unduh akan langsung tampil di halaman /unduhan"
-        icon={<FolderDown className="w-4 h-4 text-[#143A3B]" />}
+        icon={<FolderDown className="w-4 h-4 text-[#1F3A34]" />}
         maxWidthClassName="max-w-lg"
         ariaLabel="Tambah Template Dokumen"
       >
@@ -610,7 +610,7 @@ export function AdminDocsFaqPanel({
           <div>
             <label
               htmlFor="tpl-title-input"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Judul Template *
             </label>
@@ -621,7 +621,7 @@ export function AdminDocsFaqPanel({
               value={tplTitle}
               onChange={(e) => setTplTitle(e.target.value)}
               placeholder="Contoh: Formulir Peminjaman Mikrofilm Arsip"
-              className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -629,7 +629,7 @@ export function AdminDocsFaqPanel({
             <div>
               <label
                 htmlFor="tpl-format-select"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Format
               </label>
@@ -639,7 +639,7 @@ export function AdminDocsFaqPanel({
                 onChange={(e) =>
                   setTplFormat(e.target.value as TemplateDocument["format"])
                 }
-                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs font-semibold text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] font-mono text-xs font-semibold text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
               >
                 <option value="PDF">PDF</option>
                 <option value="DOCX">DOCX</option>
@@ -649,7 +649,7 @@ export function AdminDocsFaqPanel({
             <div>
               <label
                 htmlFor="tpl-size-input"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Ukuran File *
               </label>
@@ -660,14 +660,14 @@ export function AdminDocsFaqPanel({
                 value={tplFileSize}
                 onChange={(e) => setTplFileSize(e.target.value)}
                 placeholder="250 KB"
-                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] font-mono text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
 
             <div>
               <label
                 htmlFor="tpl-category-select"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Kategori
               </label>
@@ -675,7 +675,7 @@ export function AdminDocsFaqPanel({
                 id="tpl-category-select"
                 value={tplCategory}
                 onChange={(e) => setTplCategory(e.target.value)}
-                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
               >
                 {TEMPLATE_CATEGORY_OPTIONS.map((cat) => (
                   <option key={cat} value={cat}>
@@ -689,7 +689,7 @@ export function AdminDocsFaqPanel({
           <div>
             <label
               htmlFor="tpl-desc-input"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Deskripsi *
             </label>
@@ -700,14 +700,14 @@ export function AdminDocsFaqPanel({
               value={tplDescription}
               onChange={(e) => setTplDescription(e.target.value)}
               placeholder="Penjelasan singkat kegunaan formulir bagi pemohon..."
-              className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full p-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
           <div>
             <label
               htmlFor="tpl-sample-input"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Isi Contoh (Untuk Unduhan Simulasi)
             </label>
@@ -717,7 +717,7 @@ export function AdminDocsFaqPanel({
               value={tplSampleContent}
               onChange={(e) => setTplSampleContent(e.target.value)}
               placeholder="Konten teks yang akan diunduh saat pengguna menekan tombol Unduh..."
-              className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full p-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] font-mono text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -725,13 +725,13 @@ export function AdminDocsFaqPanel({
             <button
               type="button"
               onClick={() => setTemplateModalOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg border border-[#D3C6AE] text-xs font-semibold text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#F6F1E7] transition-colors cursor-pointer active:scale-[0.98]"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
             >
               Simpan Template
             </button>
@@ -748,7 +748,7 @@ export function AdminDocsFaqPanel({
         }}
         title={editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}
         subtitle="Perubahan panduan langsung tampil pada bagian FAQ di halaman /faq"
-        icon={<HelpCircle className="w-4 h-4 text-[#B4692D]" />}
+        icon={<HelpCircle className="w-4 h-4 text-[#B08D57]" />}
         maxWidthClassName="max-w-lg"
         ariaLabel={editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}
       >
@@ -756,7 +756,7 @@ export function AdminDocsFaqPanel({
           <div>
             <label
               htmlFor="faq-category-select"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Kategori FAQ
             </label>
@@ -766,7 +766,7 @@ export function AdminDocsFaqPanel({
               onChange={(e) =>
                 setFaqCategory(e.target.value as FaqItem["category"])
               }
-              className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs font-medium text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs font-medium text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
             >
               {FAQ_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -779,7 +779,7 @@ export function AdminDocsFaqPanel({
           <div>
             <label
               htmlFor="faq-question-input"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Pertanyaan *
             </label>
@@ -790,14 +790,14 @@ export function AdminDocsFaqPanel({
               value={faqQuestion}
               onChange={(e) => setFaqQuestion(e.target.value)}
               placeholder="Contoh: Bagaimana prosedur legalisasi arsip foto sejarah?"
-              className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
           <div>
             <label
               htmlFor="faq-answer-input"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Jawaban *
             </label>
@@ -808,7 +808,7 @@ export function AdminDocsFaqPanel({
               value={faqAnswer}
               onChange={(e) => setFaqAnswer(e.target.value)}
               placeholder="Tuliskan penjelasan resmi yang ringkas dan mudah dipahami pemohon..."
-              className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full p-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -819,13 +819,13 @@ export function AdminDocsFaqPanel({
                 setFaqModalOpen(false);
                 setEditingFaq(null);
               }}
-              className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg border border-[#D3C6AE] text-xs font-semibold text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#F6F1E7] transition-colors cursor-pointer active:scale-[0.98]"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
             >
               {editingFaq ? "Simpan Perubahan" : "Simpan FAQ"}
             </button>

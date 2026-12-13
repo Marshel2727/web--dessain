@@ -41,10 +41,10 @@ const STAGE_FILTERS: Array<{ label: string; value: AdminStageFilter }> = [
 ];
 
 const STAGE_BADGE_MAP: Record<1 | 2 | 3 | 4, string> = {
-  1: "bg-[#EDF3F8] text-[#1F4769] border-[#B7CCE0]",
-  2: "bg-[#F7EDE3] text-[#8C4E1D] border-[#E3C5AB]",
-  3: "bg-[#E8F0EF] text-[#143A3B] border-[#B3CCC9]",
-  4: "bg-[#E9F3EE] text-[#1A5236] border-[#B4D6C4]",
+  1: "bg-[#EFE6D3] text-[#2C4C45] border-[#D3C6AE]",
+  2: "bg-[#F3EBD9] text-[#7A5E33] border-[#D9BF8E]",
+  3: "bg-[#E6EFEA] text-[#1F3A34] border-[#B6C9C2]",
+  4: "bg-[#E6F0E8] text-[#285A3D] border-[#B6D4BE]",
 };
 
 export function AdminRequestsPanel({
@@ -148,11 +148,11 @@ export function AdminRequestsPanel({
   return (
     <div className="space-y-5">
       {/* Filter & Search Bar */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div
           role="tablist"
           aria-label="Filter tahap permohonan"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#F7F5F0] border border-[#E4DFD3]"
+          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#F6F1E7] border border-[#E3DACA]"
         >
           {STAGE_FILTERS.map((item) => {
             const active = stageFilter === item.value;
@@ -167,21 +167,21 @@ export function AdminRequestsPanel({
                 className={`relative px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   active
                     ? "text-white"
-                    : "text-[#5F5B52] hover:text-[#1C1B18]"
+                    : "text-[#6B675E] hover:text-[#2A2A28]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="admin-requests-stage-filter"
                     transition={{ duration: 0.2, ease: ARCHIVAL_EASE }}
-                    className="absolute inset-0 rounded-md bg-[#143A3B] shadow-[0_1px_2px_rgba(20,58,59,0.2)]"
+                    className="absolute inset-0 rounded-md bg-[#1F3A34] shadow-[0_1px_2px_rgba(31,58,52,0.2)]"
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1">
                   <span>{item.label}</span>
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? "text-[#D4E2E1]" : "text-[#5F5B52]"
+                      active ? "text-[#DCE5DF]" : "text-[#6B675E]"
                     }`}
                   >
                     ({count})
@@ -193,21 +193,21 @@ export function AdminRequestsPanel({
         </div>
 
         <div className="relative w-full lg:w-72">
-          <Search className="w-4 h-4 text-[#5F5B52] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#6B675E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari no. resi atau pemohon..."
             aria-label="Cari permohonan"
-            className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F7F5F0] border border-[#CFC8B8] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F6F1E7] border border-[#D3C6AE] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Hapus pencarian"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#5F5B52] hover:text-[#1C1B18] cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#6B675E] hover:text-[#2A2A28] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -218,12 +218,12 @@ export function AdminRequestsPanel({
       {/* Desktop Split-View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left 7 Cols: Queue List */}
-        <div className="lg:col-span-7 bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl overflow-hidden">
-          <div className="px-5 py-3.5 bg-[#EFECE4]/70 border-b border-[#E4DFD3] flex items-center justify-between">
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#143A3B]">
+        <div className="lg:col-span-7 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden">
+          <div className="px-5 py-3.5 bg-[#EFE6D3]/70 border-b border-[#E3DACA] flex items-center justify-between">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1F3A34]">
               Antrean Permohonan ({filteredRecords.length})
             </span>
-            <span className="text-[11px] text-[#5F5B52]">
+            <span className="text-[11px] text-[#6B675E]">
               Klik baris untuk memproses
             </span>
           </div>
@@ -234,7 +234,7 @@ export function AdminRequestsPanel({
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18, ease: ARCHIVAL_EASE }}
-              className="p-8 text-center text-sm text-[#5F5B52]"
+              className="p-8 text-center text-sm text-[#6B675E]"
             >
               Tidak ada permohonan pada filter ini.
             </motion.div>
@@ -264,30 +264,30 @@ export function AdminRequestsPanel({
                         }
                         onSelectReceipt(rec.receiptNumber);
                       }}
-                      className={`w-full text-left px-5 py-4 border-l-4 border-b border-b-[#E4DFD3] last:border-b-0 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
+                      className={`w-full text-left px-5 py-4 border-l-4 border-b border-b-[#E3DACA] last:border-b-0 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                         isSelected
-                          ? "bg-[#E8F0EF]/70 border-l-[#143A3B]"
-                          : "border-l-transparent hover:bg-[#F7F5F0]"
+                          ? "bg-[#E6EFEA]/70 border-l-[#1F3A34]"
+                          : "border-l-transparent hover:bg-[#F6F1E7]"
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-[#1C1B18]">
+                          <span className="font-mono text-xs font-bold text-[#2A2A28]">
                             {rec.receiptNumber}
                           </span>
                           {isNew && (
-                            <span className="px-1.5 py-0.5 rounded bg-[#F7EDE3] text-[#945421] border border-[#E3C5AB] text-[10px] font-semibold uppercase">
+                            <span className="px-1.5 py-0.5 rounded bg-[#F3EBD9] text-[#7A5E33] border border-[#D9BF8E] text-[10px] font-semibold uppercase">
                               Baru
                             </span>
                           )}
-                          <span className="text-[11px] text-[#5F5B52]">
+                          <span className="text-[11px] text-[#6B675E]">
                             {rec.submittedAt}
                           </span>
                         </div>
-                        <p className="text-sm font-semibold text-[#1C1B18] mt-1">
+                        <p className="text-sm font-semibold text-[#2A2A28] mt-1">
                           {rec.applicantName}
                         </p>
-                        <p className="text-xs text-[#5F5B52] truncate">
+                        <p className="text-xs text-[#6B675E] truncate">
                           {rec.serviceName} · {rec.institution}
                         </p>
                       </div>
@@ -308,7 +308,7 @@ export function AdminRequestsPanel({
         </div>
 
         {/* Right 5 Cols: Archivist Action Panel */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24 bg-[#FFFFFF] border border-[#CFC8B8] rounded-xl p-5">
+        <div className="lg:col-span-5 lg:sticky lg:top-24 bg-[#FFFDF8] border border-[#D3C6AE] rounded-xl p-5">
           <AnimatePresence mode="wait" initial={false}>
             {activeRecord ? (
               <motion.div
@@ -319,12 +319,12 @@ export function AdminRequestsPanel({
                 transition={{ duration: 0.18, ease: ARCHIVAL_EASE }}
                 className="space-y-4"
               >
-                <div className="pb-3.5 border-b border-[#E4DFD3] flex items-start justify-between gap-3">
+                <div className="pb-3.5 border-b border-[#E3DACA] flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#5F5B52]">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B675E]">
                       Panel Aksi Arsiparis
                     </p>
-                    <h3 className="font-mono text-lg font-bold text-[#1C1B18] mt-0.5">
+                    <h3 className="font-mono text-lg font-bold text-[#1F3A34] mt-0.5">
                       {activeRecord.receiptNumber}
                     </h3>
                   </div>
@@ -338,32 +338,32 @@ export function AdminRequestsPanel({
                 </div>
 
                 <div className="space-y-1.5 text-xs">
-                  <p className="font-semibold text-sm text-[#1C1B18]">
+                  <p className="font-semibold text-sm text-[#2A2A28]">
                     {activeRecord.serviceName}
                   </p>
-                  <p className="text-[#5F5B52]">
+                  <p className="text-[#6B675E]">
                     Pemohon:{" "}
-                    <strong className="text-[#1C1B18]">
+                    <strong className="text-[#2A2A28]">
                       {activeRecord.applicantName}
                     </strong>{" "}
                     ({activeRecord.institution})
                   </p>
-                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#143A3B] bg-[#F7F5F0] border border-[#E4DFD3] px-2.5 py-1 rounded">
+                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#1F3A34] bg-[#F6F1E7] border border-[#E3DACA] px-2.5 py-1 rounded">
                     <Paperclip className="w-3.5 h-3.5" />
                     {activeRecord.documentFileName ?? "Surat_Pengantar.pdf"}
                   </p>
                 </div>
 
                 {/* Mini 4-Stage Stepper */}
-                <div className="pt-3 border-t border-[#E4DFD3]">
+                <div className="pt-3 border-t border-[#E3DACA]">
                   <div className="relative space-y-2">
                     {/* Vertical Progress Track */}
                     <div
                       aria-hidden="true"
-                      className="absolute left-[9px] top-4 bottom-4 w-[2px] rounded-full bg-[#E4DFD3] overflow-hidden"
+                      className="absolute left-[9px] top-4 bottom-4 w-[2px] rounded-full bg-[#E3DACA] overflow-hidden"
                     >
                       <motion.div
-                        className="w-full h-full bg-[#143A3B] origin-top"
+                        className="w-full h-full bg-[#1F3A34] origin-top"
                         initial={false}
                         animate={{ scaleY: stepperProgress }}
                         transition={{ duration: 0.24, ease: ARCHIVAL_EASE }}
@@ -381,10 +381,10 @@ export function AdminRequestsPanel({
                           className="relative flex items-start gap-2.5"
                         >
                           <span
-                            className={`relative z-10 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-2.5 ring-2 ring-[#FFFFFF] transition-colors duration-200 ${
+                            className={`relative z-10 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-2.5 ring-2 ring-[#FFFDF8] transition-colors duration-200 ${
                               isDone || isCurrent
-                                ? "bg-[#143A3B] text-white"
-                                : "bg-[#EFECE4] text-[#5F5B52]"
+                                ? "bg-[#1F3A34] text-white"
+                                : "bg-[#EFE6D3] text-[#6B675E]"
                             }`}
                           >
                             <AnimatePresence mode="wait" initial={false}>
@@ -422,24 +422,24 @@ export function AdminRequestsPanel({
                           <div
                             className={`min-w-0 flex-1 p-2.5 rounded-lg border text-xs transition-colors duration-200 ${
                               isCurrent
-                                ? "bg-[#E8F0EF]/60 border-[#143A3B]/40"
+                                ? "bg-[#E6EFEA]/60 border-[#1F3A34]/40"
                                 : isDone
-                                  ? "bg-[#F7F5F0] border-[#E4DFD3]"
-                                  : "bg-[#FFFFFF] border-dashed border-[#E4DFD3] opacity-70"
+                                  ? "bg-[#F6F1E7] border-[#E3DACA]"
+                                  : "bg-[#FFFDF8] border-dashed border-[#E3DACA] opacity-70"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold text-[#1C1B18]">
+                              <span className="font-semibold text-[#2A2A28]">
                                 {stage.title}
                               </span>
                               {stage.timestamp && (
-                                <span className="font-mono text-[10px] text-[#5F5B52]">
+                                <span className="font-mono text-[10px] text-[#6B675E]">
                                   {stage.timestamp}
                                 </span>
                               )}
                             </div>
                             {stage.officerNote && (
-                              <p className="text-[11px] text-[#5F5B52] mt-0.5 leading-snug">
+                              <p className="text-[11px] text-[#6B675E] mt-0.5 leading-snug">
                                 {stage.officerNote}
                               </p>
                             )}
@@ -452,11 +452,11 @@ export function AdminRequestsPanel({
 
                 {/* Action Controls */}
                 {activeRecord.currentStep < 4 ? (
-                  <div className="space-y-3 pt-2 border-t border-[#E4DFD3]">
+                  <div className="space-y-3 pt-2 border-t border-[#E3DACA]">
                     <div>
                       <label
                         htmlFor="officer-note-input"
-                        className="block text-xs font-semibold text-[#1C1B18] mb-1.5"
+                        className="block text-xs font-semibold text-[#2A2A28] mb-1.5"
                       >
                         Catatan Arsiparis (Opsional)
                       </label>
@@ -466,14 +466,14 @@ export function AdminRequestsPanel({
                         value={officerNote}
                         onChange={(e) => setOfficerNote(e.target.value)}
                         placeholder={`Catatan untuk Tahap ${activeRecord.currentStep + 1} (${nextStageTitle ?? ""})...`}
-                        className="w-full rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] px-3 py-2 text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+                        className="w-full rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] px-3 py-2 text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
                       />
                     </div>
 
                     <button
                       type="button"
                       onClick={handleAdvance}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1F3A34] hover:bg-[#132622] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
                     >
                       <Clock className="w-3.5 h-3.5" />
                       <span>
@@ -489,7 +489,7 @@ export function AdminRequestsPanel({
                     initial={{ opacity: 0, scale: 1.04 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.24, ease: ARCHIVAL_EASE }}
-                    className="p-3 rounded-lg bg-[#E9F3EE] border border-[#B4D6C4] flex items-center gap-2.5 text-xs text-[#1A5236]"
+                    className="p-3 rounded-lg bg-[#E6F0E8] border border-[#B6D4BE] flex items-center gap-2.5 text-xs text-[#285A3D]"
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <div>
@@ -509,11 +509,11 @@ export function AdminRequestsPanel({
                   onClick={() =>
                     onViewPublicTracking(activeRecord.receiptNumber)
                   }
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:bg-[#F7F5F0] active:scale-[0.98] text-xs font-semibold text-[#1C1B18] transition-all cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#F6F1E7] active:scale-[0.98] text-xs font-semibold text-[#2A2A28] transition-all cursor-pointer"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#143A3B]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#1F3A34]" />
                   <span>Lihat di Pelacakan Publik</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-[#5F5B52]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#6B675E]" />
                 </button>
               </motion.div>
             ) : (
@@ -523,7 +523,7 @@ export function AdminRequestsPanel({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.16, ease: ARCHIVAL_EASE }}
-                className="text-sm text-[#5F5B52] text-center py-8"
+                className="text-sm text-[#6B675E] text-center py-8"
               >
                 Pilih nomor resi di daftar sebelah kiri.
               </motion.p>

@@ -250,7 +250,7 @@ export function AdminServicesPanel({
   return (
     <div className="space-y-5">
       {/* Filter & Add Bar */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {["Semua", ...SERVICE_CATEGORY_OPTIONS].map((opt) => {
             const active = categoryFilter === opt;
@@ -262,22 +262,22 @@ export function AdminServicesPanel({
                 onClick={() => setCategoryFilter(opt)}
                 className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] ${
                   active
-                    ? "text-white border-[#143A3B]"
-                    : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18] hover:border-[#CFC8B8]"
+                    ? "text-white border-[#1F3A34]"
+                    : "bg-[#F6F1E7] text-[#6B675E] border-[#E3DACA] hover:text-[#2A2A28] hover:border-[#D3C6AE]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="admin-services-category-filter"
                     transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-                    className="absolute inset-0 rounded-[7px] bg-[#143A3B]"
+                    className="absolute inset-0 rounded-[7px] bg-[#1F3A34]"
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
                   <span>{opt}</span>
                   <span
                     className={`font-mono text-[10px] tabular-nums ${
-                      active ? "text-[#E4DFD3]" : "text-[#5F5B52]/80"
+                      active ? "text-[#E3DACA]" : "text-[#6B675E]/80"
                     }`}
                   >
                     ({count})
@@ -291,7 +291,7 @@ export function AdminServicesPanel({
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Layanan</span>
@@ -299,18 +299,18 @@ export function AdminServicesPanel({
       </div>
 
       {/* Services Table */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E4DFD3] flex items-center justify-between">
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E3DACA] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#143A3B]" />
-            <h2 className="font-serif text-base font-bold text-[#1C1B18]">
+            <Layers className="w-4 h-4 text-[#1F3A34]" />
+            <h2 className="font-serif text-base font-bold text-[#1F3A34]">
               Katalog Layanan Administrasi &amp; Kearsipan (
               {filteredServices.length})
             </h2>
           </div>
-          <span className="text-xs text-[#5F5B52] hidden sm:inline">
+          <span className="text-xs text-[#6B675E] hidden sm:inline">
             Perubahan tersinkron langsung ke halaman publik{" "}
-            <span className="font-mono text-[#143A3B]">/layanan</span>
+            <span className="font-mono text-[#1F3A34]">/layanan</span>
           </span>
         </div>
 
@@ -320,7 +320,7 @@ export function AdminServicesPanel({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-            className="p-10 text-center text-sm text-[#5F5B52]"
+            className="p-10 text-center text-sm text-[#6B675E]"
           >
             Belum ada layanan pada kategori filter ini.
           </motion.div>
@@ -328,7 +328,7 @@ export function AdminServicesPanel({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#EFECE4]/70 border-b border-[#E4DFD3] text-[11px] font-mono uppercase tracking-wider text-[#5F5B52]">
+                <tr className="bg-[#EFE6D3]/70 border-b border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
                   <th className="py-3 px-4">Kode</th>
                   <th className="py-3 px-4">Layanan &amp; Deskripsi</th>
                   <th className="py-3 px-4">Kategori</th>
@@ -339,7 +339,7 @@ export function AdminServicesPanel({
               </thead>
               <tbody
                 key={categoryFilter}
-                className="divide-y divide-[#E4DFD3] text-sm"
+                className="divide-y divide-[#E3DACA] text-sm"
               >
                 {filteredServices.map((service, index) => (
                   <motion.tr
@@ -351,14 +351,14 @@ export function AdminServicesPanel({
                       delay: Math.min(index * 0.02, 0.12),
                       ease: EDITORIAL_EASE,
                     }}
-                    className="hover:bg-[#F7F5F0]/60 transition-colors"
+                    className="hover:bg-[#F6F1E7]/60 transition-colors"
                   >
-                    <td className="py-3.5 px-4 font-mono text-xs font-bold text-[#1C1B18] whitespace-nowrap align-top">
+                    <td className="py-3.5 px-4 font-mono text-xs font-bold text-[#2A2A28] whitespace-nowrap align-top">
                       {service.code}
                     </td>
                     <td className="py-3.5 px-4 max-w-md align-top">
                       <div className="flex items-start gap-3">
-                        <div className="relative w-20 aspect-[16/9] shrink-0 overflow-hidden rounded-sm border border-[#E4DFD3] bg-[#EFECE4]">
+                        <div className="relative w-20 aspect-[16/9] shrink-0 overflow-hidden rounded-sm border border-[#E3DACA] bg-[#EFE6D3]">
                           <Image
                             src={service.imageUrl}
                             alt={service.imageAlt}
@@ -368,31 +368,31 @@ export function AdminServicesPanel({
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#1C1B18] leading-snug">
+                          <p className="font-semibold text-[#2A2A28] leading-snug">
                             {service.name}
                           </p>
-                          <p className="text-xs text-[#5F5B52] mt-1 line-clamp-2">
+                          <p className="text-xs text-[#6B675E] mt-1 line-clamp-2">
                             {service.shortDescription}
                           </p>
                         </div>
                       </div>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap align-top">
-                      <span className="inline-block px-2.5 py-0.5 rounded-sm bg-[#E8F0EF] text-[#143A3B] text-xs font-semibold">
+                      <span className="inline-block px-2.5 py-0.5 rounded-sm bg-[#E6EFEA] text-[#1F3A34] text-xs font-semibold">
                         {service.category}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap align-top">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#F7EDE3] border border-[#B4692D]/25 text-[#945421] text-xs font-semibold">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#F3EBD9] border border-[#B08D57]/25 text-[#7A5E33] text-xs font-semibold">
                         <Clock className="w-3.5 h-3.5" />
                         {service.estimatedTime}
                       </span>
                     </td>
                     <td className="py-3.5 px-4 align-top">
-                      <p className="text-xs font-medium text-[#1C1B18]">
+                      <p className="text-xs font-medium text-[#2A2A28]">
                         {service.fee}
                       </p>
-                      <p className="text-[11px] font-mono text-[#5F5B52] mt-0.5">
+                      <p className="text-[11px] font-mono text-[#6B675E] mt-0.5">
                         {service.requirements.length} syarat berkas
                       </p>
                     </td>
@@ -401,7 +401,7 @@ export function AdminServicesPanel({
                         <button
                           type="button"
                           onClick={() => openEditModal(service)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:border-[#143A3B] hover:text-[#143A3B] text-xs font-semibold text-[#1C1B18] transition-colors cursor-pointer active:scale-[0.98]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           Edit
@@ -409,7 +409,7 @@ export function AdminServicesPanel({
                         <button
                           type="button"
                           onClick={() => setDeletingService(service)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4DFD3] bg-[#F7F5F0] hover:bg-[#FCEAEA] hover:border-[#D99B9B] hover:text-[#8F2D2D] text-xs font-semibold text-[#5F5B52] transition-colors cursor-pointer active:scale-[0.98]"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E3DACA] bg-[#F6F1E7] hover:bg-[#F8E7E3] hover:border-[#E5B4AC] hover:text-[#B3402E] text-xs font-semibold text-[#6B675E] transition-colors cursor-pointer active:scale-[0.98]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           Hapus
@@ -434,7 +434,7 @@ export function AdminServicesPanel({
             : "Tambah Layanan Baru"
         }
         subtitle="Perubahan langsung diperbarui di katalog publik & formulir pengajuan"
-        icon={<Layers className="w-4 h-4 text-[#143A3B]" />}
+        icon={<Layers className="w-4 h-4 text-[#1F3A34]" />}
         maxWidthClassName="max-w-xl"
         ariaLabel={
           editingService
@@ -447,7 +447,7 @@ export function AdminServicesPanel({
             <div>
               <label
                 htmlFor="admin-service-code"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Kode Layanan
               </label>
@@ -458,13 +458,13 @@ export function AdminServicesPanel({
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="LAY-07"
-                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm font-mono focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm font-mono focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
             <div className="sm:col-span-2">
               <label
                 htmlFor="admin-service-category"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Kategori Layanan
               </label>
@@ -474,7 +474,7 @@ export function AdminServicesPanel({
                 onChange={(e) =>
                   setCategory(e.target.value as ServiceCategory)
                 }
-                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
               >
                 {SERVICE_CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -488,7 +488,7 @@ export function AdminServicesPanel({
           <div>
             <label
               htmlFor="admin-service-name"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Nama Layanan
             </label>
@@ -499,7 +499,7 @@ export function AdminServicesPanel({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Legalisasi Salinan Peta Historis"
-              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -507,7 +507,7 @@ export function AdminServicesPanel({
             <div>
               <label
                 htmlFor="admin-service-sla"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Estimasi Waktu (SLA)
               </label>
@@ -518,13 +518,13 @@ export function AdminServicesPanel({
                 value={estimatedTime}
                 onChange={(e) => setEstimatedTime(e.target.value)}
                 placeholder="Contoh: 2 Hari Kerja"
-                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
             <div>
               <label
                 htmlFor="admin-service-fee"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Tarif / Biaya Layanan
               </label>
@@ -534,7 +534,7 @@ export function AdminServicesPanel({
                 value={fee}
                 onChange={(e) => setFee(e.target.value)}
                 placeholder="Contoh: Gratis (Non-komersial)"
-                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
           </div>
@@ -542,7 +542,7 @@ export function AdminServicesPanel({
           <div>
             <label
               htmlFor="admin-service-output"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Format Keluaran
             </label>
@@ -552,14 +552,14 @@ export function AdminServicesPanel({
               value={outputFormat}
               onChange={(e) => setOutputFormat(e.target.value)}
               placeholder="Dokumen Digital PDF bertanda TTE BSrE"
-              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
           <div>
             <label
               htmlFor="admin-service-description"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Deskripsi Singkat
             </label>
@@ -569,14 +569,14 @@ export function AdminServicesPanel({
               value={shortDescription}
               onChange={(e) => setShortDescription(e.target.value)}
               placeholder="Ringkasan cakupan layanan dan manfaat alih media..."
-              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
           <div>
             <label
               htmlFor="admin-service-requirements"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Daftar Syarat Berkas (1 syarat per baris)
             </label>
@@ -586,7 +586,7 @@ export function AdminServicesPanel({
               value={requirementsText}
               onChange={(e) => setRequirementsText(e.target.value)}
               placeholder="Identitas pemohon (KTP/Paspor)&#10;Surat pengantar resmi"
-              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -594,13 +594,13 @@ export function AdminServicesPanel({
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg border border-[#D3C6AE] text-xs font-semibold text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#F6F1E7] transition-colors cursor-pointer active:scale-[0.98]"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
             >
               {editingService ? "Simpan Perubahan" : "Simpan Layanan"}
             </button>

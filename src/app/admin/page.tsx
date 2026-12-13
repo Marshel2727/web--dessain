@@ -93,7 +93,7 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F7F5F0] text-[#1C1B18]">
+    <div className="min-h-screen flex bg-[#F6F1E7] text-[#2A2A28]">
       <AdminSidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}

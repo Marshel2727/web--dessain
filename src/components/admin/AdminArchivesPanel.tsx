@@ -27,9 +27,9 @@ const STATUS_OPTIONS: ArchiveItem["digitizedStatus"][] = [
 ];
 
 const STATUS_STYLES: Record<ArchiveItem["digitizedStatus"], string> = {
-  "Tersedia Digital": "bg-[#E8F0EF] text-[#143A3B] border-[#B3CCC9]",
-  "Proses Alih Media": "bg-[#F7EDE3] text-[#945421] border-[#E3C5AB]",
-  "Akses Terbatas (Fisik)": "bg-[#EFECE4] text-[#5F5B52] border-[#CFC8B8]",
+  "Tersedia Digital": "bg-[#E6EFEA] text-[#1F3A34] border-[#B6C9C2]",
+  "Proses Alih Media": "bg-[#F3EBD9] text-[#7A5E33] border-[#D9BF8E]",
+  "Akses Terbatas (Fisik)": "bg-[#EFE6D3] text-[#6B675E] border-[#D3C6AE]",
 };
 
 const CATEGORY_DEFAULT_MEDIA: Record<
@@ -168,7 +168,7 @@ export function AdminArchivesPanel({
   return (
     <div className="space-y-5">
       {/* Filter, Search & Add Bar */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-1.5">
           {["Semua", ...STATUS_OPTIONS].map((opt) => {
             const active = statusFilter === opt;
@@ -180,22 +180,22 @@ export function AdminArchivesPanel({
                 onClick={() => setStatusFilter(opt)}
                 className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] ${
                   active
-                    ? "text-white border-[#143A3B]"
-                    : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18] hover:border-[#CFC8B8]"
+                    ? "text-white border-[#1F3A34]"
+                    : "bg-[#F6F1E7] text-[#6B675E] border-[#E3DACA] hover:text-[#2A2A28] hover:border-[#D3C6AE]"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="admin-archives-status-filter"
                     transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
-                    className="absolute inset-0 rounded-[7px] bg-[#143A3B]"
+                    className="absolute inset-0 rounded-[7px] bg-[#1F3A34]"
                   />
                 )}
                 <span className="relative z-10 inline-flex items-center gap-1.5">
                   <span>{opt}</span>
                   <span
                     className={`font-mono text-[10px] tabular-nums ${
-                      active ? "text-[#E4DFD3]" : "text-[#5F5B52]/80"
+                      active ? "text-[#E3DACA]" : "text-[#6B675E]/80"
                     }`}
                   >
                     ({count})
@@ -208,21 +208,21 @@ export function AdminArchivesPanel({
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
           <div className="relative w-full sm:w-64 lg:w-72">
-            <Search className="w-4 h-4 text-[#5F5B52] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#6B675E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari kode katalog, judul, atau era..."
               aria-label="Cari koleksi arsip"
-              className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F7F5F0] border border-[#CFC8B8] text-xs text-[#1C1B18] placeholder:text-[#5F5B52]/80 focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F6F1E7] border border-[#D3C6AE] text-xs text-[#2A2A28] placeholder:text-[#6B675E]/80 focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Hapus pencarian arsip"
-                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#EFECE4] transition-colors cursor-pointer active:scale-[0.98]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#EFE6D3] transition-colors cursor-pointer active:scale-[0.98]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -232,7 +232,7 @@ export function AdminArchivesPanel({
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tambah Arsip</span>
@@ -241,17 +241,17 @@ export function AdminArchivesPanel({
       </div>
 
       {/* Archives Table */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E4DFD3] flex items-center justify-between gap-3">
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E3DACA] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Archive className="w-4 h-4 text-[#143A3B]" />
-            <h2 className="font-serif text-base font-bold text-[#1C1B18]">
+            <Archive className="w-4 h-4 text-[#1F3A34]" />
+            <h2 className="font-serif text-base font-bold text-[#1F3A34]">
               Katalog Khazanah Arsip Digital ({filteredArchives.length})
             </h2>
           </div>
-          <span className="text-xs text-[#5F5B52] hidden sm:inline">
+          <span className="text-xs text-[#6B675E] hidden sm:inline">
             Perubahan tersinkron langsung ke halaman publik{" "}
-            <span className="font-mono text-[#143A3B]">/arsip</span>
+            <span className="font-mono text-[#1F3A34]">/arsip</span>
           </span>
         </div>
 
@@ -263,7 +263,7 @@ export function AdminArchivesPanel({
             transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
             className="p-10 text-center space-y-2.5"
           >
-            <p className="text-sm text-[#5F5B52]">
+            <p className="text-sm text-[#6B675E]">
               Tidak ditemukan koleksi arsip yang sesuai dengan filter atau kata
               kunci pencarian.
             </p>
@@ -274,7 +274,7 @@ export function AdminArchivesPanel({
                   setStatusFilter("Semua");
                   setSearchQuery("");
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] hover:bg-[#EFECE4] text-xs font-semibold text-[#1C1B18] transition-colors cursor-pointer active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] hover:bg-[#EFE6D3] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
               >
                 Reset Filter &amp; Pencarian
               </button>
@@ -284,7 +284,7 @@ export function AdminArchivesPanel({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#EFECE4]/70 border-b border-[#E4DFD3] text-[11px] font-mono uppercase tracking-wider text-[#5F5B52]">
+                <tr className="bg-[#EFE6D3]/70 border-b border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
                   <th className="py-3 px-4">Kode Katalog</th>
                   <th className="py-3 px-4">Judul Khazanah &amp; Era</th>
                   <th className="py-3 px-4">Kategori</th>
@@ -293,7 +293,7 @@ export function AdminArchivesPanel({
               </thead>
               <tbody
                 key={statusFilter}
-                className="divide-y divide-[#E4DFD3] text-sm"
+                className="divide-y divide-[#E3DACA] text-sm"
               >
                 {filteredArchives.map((item, index) => (
                   <motion.tr
@@ -305,14 +305,14 @@ export function AdminArchivesPanel({
                       delay: Math.min(index * 0.02, 0.12),
                       ease: EDITORIAL_EASE,
                     }}
-                    className="hover:bg-[#F7F5F0]/70 transition-colors"
+                    className="hover:bg-[#F6F1E7]/70 transition-colors"
                   >
-                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#1C1B18] whitespace-nowrap align-top">
+                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#2A2A28] whitespace-nowrap align-top">
                       {item.catalogCode}
                     </td>
                     <td className="py-3.5 px-4 align-top">
                       <div className="flex items-start gap-3">
-                        <div className="relative w-16 aspect-[4/3] shrink-0 overflow-hidden rounded-sm border border-[#E4DFD3] bg-[#EFECE4]">
+                        <div className="relative w-16 aspect-[4/3] shrink-0 overflow-hidden rounded-sm border border-[#E3DACA] bg-[#EFE6D3]">
                           <Image
                             src={item.imageUrl}
                             alt={item.imageAlt}
@@ -322,16 +322,16 @@ export function AdminArchivesPanel({
                           />
                         </div>
                         <div className="min-w-0">
-                          <p className="font-semibold text-[#1C1B18] leading-snug">
+                          <p className="font-semibold text-[#2A2A28] leading-snug">
                             {item.title}
                           </p>
-                          <p className="text-xs text-[#5F5B52] mt-0.5">
+                          <p className="text-xs text-[#6B675E] mt-0.5">
                             {item.era}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#5F5B52] whitespace-nowrap align-top">
+                    <td className="py-3.5 px-4 text-xs text-[#6B675E] whitespace-nowrap align-top">
                       {item.category}
                     </td>
                     <td className="py-3.5 px-4 align-top">
@@ -369,7 +369,7 @@ export function AdminArchivesPanel({
         onClose={handleCloseModal}
         title="Tambah Khazanah Arsip"
         subtitle="Entri baru langsung tersinkron ke katalog publik /arsip"
-        icon={<Archive className="w-4 h-4 text-[#143A3B]" />}
+        icon={<Archive className="w-4 h-4 text-[#1F3A34]" />}
         maxWidthClassName="max-w-lg"
         ariaLabel="Tambah Koleksi Arsip Baru"
       >
@@ -378,7 +378,7 @@ export function AdminArchivesPanel({
             <div>
               <label
                 htmlFor="archive-catalog-code"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Kode Katalog *
               </label>
@@ -389,13 +389,13 @@ export function AdminArchivesPanel({
                 value={catalogCode}
                 onChange={(e) => setCatalogCode(e.target.value)}
                 placeholder="LADS-FOT-1950-021"
-                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] font-mono text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
             <div>
               <label
                 htmlFor="archive-era"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Era / Tahun
               </label>
@@ -405,7 +405,7 @@ export function AdminArchivesPanel({
                 value={era}
                 onChange={(e) => setEra(e.target.value)}
                 placeholder="1950 (Pasca-Kemerdekaan)"
-                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
           </div>
@@ -413,7 +413,7 @@ export function AdminArchivesPanel({
           <div>
             <label
               htmlFor="archive-title"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Judul Koleksi Arsip *
             </label>
@@ -424,7 +424,7 @@ export function AdminArchivesPanel({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Arsip Foto Kunjungan Budaya Makassar 1950"
-              className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -432,7 +432,7 @@ export function AdminArchivesPanel({
             <div>
               <label
                 htmlFor="archive-category"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Kategori
               </label>
@@ -442,7 +442,7 @@ export function AdminArchivesPanel({
                 onChange={(e) =>
                   setCategory(e.target.value as ArchiveItem["category"])
                 }
-                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
               >
                 <option value="Manuskrip Kuno">Manuskrip Kuno</option>
                 <option value="Foto Sejarah">Foto Sejarah</option>
@@ -454,7 +454,7 @@ export function AdminArchivesPanel({
             <div>
               <label
                 htmlFor="archive-status"
-                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
               >
                 Status Digitalisasi
               </label>
@@ -466,7 +466,7 @@ export function AdminArchivesPanel({
                     e.target.value as ArchiveItem["digitizedStatus"]
                   )
                 }
-                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
               >
                 {STATUS_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -480,7 +480,7 @@ export function AdminArchivesPanel({
           <div>
             <label
               htmlFor="archive-summary"
-              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
             >
               Ringkasan Narasi
             </label>
@@ -490,7 +490,7 @@ export function AdminArchivesPanel({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Deskripsi singkat isi dokumen sejarah..."
-              className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              className="w-full p-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -498,13 +498,13 @@ export function AdminArchivesPanel({
             <button
               type="button"
               onClick={handleCloseModal}
-              className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg border border-[#D3C6AE] text-xs font-semibold text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#F6F1E7] transition-colors cursor-pointer active:scale-[0.98]"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+              className="px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
             >
               Simpan ke Katalog
             </button>

@@ -137,7 +137,7 @@ export function AdminModal({
               onClose();
             }
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1B18]/50 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#132622]/70 backdrop-blur-[2px]"
         >
           <motion.div
             ref={dialogRef}
@@ -149,22 +149,22 @@ export function AdminModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.985 }}
             transition={{ duration: 0.22, ease: MODAL_EASE }}
-            className={`w-full ${maxWidthClassName} max-h-[90vh] flex flex-col overflow-hidden rounded-xl bg-[#FFFFFF] border border-[#CFC8B8] shadow-2xl`}
+            className={`w-full ${maxWidthClassName} max-h-[90vh] flex flex-col overflow-hidden rounded-xl bg-[#FFFDF8] border border-[#D3C6AE] shadow-2xl`}
           >
             {/* Unified Archival Header */}
-            <div className="px-6 py-4 bg-[#F7F5F0] border-b border-[#E4DFD3] flex items-start justify-between gap-4 shrink-0">
+            <div className="px-6 py-4 bg-[#F6F1E7] border-b border-[#E3DACA] flex items-start justify-between gap-4 shrink-0">
               <div className="flex items-start gap-3 min-w-0">
                 {icon && (
-                  <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#EFECE4] border border-[#E4DFD3] text-[#143A3B] flex items-center justify-center shrink-0">
+                  <div className="mt-0.5 w-8 h-8 rounded-lg bg-[#EFE6D3] border border-[#E3DACA] text-[#1F3A34] flex items-center justify-center shrink-0">
                     {icon}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="font-serif text-lg font-bold text-[#1C1B18] leading-snug">
+                  <h3 className="font-serif text-lg font-bold text-[#1F3A34] leading-snug">
                     {title}
                   </h3>
                   {subtitle && (
-                    <p className="mt-0.5 text-xs text-[#5F5B52] leading-relaxed">
+                    <p className="mt-0.5 text-xs text-[#6B675E] leading-relaxed">
                       {subtitle}
                     </p>
                   )}
@@ -175,7 +175,7 @@ export function AdminModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup dialog"
-                className="p-1.5 rounded-lg text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#EFECE4] transition-colors cursor-pointer active:scale-[0.98] shrink-0"
+                className="p-1.5 rounded-lg text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#EFE6D3] transition-colors cursor-pointer active:scale-[0.98] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -221,30 +221,30 @@ export function AdminConfirmDialog({
       title={title}
       maxWidthClassName="max-w-md"
       ariaLabel={title}
-      icon={<AlertTriangle className="w-4 h-4 text-[#B4692D]" />}
+      icon={<AlertTriangle className="w-4 h-4 text-[#B08D57]" />}
     >
       <div className="p-6 space-y-5">
-        <div className="flex items-start gap-3 rounded-lg bg-[#F7EDE3]/60 border border-[#E3C5AB] p-3.5">
-          <div className="w-8 h-8 rounded-lg bg-[#F7EDE3] border border-[#E3C5AB] text-[#B4692D] flex items-center justify-center shrink-0">
+        <div className="flex items-start gap-3 rounded-lg bg-[#F3EBD9]/60 border border-[#D9BF8E] p-3.5">
+          <div className="w-8 h-8 rounded-lg bg-[#F3EBD9] border border-[#D9BF8E] text-[#B08D57] flex items-center justify-center shrink-0">
             <AlertTriangle className="w-4 h-4" />
           </div>
-          <p className="text-sm text-[#5F5B52] leading-relaxed">
+          <p className="text-sm text-[#6B675E] leading-relaxed">
             {description}
           </p>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E4DFD3]">
+        <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#E3DACA]">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:bg-[#EFECE4] text-xs font-semibold text-[#1C1B18] transition-all cursor-pointer active:scale-[0.98]"
+            className="px-4 py-2 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#EFE6D3] text-xs font-semibold text-[#2A2A28] transition-all cursor-pointer active:scale-[0.98]"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-4 py-2 rounded-lg bg-[#A63A2B] hover:bg-[#8B2E22] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+            className="px-4 py-2 rounded-lg bg-[#B3402E] hover:bg-[#B3402E]/90 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
           >
             {confirmLabel}
           </button>

@@ -2,23 +2,23 @@
 @import "../styles/public-heritage.css";
 
 :root {
-  --archival-canvas: #F7F5F0;
-  --archival-surface: #FFFFFF;
-  --archival-panel: #EFECE4;
-  --archival-border: #E4DFD3;
-  --archival-border-strong: #CFC8B8;
-  --archival-teal: #143A3B;
-  --archival-teal-hover: #0D2829;
-  --archival-teal-soft: #E8F0EF;
-  --archival-brass: #B4692D;
-  --archival-brass-hover: #945421;
-  --archival-brass-soft: #F7EDE3;
-  --archival-ink: #1C1B18;
-  --archival-stone: #5F5B52;
-  --status-step-1: #2B5B84;
-  --status-step-2: #B4692D;
-  --status-step-3: #143A3B;
-  --status-step-4: #246A47;
+  --archival-canvas: #F6F1E7;
+  --archival-surface: #FFFDF8;
+  --archival-panel: #EFE6D3;
+  --archival-border: #E3DACA;
+  --archival-border-strong: #D3C6AE;
+  --archival-teal: #1F3A34;
+  --archival-teal-hover: #132622;
+  --archival-teal-soft: #E6EFEA;
+  --archival-brass: #B08D57;
+  --archival-brass-hover: #7A5E33;
+  --archival-brass-soft: #F3EBD9;
+  --archival-ink: #2A2A28;
+  --archival-stone: #6B675E;
+  --status-step-1: #2C4C45;
+  --status-step-2: #B08D57;
+  --status-step-3: #1F3A34;
+  --status-step-4: #3F7D58;
 }
 
 @theme inline {
@@ -38,9 +38,9 @@
   --color-ink: var(--archival-ink);
   --color-stone: var(--archival-stone);
 
-  --font-sans: "Satoshi", system-ui, sans-serif;
-  --font-serif: "Cabinet Grotesk", system-ui, sans-serif;
-  --font-display: "Cabinet Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), "Fraunces", Georgia, serif;
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -51,9 +51,9 @@ html {
 }
 
 body {
-  background-color: #F7F5F0;
-  color: #1C1B18;
-  font-family: "Satoshi", system-ui, sans-serif;
+  background-color: #F6F1E7;
+  color: #2A2A28;
+  font-family: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -61,15 +61,15 @@ body {
 }
 
 ::selection {
-  background-color: #E8F0EF;
-  color: #143A3B;
+  background-color: #E6EFEA;
+  color: #1F3A34;
 }
 
 .archival-rule {
-  border-color: #E4DFD3;
+  border-color: #E3DACA;
 }
 
 .archival-card {
-  background-color: #FFFFFF;
-  border: 1px solid #E4DFD3;
+  background-color: #FFFDF8;
+  border: 1px solid #E3DACA;
 }
