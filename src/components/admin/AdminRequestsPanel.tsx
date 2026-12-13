@@ -1,14 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUp,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
+  Copy,
   ExternalLink,
   Paperclip,
+  RotateCcw,
   Search,
   ShieldCheck,
   X,
@@ -47,6 +52,24 @@ const STAGE_BADGE_MAP: Record<1 | 2 | 3 | 4, string> = {
   4: "bg-[#E6F0E8] text-[#285A3D] border-[#B6D4BE]",
 };
 
+const QUICK_NOTE_PRESETS: Record<2 | 3 | 4, readonly string[]> = {
+  2: [
+    "Berkas & surat pengantar lengkap",
+    "Identitas dan persyaratan terverifikasi",
+    "Masuk jadwal penelusuran arsip",
+  ],
+  3: [
+    "Pemindaian resolusi tinggi selesai",
+    "Masuk antrean pengesahan TTE BSrE",
+    "Konservasi & alih media tervalidasi",
+  ],
+  4: [
+    "Dokumen digital tervalidasi TTE BSrE",
+    "Salinan arsip siap diunduh pemohon",
+    "Jadwal layanan & ruang terkonfirmasi",
+  ],
+};
+
 export function AdminRequestsPanel({
   records,
   selectedReceipt,
@@ -58,8 +81,22 @@ export function AdminRequestsPanel({
 }: AdminRequestsPanelProps) {
   const [internalStageFilter, setInternalStageFilter] =
     useState<AdminStageFilter>("all");
+  const [sortMode, setSortMode] = useState<"priority" | "latest">("priority");
   const [query, setQuery] = useState("");
   const [officerNote, setOfficerNote] = useState("");
+  const [copiedReceipt, setCopiedReceipt] = useState<string | null>(null);
+
+  const queueTopRef = useRef<HTMLDivElement | null>(null);
+  const actionPanelRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const stageFilter = controlledStageFilter ?? internalStageFilter;
   const handleStageFilterChange = (nextStage: AdminStageFilter) => {
@@ -93,7 +130,7 @@ export function AdminRequestsPanel({
 
   const filteredRecords = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return recordList.filter((rec) => {
+    const filtered = recordList.filter((rec) => {
       if (stageFilter === "processing") {
         if (rec.currentStep !== 2 && rec.currentStep !== 3) {
           return false;
@@ -106,14 +143,48 @@ export function AdminRequestsPanel({
         rec.receiptNumber.toLowerCase().includes(q) ||
         rec.applicantName.toLowerCase().includes(q) ||
         rec.institution.toLowerCase().includes(q) ||
-        rec.serviceName.toLowerCase().includes(q)
+        rec.serviceName.toLowerCase().includes(q) ||
+        (rec.documentFileName ?? "").toLowerCase().includes(q) ||
+        rec.stages.some((stage) =>
+          (stage.officerNote ?? "").toLowerCase().includes(q)
+        )
       );
     });
-  }, [recordList, stageFilter, query]);
+
+    const latestFirst = [...filtered].reverse();
+    if (sortMode === "latest") return latestFirst;
+
+    return latestFirst.sort((a, b) => {
+      const aDone = a.currentStep === 4 ? 1 : 0;
+      const bDone = b.currentStep === 4 ? 1 : 0;
+      return aDone - bDone;
+    });
+  }, [recordList, stageFilter, query, sortMode]);
 
   const activeRecord =
     filteredRecords.find((r) => r.receiptNumber === selectedReceipt) ??
     filteredRecords[0];
+
+  const activeIndex = activeRecord
+    ? filteredRecords.findIndex(
+        (r) => r.receiptNumber === activeRecord.receiptNumber
+      )
+    : -1;
+  const prevRecord = activeIndex > 0 ? filteredRecords[activeIndex - 1] : undefined;
+  const nextRecord =
+    activeIndex >= 0 && activeIndex < filteredRecords.length - 1
+      ? filteredRecords[activeIndex + 1]
+      : undefined;
+
+  const nextPendingRecord = useMemo(() => {
+    return [...recordList]
+      .reverse()
+      .find(
+        (r) =>
+          r.currentStep < 4 &&
+          r.receiptNumber !== activeRecord?.receiptNumber
+      );
+  }, [recordList, activeRecord?.receiptNumber]);
 
   const activeReceiptNumber = activeRecord?.receiptNumber;
   const [prevReceiptNumber, setPrevReceiptNumber] =
@@ -123,10 +194,17 @@ export function AdminRequestsPanel({
     setOfficerNote("");
   }
 
+  const nextStageNum =
+    activeRecord && activeRecord.currentStep < 4
+      ? ((activeRecord.currentStep + 1) as 2 | 3 | 4)
+      : null;
+
   const nextStageTitle = activeRecord
     ? activeRecord.stages.find((s) => s.step === activeRecord.currentStep + 1)
         ?.title
     : undefined;
+
+  const quickPresets = nextStageNum ? QUICK_NOTE_PRESETS[nextStageNum] : [];
 
   const stepperProgress = activeRecord
     ? Math.max(
@@ -139,6 +217,45 @@ export function AdminRequestsPanel({
       )
     : 0;
 
+  const selectRecord = (receiptNumber: string, scrollMobile = false) => {
+    if (receiptNumber !== activeRecord?.receiptNumber) {
+      setOfficerNote("");
+    }
+    onSelectReceipt(receiptNumber);
+    if (
+      scrollMobile &&
+      typeof window !== "undefined" &&
+      window.innerWidth < 1024
+    ) {
+      window.requestAnimationFrame(() => {
+        actionPanelRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    }
+  };
+
+  const handleCopyReceipt = async (receiptNumber: string) => {
+    try {
+      await navigator.clipboard.writeText(receiptNumber);
+    } catch {
+      // Fallback ignored on restricted contexts
+    }
+    setCopiedReceipt(receiptNumber);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedReceipt(null);
+    }, 1800);
+  };
+
+  const handleResetFilters = () => {
+    handleStageFilterChange("all");
+    setQuery("");
+  };
+
   const handleAdvance = () => {
     if (!activeRecord || activeRecord.currentStep >= 4) return;
     onAdvanceStage(activeRecord.receiptNumber, officerNote);
@@ -148,84 +265,129 @@ export function AdminRequestsPanel({
   return (
     <div className="space-y-5">
       {/* Filter & Search Bar */}
-      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div
-          role="tablist"
-          aria-label="Filter tahap permohonan"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#F6F1E7] border border-[#E3DACA]"
-        >
-          {STAGE_FILTERS.map((item) => {
-            const active = stageFilter === item.value;
-            const count = stageCounts[item.value];
-            return (
-              <button
-                key={item.label}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => handleStageFilterChange(item.value)}
-                className={`relative px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? "text-white"
-                    : "text-[#6B675E] hover:text-[#2A2A28]"
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="admin-requests-stage-filter"
-                    transition={{ duration: 0.2, ease: ARCHIVAL_EASE }}
-                    className="absolute inset-0 rounded-md bg-[#1F3A34] shadow-[0_1px_2px_rgba(31,58,52,0.2)]"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1">
-                  <span>{item.label}</span>
-                  <span
-                    className={`font-mono text-[11px] tabular-nums ${
-                      active ? "text-[#DCE5DF]" : "text-[#6B675E]"
-                    }`}
-                  >
-                    ({count})
+      <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 space-y-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div
+            role="tablist"
+            aria-label="Filter tahap permohonan"
+            className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#F6F1E7] border border-[#E3DACA]"
+          >
+            {STAGE_FILTERS.map((item) => {
+              const active = stageFilter === item.value;
+              const count = stageCounts[item.value];
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleStageFilterChange(item.value)}
+                  className={`relative px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? "text-white"
+                      : "text-[#6B675E] hover:text-[#2A2A28]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="admin-requests-stage-filter"
+                      transition={{ duration: 0.2, ease: ARCHIVAL_EASE }}
+                      className="absolute inset-0 rounded-md bg-[#1F3A34] shadow-[0_1px_2px_rgba(31,58,52,0.2)]"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1">
+                    <span>{item.label}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? "text-[#DCE5DF]" : "text-[#6B675E]"
+                      }`}
+                    >
+                      ({count})
+                    </span>
                   </span>
-                </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="relative w-full lg:w-72">
+            <Search className="w-4 h-4 text-[#6B675E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari resi, pemohon, berkas, catatan..."
+              aria-label="Cari permohonan"
+              className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F6F1E7] border border-[#D3C6AE] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Hapus pencarian"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#6B675E] hover:text-[#2A2A28] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
 
-        <div className="relative w-full lg:w-72">
-          <Search className="w-4 h-4 text-[#6B675E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari no. resi atau pemohon..."
-            aria-label="Cari permohonan"
-            className="w-full h-9 pl-9 pr-8 rounded-lg bg-[#F6F1E7] border border-[#D3C6AE] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
-          />
-          {query && (
+        {stageFilter === "processing" && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#F3EBD9]/75 border border-[#D9BF8E] text-xs text-[#7A5E33]">
+            <span>
+              Filter aktif: <strong>Alih Media &amp; TTE (Tahap 2 &amp; 3)</strong>{" "}
+              <span className="font-mono">({stageCounts.processing} permohonan)</span>
+            </span>
             <button
               type="button"
-              onClick={() => setQuery("")}
-              aria-label="Hapus pencarian"
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#6B675E] hover:text-[#2A2A28] cursor-pointer"
+              onClick={() => handleStageFilterChange("all")}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#D9BF8E] bg-[#FFFDF8] text-[11px] font-semibold text-[#1F3A34] hover:bg-[#F6F1E7] transition-colors cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Desktop Split-View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left 7 Cols: Queue List */}
-        <div className="lg:col-span-7 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden">
-          <div className="px-5 py-3.5 bg-[#EFE6D3]/70 border-b border-[#E3DACA] flex items-center justify-between">
+        <div
+          ref={queueTopRef}
+          className="lg:col-span-7 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden scroll-mt-24"
+        >
+          <div className="px-5 py-3.5 bg-[#EFE6D3]/70 border-b border-[#E3DACA] flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1F3A34]">
               Antrean Permohonan ({filteredRecords.length})
             </span>
-            <span className="text-[11px] text-[#6B675E]">
-              Klik baris untuk memproses
-            </span>
+
+            <div className="inline-flex items-center gap-1 p-0.5 rounded-md bg-[#FFFDF8] border border-[#D3C6AE]">
+              {(
+                [
+                  { id: "priority", label: "Prioritas" },
+                  { id: "latest", label: "Terbaru" },
+                ] as const
+              ).map((option) => {
+                const active = sortMode === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSortMode(option.id)}
+                    className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? "bg-[#1F3A34] text-white"
+                        : "text-[#6B675E] hover:text-[#1F3A34]"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {filteredRecords.length === 0 ? (
@@ -234,9 +396,21 @@ export function AdminRequestsPanel({
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.18, ease: ARCHIVAL_EASE }}
-              className="p-8 text-center text-sm text-[#6B675E]"
+              className="p-8 text-center space-y-3"
             >
-              Tidak ada permohonan pada filter ini.
+              <p className="text-sm text-[#6B675E]">
+                Tidak ada permohonan pada filter ini.
+              </p>
+              {(stageFilter !== "all" || query.trim() !== "") && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] hover:bg-[#EFE6D3] text-xs font-semibold text-[#1F3A34] transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset Filter &amp; Pencarian</span>
+                </button>
+              )}
             </motion.div>
           ) : (
             <div className="relative">
@@ -258,19 +432,15 @@ export function AdminRequestsPanel({
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.18, ease: ARCHIVAL_EASE }}
                       type="button"
-                      onClick={() => {
-                        if (rec.receiptNumber !== activeRecord?.receiptNumber) {
-                          setOfficerNote("");
-                        }
-                        onSelectReceipt(rec.receiptNumber);
-                      }}
-                      className={`w-full text-left px-5 py-4 border-l-4 border-b border-b-[#E3DACA] last:border-b-0 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
+                      aria-pressed={isSelected}
+                      onClick={() => selectRecord(rec.receiptNumber, true)}
+                      className={`w-full text-left px-5 py-4 border-l-4 border-b border-b-[#E3DACA] last:border-b-0 transition-colors cursor-pointer flex items-start justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B08D57] ${
                         isSelected
                           ? "bg-[#E6EFEA]/70 border-l-[#1F3A34]"
                           : "border-l-transparent hover:bg-[#F6F1E7]"
                       }`}
                     >
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-xs font-bold text-[#2A2A28]">
                             {rec.receiptNumber}
@@ -290,6 +460,37 @@ export function AdminRequestsPanel({
                         <p className="text-xs text-[#6B675E] truncate">
                           {rec.serviceName} · {rec.institution}
                         </p>
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+                          <div
+                            aria-hidden="true"
+                            className="grid grid-cols-4 gap-1 w-24 h-1.5"
+                          >
+                            {[1, 2, 3, 4].map((stepNum) => {
+                              const done =
+                                rec.currentStep === 4
+                                  ? true
+                                  : stepNum < rec.currentStep;
+                              const curr =
+                                rec.currentStep < 4 &&
+                                stepNum === rec.currentStep;
+                              return (
+                                <span
+                                  key={stepNum}
+                                  className={`rounded-full ${
+                                    done
+                                      ? "bg-[#3F7D58]"
+                                      : curr
+                                        ? "bg-[#1F3A34]"
+                                        : "bg-[#E3DACA]"
+                                  }`}
+                                />
+                              );
+                            })}
+                          </div>
+                          <span className="text-[11px] text-[#6B675E]">
+                            SLA: {rec.estimatedCompletion}
+                          </span>
+                        </div>
                       </div>
 
                       <span
@@ -308,7 +509,11 @@ export function AdminRequestsPanel({
         </div>
 
         {/* Right 5 Cols: Archivist Action Panel */}
-        <div className="lg:col-span-5 lg:sticky lg:top-24 bg-[#FFFDF8] border border-[#D3C6AE] rounded-xl p-5">
+        <div
+          id="archivist-action-panel"
+          ref={actionPanelRef}
+          className="lg:col-span-5 lg:sticky lg:top-24 bg-[#FFFDF8] border border-[#D3C6AE] rounded-xl p-5 scroll-mt-24"
+        >
           <AnimatePresence mode="wait" initial={false}>
             {activeRecord ? (
               <motion.div
@@ -320,38 +525,114 @@ export function AdminRequestsPanel({
                 className="space-y-4"
               >
                 <div className="pb-3.5 border-b border-[#E3DACA] flex items-start justify-between gap-3">
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B675E]">
-                      Panel Aksi Arsiparis
-                    </p>
-                    <h3 className="font-mono text-lg font-bold text-[#1F3A34] mt-0.5">
-                      {activeRecord.receiptNumber}
-                    </h3>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-[#6B675E]">
+                        Panel Aksi Arsiparis
+                      </p>
+                      <span className="font-mono text-[11px] text-[#7A5E33] bg-[#F3EBD9] border border-[#D9BF8E] px-1.5 py-0.5 rounded">
+                        {activeIndex + 1} / {filteredRecords.length}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <h3 className="font-mono text-lg font-bold text-[#1F3A34]">
+                        {activeRecord.receiptNumber}
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleCopyReceipt(activeRecord.receiptNumber)
+                        }
+                        aria-label={`Salin nomor resi ${activeRecord.receiptNumber}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#D3C6AE] bg-[#F6F1E7] hover:bg-[#EFE6D3] text-[11px] font-medium text-[#1F3A34] transition-colors cursor-pointer"
+                      >
+                        {copiedReceipt === activeRecord.receiptNumber ? (
+                          <>
+                            <Check className="w-3 h-3 text-[#3F7D58]" />
+                            <span>Tersalin</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            <span>Salin</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
-                  <span
-                    className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold ${
-                      STAGE_BADGE_MAP[activeRecord.currentStep]
-                    }`}
-                  >
-                    Tahap {activeRecord.currentStep}/4
-                  </span>
+
+                  <div className="flex flex-col items-end gap-1.5 shrink-0">
+                    <span
+                      className={`px-2.5 py-1 rounded-md border text-[11px] font-semibold ${
+                        STAGE_BADGE_MAP[activeRecord.currentStep]
+                      }`}
+                    >
+                      Tahap {activeRecord.currentStep}/4
+                    </span>
+                    <div className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={!prevRecord}
+                        onClick={() =>
+                          prevRecord && selectRecord(prevRecord.receiptNumber)
+                        }
+                        aria-label="Permohonan sebelumnya"
+                        className="p-1 rounded border border-[#D3C6AE] bg-[#FFFDF8] text-[#1F3A34] hover:bg-[#F6F1E7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!nextRecord}
+                        onClick={() =>
+                          nextRecord && selectRecord(nextRecord.receiptNumber)
+                        }
+                        aria-label="Permohonan berikutnya"
+                        className="p-1 rounded border border-[#D3C6AE] bg-[#FFFDF8] text-[#1F3A34] hover:bg-[#F6F1E7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="space-y-1.5 text-xs">
-                  <p className="font-semibold text-sm text-[#2A2A28]">
+                <div className="bg-[#F6F1E7] border border-[#E3DACA] rounded-lg p-3 space-y-2.5 text-xs">
+                  <p className="font-semibold text-sm text-[#1F3A34]">
                     {activeRecord.serviceName}
                   </p>
-                  <p className="text-[#6B675E]">
-                    Pemohon:{" "}
-                    <strong className="text-[#2A2A28]">
-                      {activeRecord.applicantName}
-                    </strong>{" "}
-                    ({activeRecord.institution})
-                  </p>
-                  <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#1F3A34] bg-[#F6F1E7] border border-[#E3DACA] px-2.5 py-1 rounded">
-                    <Paperclip className="w-3.5 h-3.5" />
-                    {activeRecord.documentFileName ?? "Surat_Pengantar.pdf"}
-                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                      <p className="text-[11px] text-[#6B675E]">
+                        Pemohon &amp; Instansi
+                      </p>
+                      <p className="font-semibold text-[#2A2A28]">
+                        {activeRecord.applicantName}
+                      </p>
+                      <p className="text-[11px] text-[#6B675E]">
+                        {activeRecord.institution}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-[#6B675E]">
+                        Masuk &amp; Target SLA
+                      </p>
+                      <p className="font-medium text-[#2A2A28]">
+                        {activeRecord.submittedAt}
+                      </p>
+                      <p className="text-[11px] text-[#7A5E33] font-medium">
+                        {activeRecord.estimatedCompletion}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="pt-1 border-t border-[#E3DACA] flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#1F3A34] bg-[#FFFDF8] border border-[#D3C6AE] px-2.5 py-1 rounded">
+                      <Paperclip className="w-3.5 h-3.5" />
+                      {activeRecord.documentFileName ?? "Surat_Pengantar.pdf"}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#285A3D]">
+                      Berkas terlampir
+                    </span>
+                  </div>
                 </div>
 
                 {/* Mini 4-Stage Stepper */}
@@ -460,14 +741,45 @@ export function AdminRequestsPanel({
                       >
                         Catatan Arsiparis (Opsional)
                       </label>
+                      {quickPresets.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mb-2">
+                          {quickPresets.map((preset) => {
+                            const selected = officerNote.trim() === preset;
+                            return (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => setOfficerNote(preset)}
+                                className={`px-2 py-1 rounded border text-[11px] transition-colors cursor-pointer ${
+                                  selected
+                                    ? "bg-[#E6EFEA] border-[#1F3A34] text-[#1F3A34] font-semibold"
+                                    : "bg-[#F6F1E7] border-[#D3C6AE] text-[#6B675E] hover:text-[#1F3A34] hover:border-[#1F3A34]/50"
+                                }`}
+                              >
+                                {preset}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                       <textarea
                         id="officer-note-input"
                         rows={2}
                         value={officerNote}
                         onChange={(e) => setOfficerNote(e.target.value)}
+                        onKeyDown={(e) => {
+                          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                            e.preventDefault();
+                            handleAdvance();
+                          }
+                        }}
                         placeholder={`Catatan untuk Tahap ${activeRecord.currentStep + 1} (${nextStageTitle ?? ""})...`}
                         className="w-full rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] px-3 py-2 text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
                       />
+                      <p className="mt-1 text-[11px] text-[#6B675E]">
+                        Tekan <span className="font-mono">Ctrl + Enter</span>{" "}
+                        untuk langsung memproses.
+                      </p>
                     </div>
 
                     <button
@@ -475,33 +787,69 @@ export function AdminRequestsPanel({
                       onClick={handleAdvance}
                       className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1F3A34] hover:bg-[#132622] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
                     >
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>
-                        Naikkan ke Tahap {activeRecord.currentStep + 1}:{" "}
-                        {nextStageTitle}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      {activeRecord.currentStep === 3 ? (
+                        <>
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>Sahkan TTE &amp; Selesaikan Permohonan</span>
+                        </>
+                      ) : (
+                        <>
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>
+                            Naikkan ke Tahap {activeRecord.currentStep + 1}:{" "}
+                            {nextStageTitle}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
                     </button>
                   </div>
                 ) : (
-                  <motion.div
-                    key={`tte-seal-${activeRecord.receiptNumber}`}
-                    initial={{ opacity: 0, scale: 1.04 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.24, ease: ARCHIVAL_EASE }}
-                    className="p-3 rounded-lg bg-[#E6F0E8] border border-[#B6D4BE] flex items-center gap-2.5 text-xs text-[#285A3D]"
-                  >
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <div>
-                      <p className="font-semibold">
-                        Permohonan Selesai &amp; Tervalidasi TTE
-                      </p>
-                      <p className="font-mono text-[11px]">
-                        {activeRecord.tteVerificationCode ??
-                          `BSRE-LADS-${activeRecord.receiptNumber}`}
-                      </p>
-                    </div>
-                  </motion.div>
+                  <div className="space-y-2.5">
+                    <motion.div
+                      key={`tte-seal-${activeRecord.receiptNumber}`}
+                      initial={{ opacity: 0, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.24, ease: ARCHIVAL_EASE }}
+                      className="p-3 rounded-lg bg-[#E6F0E8] border border-[#B6D4BE] flex items-center gap-2.5 text-xs text-[#285A3D]"
+                    >
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <div>
+                        <p className="font-semibold">
+                          Permohonan Selesai &amp; Tervalidasi TTE
+                        </p>
+                        <p className="font-mono text-[11px]">
+                          {activeRecord.tteVerificationCode ??
+                            `BSRE-LADS-${activeRecord.receiptNumber}`}
+                        </p>
+                      </div>
+                    </motion.div>
+
+                    {nextPendingRecord && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const matchesCurrent =
+                            stageFilter === "all" ||
+                            (stageFilter === "processing"
+                              ? nextPendingRecord.currentStep === 2 ||
+                                nextPendingRecord.currentStep === 3
+                              : nextPendingRecord.currentStep === stageFilter);
+                          if (!matchesCurrent) {
+                            handleStageFilterChange("all");
+                          }
+                          selectRecord(nextPendingRecord.receiptNumber);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
+                      >
+                        <span>
+                          Proses Antrean Aktif Berikutnya (
+                          {nextPendingRecord.receiptNumber})
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 )}
 
                 <button
@@ -514,6 +862,20 @@ export function AdminRequestsPanel({
                   <ShieldCheck className="w-3.5 h-3.5 text-[#1F3A34]" />
                   <span>Lihat di Pelacakan Publik</span>
                   <ExternalLink className="w-3.5 h-3.5 text-[#6B675E]" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    queueTopRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    })
+                  }
+                  className="lg:hidden w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6B675E] hover:text-[#1F3A34] cursor-pointer"
+                >
+                  <ArrowUp className="w-3.5 h-3.5" />
+                  <span>Kembali ke daftar antrean</span>
                 </button>
               </motion.div>
             ) : (
