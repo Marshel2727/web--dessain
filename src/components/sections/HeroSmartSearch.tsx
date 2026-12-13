@@ -762,9 +762,6 @@ export function HeroSmartSearch({
                       {matchedArchives.map((arc, idx) => {
                         const optIdx = archiveOffset + idx;
                         const isActive = optIdx === activeIdx;
-                        const statusMeta = getArchiveStatusMeta(
-                          arc.digitizedStatus
-                        );
                         const arcIconId: HeritageIconId =
                           arc.category === "Foto Sejarah"
                             ? "i-image"
@@ -790,11 +787,6 @@ export function HeroSmartSearch({
                               <span className="result-meta mono">
                                 {arc.catalogCode}
                               </span>
-                            </span>
-                            <span
-                              className={`result-badge ${statusMeta.badgeClass}`}
-                            >
-                              {statusMeta.badgeLabel}
                             </span>
                           </div>
                         );
