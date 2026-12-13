@@ -43,7 +43,7 @@ const CATEGORY_DEFAULT_SERVICE_MEDIA: Record<
 > = {
   "Akses Publik": {
     iconName: "file-text",
-    imageUrl: "/assets/services/salinan-arsip.jpg",
+    imageUrl: "/assets/services/salinan-arsip.webp",
     imageAlt:
       "Foto lawas, bundel amplop arsip terikat tali rami, dan surat tulisan tangan bersejarah di atas meja kerja arsip",
     sourceCredit: "Pexels / Suzy Hazelwood",
@@ -53,7 +53,7 @@ const CATEGORY_DEFAULT_SERVICE_MEDIA: Record<
   },
   "Akademik & Pers": {
     iconName: "book-open",
-    imageUrl: "/assets/services/izin-riset.jpg",
+    imageUrl: "/assets/services/izin-riset.webp",
     imageAlt:
       "Ruang baca perpustakaan bersejarah dengan lengkungan kayu dan rak tinggi berisi koleksi jilid arsip klasik",
     sourceCredit: "Pexels / Ann Marie Ludlow",
@@ -63,7 +63,7 @@ const CATEGORY_DEFAULT_SERVICE_MEDIA: Record<
   },
   Konservasi: {
     iconName: "shield-check",
-    imageUrl: "/assets/services/restorasi-dokumen.jpg",
+    imageUrl: "/assets/services/restorasi-dokumen.webp",
     imageAlt:
       "Manuskrip kuno dan buku antik terbuka di atas penopang kayu untuk pemeriksaan dan konservasi naskah",
     sourceCredit: "Unsplash / Bernd Dittrich",
@@ -73,7 +73,7 @@ const CATEGORY_DEFAULT_SERVICE_MEDIA: Record<
   },
   "Fasilitas Publik": {
     iconName: "building",
-    imageUrl: "/assets/services/ruang-pameran-aula.jpg",
+    imageUrl: "/assets/services/ruang-pameran-aula.webp",
     imageAlt:
       "Galeri pameran museum bernuansa batu pasir hangat dengan arsitektur lengkung klasik, vitrin pajang, dan pencahayaan hangat",
     sourceCredit: "Pexels / Michael D Beckwith",
@@ -83,7 +83,7 @@ const CATEGORY_DEFAULT_SERVICE_MEDIA: Record<
   },
   Legalitas: {
     iconName: "stamp",
-    imageUrl: "/assets/services/validasi-autentikasi.jpg",
+    imageUrl: "/assets/services/validasi-autentikasi.webp",
     imageAlt:
       "Amplop dokumen bersegel lilin perunggu, stempel kuningan, dan mesin tik klasik bernuansa teal di atas kertas perkamen",
     sourceCredit: "Unsplash / Ranurte",
@@ -93,7 +93,7 @@ const CATEGORY_DEFAULT_SERVICE_MEDIA: Record<
   },
   "Transformasi Digital": {
     iconName: "scan-line",
-    imageUrl: "/assets/services/alih-media-digitalisasi.jpg",
+    imageUrl: "/assets/services/alih-media-digitalisasi.webp",
     imageAlt:
       "Tumpukan bundel dokumen arsip tertata rapi terikat tali biru teal untuk proses alih media dan digitalisasi instansi",
     sourceCredit: "Pexels / Božo Gunjajević",

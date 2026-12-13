@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
 import type { ServiceItem } from "@/types/sapa";
 
@@ -20,7 +21,7 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
             className="brand brand-light"
             aria-label="SAPA Digital, kembali ke beranda"
           >
-            <img src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
+            <Image src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
             <span className="brand-text">
               <span className="brand-name">SAPA Digital</span>
               <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>

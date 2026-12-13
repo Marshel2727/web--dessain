@@ -15,7 +15,6 @@ import { ARCHIVES } from "@/data/archives";
 import { FAQ_ITEMS, TEMPLATE_DOCUMENTS } from "@/data/downloads-faq";
 import { SERVICES } from "@/data/services";
 import { INITIAL_TRACKING_RECORDS, STAGE_DEFINITIONS } from "@/data/tracking";
-import { buildValidDocxBlob, buildValidPdfBlob } from "@/lib/documentGenerator";
 import {
   ArchiveItem,
   FaqItem,
@@ -37,23 +36,35 @@ export interface AdminUser {
   notifyDailyDigest: boolean;
 }
 
-export interface SapaContextValue {
+export interface SapaDataContextValue {
   searchQuery: string;
-  setSearchQuery: (query: string) => void;
   selectedCategory: string;
-  setSelectedCategory: (category: string) => void;
-  resetFilters: () => void;
   trackingRecords: Record<string, TrackingRecord>;
   activeReceipt: string;
-  setActiveReceipt: (receipt: string) => void;
-  highlightedServiceId: string | null;
-  focusServiceInCatalog: (serviceId: string) => void;
   trackTrigger: number;
   archives: ArchiveItem[];
   services: ServiceItem[];
   templates: TemplateDocument[];
   faqs: FaqItem[];
   adminUser: AdminUser | null;
+  submittedCount: number;
+}
+
+export interface SapaUIContextValue {
+  submissionModalOpen: boolean;
+  selectedServiceId: string | undefined;
+  prefilledNote: string | undefined;
+  inspectedArchive: ArchiveItem | null;
+  highlightedServiceId: string | null;
+  toast: ToastMessage | null;
+}
+
+export interface SapaActionsContextValue {
+  setSearchQuery: (query: string) => void;
+  setSelectedCategory: (category: string) => void;
+  resetFilters: () => void;
+  setActiveReceipt: (receipt: string) => void;
+  focusServiceInCatalog: (serviceId: string) => void;
   loginAdmin: (
     email?: string,
     method?: "credentials" | "sso" | "google"
@@ -74,12 +85,8 @@ export interface SapaContextValue {
   addFaq: (item: Omit<FaqItem, "id">) => void;
   updateFaq: (id: string, updates: Partial<FaqItem>) => void;
   deleteFaq: (id: string) => void;
-  submissionModalOpen: boolean;
-  selectedServiceId: string | undefined;
-  prefilledNote: string | undefined;
   openSubmission: (serviceId?: string, note?: string) => void;
   closeSubmission: () => void;
-  inspectedArchive: ArchiveItem | null;
   inspectArchive: (archive: ArchiveItem) => void;
   closeArchive: () => void;
   requestArchiveCopy: (archive: ArchiveItem) => void;
@@ -92,10 +99,12 @@ export interface SapaContextValue {
     description?: string,
     variant?: ToastMessage["variant"]
   ) => void;
-  toast: ToastMessage | null;
   clearToast: () => void;
-  submittedCount: number;
 }
+
+export type SapaContextValue = SapaDataContextValue &
+  SapaUIContextValue &
+  SapaActionsContextValue;
 
 const DEFAULT_STAGE_NOTES: Record<1 | 2 | 3 | 4, string> = {
   1: "Berkas permohonan diterima dan masuk dalam antrean verifikasi arsiparis.",
@@ -380,7 +389,9 @@ const faqsStore = createLocalStorageStore<FaqItem[]>(
   isValidFaqsArray
 );
 
-const SapaContext = createContext<SapaContextValue | null>(null);
+const SapaDataContext = createContext<SapaDataContextValue | null>(null);
+const SapaUIContext = createContext<SapaUIContextValue | null>(null);
+const SapaActionsContext = createContext<SapaActionsContextValue | null>(null);
 
 export function SapaProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -917,7 +928,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
   );
 
   const downloadTemplate = useCallback(
-    (doc: TemplateDocument) => {
+    async (doc: TemplateDocument) => {
       if (doc.staticFileUrl) {
         const anchor = document.createElement("a");
         anchor.href = doc.staticFileUrl;
@@ -926,6 +937,9 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         anchor.click();
         document.body.removeChild(anchor);
       } else {
+        const { buildValidDocxBlob, buildValidPdfBlob } = await import(
+          "@/lib/documentGenerator"
+        );
         const blob =
           doc.format === "PDF"
             ? buildValidPdfBlob(doc.title, doc.sampleContent)
@@ -949,67 +963,164 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
+  const dataValue = useMemo<SapaDataContextValue>(
+    () => ({
+      searchQuery,
+      selectedCategory,
+      trackingRecords,
+      activeReceipt,
+      trackTrigger,
+      archives,
+      services,
+      templates,
+      faqs,
+      adminUser,
+      submittedCount,
+    }),
+    [
+      searchQuery,
+      selectedCategory,
+      trackingRecords,
+      activeReceipt,
+      trackTrigger,
+      archives,
+      services,
+      templates,
+      faqs,
+      adminUser,
+      submittedCount,
+    ]
+  );
+
+  const uiValue = useMemo<SapaUIContextValue>(
+    () => ({
+      submissionModalOpen,
+      selectedServiceId,
+      prefilledNote,
+      inspectedArchive,
+      highlightedServiceId,
+      toast,
+    }),
+    [
+      submissionModalOpen,
+      selectedServiceId,
+      prefilledNote,
+      inspectedArchive,
+      highlightedServiceId,
+      toast,
+    ]
+  );
+
+  const actionsValue = useMemo<SapaActionsContextValue>(
+    () => ({
+      setSearchQuery,
+      setSelectedCategory,
+      resetFilters,
+      setActiveReceipt,
+      focusServiceInCatalog,
+      loginAdmin,
+      logoutAdmin,
+      updateAdminProfile,
+      advanceTrackingStage,
+      updateArchiveStatus,
+      addArchiveItem,
+      addService,
+      updateService,
+      deleteService,
+      addTemplate,
+      deleteTemplate,
+      addFaq,
+      updateFaq,
+      deleteFaq,
+      openSubmission,
+      closeSubmission,
+      inspectArchive,
+      closeArchive,
+      requestArchiveCopy,
+      handleSubmitSuccess,
+      goToTracking,
+      goToCatalog,
+      downloadTemplate,
+      notify,
+      clearToast,
+    }),
+    [
+      resetFilters,
+      focusServiceInCatalog,
+      loginAdmin,
+      logoutAdmin,
+      updateAdminProfile,
+      advanceTrackingStage,
+      updateArchiveStatus,
+      addArchiveItem,
+      addService,
+      updateService,
+      deleteService,
+      addTemplate,
+      deleteTemplate,
+      addFaq,
+      updateFaq,
+      deleteFaq,
+      openSubmission,
+      closeSubmission,
+      inspectArchive,
+      closeArchive,
+      requestArchiveCopy,
+      handleSubmitSuccess,
+      goToTracking,
+      goToCatalog,
+      downloadTemplate,
+      notify,
+      clearToast,
+    ]
+  );
+
   return (
-    <SapaContext.Provider
-      value={{
-        searchQuery,
-        setSearchQuery,
-        selectedCategory,
-        setSelectedCategory,
-        resetFilters,
-        trackingRecords,
-        activeReceipt,
-        setActiveReceipt,
-        highlightedServiceId,
-        focusServiceInCatalog,
-        trackTrigger,
-        archives,
-        services,
-        templates,
-        faqs,
-        adminUser,
-        loginAdmin,
-        logoutAdmin,
-        updateAdminProfile,
-        advanceTrackingStage,
-        updateArchiveStatus,
-        addArchiveItem,
-        addService,
-        updateService,
-        deleteService,
-        addTemplate,
-        deleteTemplate,
-        addFaq,
-        updateFaq,
-        deleteFaq,
-        submissionModalOpen,
-        selectedServiceId,
-        prefilledNote,
-        openSubmission,
-        closeSubmission,
-        inspectedArchive,
-        inspectArchive,
-        closeArchive,
-        requestArchiveCopy,
-        handleSubmitSuccess,
-        goToTracking,
-        goToCatalog,
-        downloadTemplate,
-        notify,
-        toast,
-        clearToast,
-        submittedCount,
-      }}
-    >
-      {children}
-    </SapaContext.Provider>
+    <SapaDataContext.Provider value={dataValue}>
+      <SapaUIContext.Provider value={uiValue}>
+        <SapaActionsContext.Provider value={actionsValue}>
+          {children}
+        </SapaActionsContext.Provider>
+      </SapaUIContext.Provider>
+    </SapaDataContext.Provider>
   );
 }
 
-export function useSapa(): SapaContextValue {
-  const ctx = useContext(SapaContext);
+export function useSapaData(): SapaDataContextValue {
+  const ctx = useContext(SapaDataContext);
   if (!ctx) {
-    throw new Error("useSapa must be used within a SapaProvider");
+    throw new Error("useSapaData must be used within a SapaProvider");
   }
   return ctx;
+}
+
+export function useSapaUI(): SapaUIContextValue {
+  const ctx = useContext(SapaUIContext);
+  if (!ctx) {
+    throw new Error("useSapaUI must be used within a SapaProvider");
+  }
+  return ctx;
+}
+
+export function useSapaActions(): SapaActionsContextValue {
+  const ctx = useContext(SapaActionsContext);
+  if (!ctx) {
+    throw new Error("useSapaActions must be used within a SapaProvider");
+  }
+  return ctx;
+}
+
+export function useSapa(): SapaContextValue {
+  const data = useSapaData();
+  const ui = useSapaUI();
+  const actions = useSapaActions();
+
+  return useMemo(
+    () => ({
+      ...data,
+      ...ui,
+      ...actions,
+    }),
+    [data, ui, actions]
+  );
 }

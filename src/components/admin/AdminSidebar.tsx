@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
   Archive,
@@ -182,7 +183,7 @@ export function AdminSidebar({
             title={collapsed ? "SAPA Digital — Admin Panel" : undefined}
             className="flex items-center gap-2.5 min-w-0 focus:outline-none group"
           >
-            <img
+            <Image
               src="/assets/heritage/logo.svg"
               alt="LADS"
               width={32}

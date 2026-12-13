@@ -1,5 +1,6 @@
 "use client";
 
+import "@/styles/public-heritage.css";
 import { useEffect } from "react";
 import { useSapa } from "@/context/SapaContext";
 import { ArchivesGallerySection } from "@/components/sections/ArchivesGallerySection";

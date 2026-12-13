@@ -37,35 +37,35 @@ const CATEGORY_DEFAULT_MEDIA: Record<
   { imageUrl: string; imageAlt: string; sourceCredit: string; sourceUrl: string; license: string }
 > = {
   "Manuskrip Kuno": {
-    imageUrl: "/assets/archives/naskah-lontara-galigo.jpg",
+    imageUrl: "/assets/archives/naskah-lontara-galigo.webp",
     imageAlt: "Ilustrasi pratinjau manuskrip kuno koleksi katalog digital LADS",
     sourceCredit: "Koleksi Kurasi LADS / Leiden University Libraries (NBG-Boeg 188)",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:La_Galigo_item_29355-0009_(cropped2).jpg",
     license: "CC BY-SA 4.0",
   },
   "Foto Sejarah": {
-    imageUrl: "/assets/archives/pelabuhan-makassar-1948.jpg",
+    imageUrl: "/assets/archives/pelabuhan-makassar-1948.webp",
     imageAlt: "Ilustrasi pratinjau foto sejarah koleksi katalog digital LADS",
     sourceCredit: "Koleksi Kurasi LADS / Wikimedia Commons (Nationaal Archief)",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Makassar_Bedrijvigheid_in_de_haven_van_Makassar._Terwijl_de_zeilprauw_wordt_gel,_Bestanddeelnr_431-1-3.jpg",
     license: "CC0 (Public Domain)",
   },
   "Peta & Kartografi": {
-    imageUrl: "/assets/archives/peta-jawa-tengah-1924.jpg",
+    imageUrl: "/assets/archives/peta-jawa-tengah-1924.webp",
     imageAlt: "Ilustrasi pratinjau peta dan kartografi koleksi katalog digital LADS",
     sourceCredit: "Koleksi Kurasi LADS / Leiden University Libraries",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Kaart_van_Midden-Java.tif",
     license: "CC0 (Public Domain)",
   },
   "Arsip Negara": {
-    imageUrl: "/assets/archives/konferensi-asia-afrika-1955.jpg",
+    imageUrl: "/assets/archives/konferensi-asia-afrika-1955.webp",
     imageAlt: "Ilustrasi pratinjau arsip negara koleksi katalog digital LADS",
     sourceCredit: "Koleksi Kurasi LADS / Pemerintah RI & Arsip UNESCO",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Delegations_held_a_Plenary_Meeting_of_the_Economic_Section_during_the_A-A_Conference_in_Merdeka_Building,_Bandung,_on_April_20th_1955.jpg",
     license: "Public domain",
   },
   "Dokumen Autentik": {
-    imageUrl: "/assets/archives/prasasti-yupa-kutai.jpg",
+    imageUrl: "/assets/archives/prasasti-yupa-kutai.webp",
     imageAlt: "Ilustrasi pratinjau dokumen autentik koleksi katalog digital LADS (Prasasti Yupa Kutai)",
     sourceCredit: "Wikimedia Commons, koleksi Museum Nasional Indonesia",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Museum_Nasional_11022026_Sekumpulan_Prasasti_Yupa_Kutai.jpg",

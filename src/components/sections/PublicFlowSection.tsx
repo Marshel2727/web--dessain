@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 
 const FLOW_STEPS = [
   {
@@ -33,13 +34,12 @@ export function PublicFlowSection() {
     >
       <div className="container alur-grid">
         <figure className="alur-photo" data-anim="clip">
-          <img
-            src="/assets/heritage/stacks.jpg"
+          <Image
+            src="/assets/heritage/stacks.webp"
             alt="Lorong rak penyimpanan arsip berwarna putih"
-            loading="lazy"
-            decoding="async"
             width={900}
             height={1100}
+            sizes="(max-width: 900px) 100vw, 480px"
           />
           <figcaption>
             Naskah asli tetap di rak penyimpanan. Yang Anda terima adalah salinan

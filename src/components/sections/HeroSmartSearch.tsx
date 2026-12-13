@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { ArchiveItem, ServiceItem } from "@/types/sapa";
 import {
   HeritageIcon,
@@ -463,7 +464,17 @@ export function HeroSmartSearch({
 
   return (
     <section className="hero" id="beranda">
-      <div className="hero-bg" aria-hidden="true" />
+      <div className="hero-bg" aria-hidden="true">
+        <Image
+          src="/assets/heritage/hero-bg.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="hero-bg-img"
+        />
+        <span className="hero-bg-scrim" />
+      </div>
       <div className="container hero-grid">
         <div className="hero-copy">
           <p className="hero-kicker">
@@ -541,13 +552,11 @@ export function HeroSmartSearch({
                   </button>
 
                   <div className="pile-photo">
-                    <img
-                      decoding="async"
+                    <Image
                       src={archive.imageUrl}
                       alt={archive.imageAlt}
-                      loading={i === 0 ? undefined : "lazy"}
-                      width={760}
-                      height={320}
+                      fill
+                      sizes="(max-width: 900px) 100vw, 480px"
                     />
                     <span className={`result-badge ${statusMeta.badgeClass}`}>
                       {statusMeta.badgeLabel}
@@ -607,7 +616,7 @@ export function HeroSmartSearch({
                         {slot.tab} lain
                       </button>
                     </div>
-                    <img
+                    <Image
                       className="pile-seal"
                       src="/assets/heritage/seal.svg"
                       alt=""

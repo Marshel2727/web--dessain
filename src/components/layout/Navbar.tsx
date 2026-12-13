@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
 
@@ -250,7 +251,7 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
           aria-label="SAPA Digital, kembali ke beranda"
           onClick={handleBrandClick}
         >
-          <img src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
+          <Image src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
           <span className="brand-text">
             <span className="brand-name">SAPA Digital</span>
             <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>

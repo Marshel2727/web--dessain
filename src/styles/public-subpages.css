@@ -1,0 +1,348 @@
+/* =========================================================
+   SAPA Digital: Public Subpage Styles
+   Loaded ONLY on /layanan, /arsip, and /pelacakan routes.
+   ========================================================= */
+
+/* ---------- Filter Chips ---------- */
+.sapa-public .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sapa-public .chip {
+  border: 1px solid var(--line-strong); background: var(--paper); border-radius: 6px; padding: 8px 14px; min-height: 40px;
+  font-size: 14px; font-weight: 500; color: var(--ink-soft); transition: background .2s, color .2s, border-color .2s;
+}
+.sapa-public .chip:hover { border-color: var(--ink); color: var(--ink); }
+.sapa-public .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+/* ---------- Service Cards (/layanan) ---------- */
+.sapa-public .service-card {
+  position: relative; display: flex; flex-direction: column;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+  transition: box-shadow .3s, border-color .3s;
+}
+.sapa-public .service-card:hover { box-shadow: var(--shadow); border-color: var(--line-strong); }
+.sapa-public .card-media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--ink); }
+.sapa-public .card-media img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.18) saturate(.9); transition: transform .6s var(--ease); }
+.sapa-public .service-card:hover .card-media img { transform: scale(1.04); }
+.sapa-public .card-media .card-cat { position: absolute; left: 14px; bottom: 12px; background: var(--paper); color: var(--ink); }
+.sapa-public .card-content { display: flex; flex-direction: column; gap: 12px; padding: 22px 24px 24px; flex: 1; }
+.sapa-public .service-card.is-highlight { animation: highlight 1.8s var(--ease); }
+.sapa-public .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sapa-public .card-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--parchment); border: 1px solid var(--line); color: var(--ink); }
+.sapa-public .card-icon .icon { width: 24px; height: 24px; stroke-width: 1.6; }
+.sapa-public .card-cat { font-size: 12.5px; font-weight: 600; color: var(--brass-text); background: rgba(176, 141, 87, .14); padding: 3px 10px; border-radius: 4px; }
+.sapa-public .service-card h3 { font-size: 22px; line-height: 1.2; }
+.sapa-public .service-card p { color: var(--muted); font-size: 15px; }
+.sapa-public .card-foot { margin-top: auto; padding-top: 16px; border-top: 1px dashed var(--line-strong); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sapa-public .card-foot .btn { min-height: 40px; padding: 0 18px; font-size: 14.5px; }
+
+/* ---------- Subpages (/arsip, /layanan, /pelacakan) ---------- */
+.sapa-public .site-header:has(+ main .subpage) {
+  border-bottom-color: var(--line-strong);
+}
+.sapa-public .subpage {
+  background: var(--fs);
+  padding: 36px 0 84px;
+  min-height: calc(100dvh - var(--header-h));
+}
+.sapa-public .subpage-header {
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.sapa-public .subpage.f-sand .subpage-header {
+  border-bottom-color: var(--line-strong);
+}
+.sapa-public .subpage-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sapa-public .subpage-crumb a {
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-decoration: none;
+}
+.sapa-public .subpage-crumb a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sapa-public .subpage-header h1 {
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -.018em;
+  color: var(--ink);
+}
+.sapa-public .subpage-desc {
+  margin-top: 8px;
+  font-size: 15.5px;
+  color: var(--muted);
+  max-width: 58ch;
+}
+
+/* Explorer (/arsip & /layanan toolbar) */
+.sapa-public .explorer-toolbar {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  margin-bottom: 28px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.sapa-public .explorer-toolbar .chips { margin-top: 0; }
+.sapa-public .explorer-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 14px;
+  background: var(--parchment);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.sapa-public .explorer-search-row:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px rgba(176, 141, 87, .2);
+}
+.sapa-public .explorer-search-row .icon { color: var(--ink-soft); width: 18px; height: 18px; }
+.sapa-public .explorer-search-row input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-size: 15.5px;
+  color: var(--text);
+}
+.sapa-public .explorer-search-row input::placeholder { color: #8f8a7e; }
+.sapa-public .chip-count {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  opacity: .68;
+}
+.sapa-public .chip[aria-pressed="true"] .chip-count {
+  opacity: .85;
+}
+.sapa-public .explorer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.sapa-public .explorer-selects {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.sapa-public .explorer-controls select {
+  height: 40px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--parchment) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F3A34' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 12px center / 14px no-repeat;
+}
+.sapa-public .explorer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.sapa-public .explorer-reset {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sapa-public .result-badge.g-status-pill,
+.sapa-public .g-status-pill {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.sapa-public .explorer-empty {
+  padding: 56px 24px;
+  text-align: center;
+  background: var(--paper);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--muted);
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.sapa-public .explorer-empty .icon { width: 36px; height: 36px; color: var(--brass); }
+
+/* Services Directory (/layanan) */
+.sapa-public .directory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+/* Tracking Hub (/pelacakan) */
+.sapa-public .tracking-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  align-items: start;
+}
+.sapa-public .tracking-hub-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sapa-public .tracking-history {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  gap: 20px;
+}
+.sapa-public .history-group {
+  display: grid;
+  gap: 10px;
+}
+.sapa-public .history-group-title {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--brass-text);
+  font-weight: 600;
+}
+.sapa-public .history-item {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--parchment);
+  transition: border-color .2s, background-color .2s, transform .2s var(--ease);
+}
+.sapa-public .history-item:hover {
+  border-color: var(--line-strong);
+  background: #FBF7EE;
+  transform: translateY(-1px);
+}
+.sapa-public .history-item.is-active {
+  border-color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--ink), var(--shadow-sm);
+}
+.sapa-public .history-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.sapa-public .history-item-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sapa-public .history-item-meta {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.sapa-public .tte-verify-box {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--success-bg);
+  border: 1px solid rgba(63, 125, 88, .35);
+  color: var(--ink);
+}
+.sapa-public .tte-verify-box img {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+.sapa-public .tte-verify-body {
+  flex: 1;
+  min-width: 220px;
+  display: grid;
+  gap: 4px;
+}
+.sapa-public .tte-verify-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+/* ---------- Subpage Responsive ---------- */
+@media (max-width: 1080px) {
+  .sapa-public .tracking-hub-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .sapa-public .directory-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 720px) {
+  .sapa-public .chips { flex-wrap: nowrap; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 2px 20px 6px; scrollbar-width: none; }
+  .sapa-public .chips::-webkit-scrollbar { display: none; }
+  .sapa-public .chip { flex-shrink: 0; }
+  .sapa-public .subpage { padding: 24px 0 64px; }
+  .sapa-public .subpage-header { padding-bottom: 20px; margin-bottom: 22px; }
+  .sapa-public .explorer-toolbar { padding: 16px; }
+  .sapa-public .explorer-controls { flex-direction: column; align-items: stretch; }
+  .sapa-public .explorer-selects select { width: 100%; }
+  .sapa-public .tracking-history { padding: 18px; }
+}
+
+@media print {
+  .sapa-public .tracking-history,
+  .sapa-public .subpage-header {
+    display: none !important;
+  }
+  .sapa-public .subpage {
+    margin-top: 0;
+    padding: 0;
+    box-shadow: none;
+    background: #fff !important;
+  }
+  .sapa-public .tracking-hub-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

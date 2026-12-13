@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { ServiceItem } from "@/types/sapa";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
 
@@ -166,12 +167,12 @@ export function ServiceCatalog({
             {activeService && (
               <>
                 <figure className="card-photo">
-                  <img
-                    decoding="async"
+                  <Image
                     src={activeService.imageUrl}
                     alt={activeService.imageAlt}
                     width={320}
                     height={240}
+                    sizes="160px"
                   />
                 </figure>
                 <span className="card-code">

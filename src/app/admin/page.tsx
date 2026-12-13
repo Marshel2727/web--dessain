@@ -1,47 +1,99 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
-import { useSapa } from "@/context/SapaContext";
-import { AdminArchivesPanel } from "@/components/admin/AdminArchivesPanel";
-import { AdminDocsFaqPanel } from "@/components/admin/AdminDocsFaqPanel";
+import { useSapaActions, useSapaData } from "@/context/SapaContext";
 import { AdminLoginCard } from "@/components/admin/AdminLoginCard";
-import { AdminOverviewPanel } from "@/components/admin/AdminOverviewPanel";
-import { AdminProfilePanel } from "@/components/admin/AdminProfilePanel";
-import {
-  AdminRequestsPanel,
-  type AdminStageFilter,
-} from "@/components/admin/AdminRequestsPanel";
-import { AdminServicesPanel } from "@/components/admin/AdminServicesPanel";
+import type { AdminStageFilter } from "@/components/admin/AdminRequestsPanel";
 import { AdminSidebar, type AdminTab } from "@/components/admin/AdminSidebar";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
+
+function AdminPanelSkeleton() {
+  return (
+    <div className="bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-8 text-sm text-[#6B675E]">
+      Memuat panel…
+    </div>
+  );
+}
+
+const AdminOverviewPanel = dynamic(
+  () =>
+    import("@/components/admin/AdminOverviewPanel").then(
+      (mod) => mod.AdminOverviewPanel
+    ),
+  { loading: AdminPanelSkeleton }
+);
+
+const AdminRequestsPanel = dynamic(
+  () =>
+    import("@/components/admin/AdminRequestsPanel").then(
+      (mod) => mod.AdminRequestsPanel
+    ),
+  { loading: AdminPanelSkeleton }
+);
+
+const AdminServicesPanel = dynamic(
+  () =>
+    import("@/components/admin/AdminServicesPanel").then(
+      (mod) => mod.AdminServicesPanel
+    ),
+  { loading: AdminPanelSkeleton }
+);
+
+const AdminArchivesPanel = dynamic(
+  () =>
+    import("@/components/admin/AdminArchivesPanel").then(
+      (mod) => mod.AdminArchivesPanel
+    ),
+  { loading: AdminPanelSkeleton }
+);
+
+const AdminDocsFaqPanel = dynamic(
+  () =>
+    import("@/components/admin/AdminDocsFaqPanel").then(
+      (mod) => mod.AdminDocsFaqPanel
+    ),
+  { loading: AdminPanelSkeleton }
+);
+
+const AdminProfilePanel = dynamic(
+  () =>
+    import("@/components/admin/AdminProfilePanel").then(
+      (mod) => mod.AdminProfilePanel
+    ),
+  { loading: AdminPanelSkeleton }
+);
 
 export default function AdminPage() {
   const {
     adminUser,
+    trackingRecords,
+    activeReceipt,
+    services,
+    archives,
+    templates,
+    faqs,
+  } = useSapaData();
+
+  const {
     loginAdmin,
     logoutAdmin,
     updateAdminProfile,
-    trackingRecords,
-    activeReceipt,
     advanceTrackingStage,
     goToTracking,
-    services,
     addService,
     updateService,
     deleteService,
-    archives,
     updateArchiveStatus,
     addArchiveItem,
-    templates,
     addTemplate,
     deleteTemplate,
-    faqs,
     addFaq,
     updateFaq,
     deleteFaq,
     notify,
-  } = useSapa();
+  } = useSapaActions();
 
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [selectedReceipt, setSelectedReceipt] =

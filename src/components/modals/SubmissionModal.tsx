@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
 import { useSapa } from "@/context/SapaContext";
 import { createNewTrackingRecord } from "@/data/tracking";
@@ -58,6 +59,8 @@ export function SubmissionModal({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const skipRestoreFocusRef = useRef(false);
+  const isUnmountingRef = useRef(false);
+  const restoredOnCloseRef = useRef(false);
   const [hasCreatedRecord, setHasCreatedRecord] = useState(false);
 
   useEffect(() => {
@@ -66,8 +69,10 @@ export function SubmissionModal({
 
     if (isOpen) {
       skipRestoreFocusRef.current = false;
-      lastTriggerRef.current = document.activeElement as HTMLElement | null;
+      isUnmountingRef.current = false;
+      restoredOnCloseRef.current = false;
       if (!dialog.open) {
+        lastTriggerRef.current = document.activeElement as HTMLElement | null;
         dialog.showModal();
       }
     } else if (dialog.open) {
@@ -75,7 +80,26 @@ export function SubmissionModal({
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    return () => {
+      isUnmountingRef.current = true;
+      if (dialog?.open) {
+        dialog.close();
+      }
+      if (
+        !skipRestoreFocusRef.current &&
+        !restoredOnCloseRef.current &&
+        lastTriggerRef.current &&
+        document.contains(lastTriggerRef.current)
+      ) {
+        lastTriggerRef.current.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
   const handleDialogClose = () => {
+    if (isUnmountingRef.current) return;
     setHasCreatedRecord(false);
     if (isOpen) {
       onClose();
@@ -85,6 +109,7 @@ export function SubmissionModal({
       lastTriggerRef.current &&
       document.contains(lastTriggerRef.current)
     ) {
+      restoredOnCloseRef.current = true;
       lastTriggerRef.current.focus({ preventScroll: true });
     }
   };
@@ -643,7 +668,7 @@ function SubmissionModalBody({
           id="apply-success"
           hidden={!createdRecord}
         >
-          <img
+          <Image
             className="success-stamp"
             src="/assets/heritage/seal.svg"
             alt=""

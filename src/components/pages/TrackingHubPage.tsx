@@ -10,6 +10,7 @@ import {
   type FormEvent,
 } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSapa } from "@/context/SapaContext";
 import { HeritageIcon, type HeritageIconId } from "@/components/ui/HeritageIcons";
@@ -462,7 +463,7 @@ export function TrackingHubPage() {
 
                     {isFinished && (
                       <div className="tte-verify-box">
-                        <img
+                        <Image
                           src="/assets/heritage/seal.svg"
                           alt=""
                           width={64}

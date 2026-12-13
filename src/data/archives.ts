@@ -20,7 +20,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Niaga",
       "1948",
     ],
-    imageUrl: "/assets/archives/pelabuhan-makassar-1948.jpg",
+    imageUrl: "/assets/archives/pelabuhan-makassar-1948.webp",
     imageAlt:
       "Foto arsip aktivitas bongkar muat perahu layar tradisional dan perdagangan di Pelabuhan Makassar pada era pasca-kemerdekaan",
     sourceCredit:
@@ -50,7 +50,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Naskah",
       "Restorasi",
     ],
-    imageUrl: "/assets/archives/naskah-lontara-galigo.jpg",
+    imageUrl: "/assets/archives/naskah-lontara-galigo.webp",
     imageAlt:
       "Lembaran naskah kuno aksara Lontara Bugis Sureq Galigo koleksi Perpustakaan Universitas Leiden (NBG-Boeg 188)",
     sourceCredit: "Leiden University Libraries (NBG-Boeg 188)",
@@ -80,7 +80,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Jawa Tengah",
       "1924",
     ],
-    imageUrl: "/assets/archives/peta-jawa-tengah-1924.jpg",
+    imageUrl: "/assets/archives/peta-jawa-tengah-1924.webp",
     imageAlt:
       "Peta topografi historis Pulau Jawa bagian tengah (Kaart van Midden Java, skala 1:500.000) yang memuat kontur pegunungan serta jaringan jalur kereta api dan trem uap di kawasan Semarang, Surakarta, Yogyakarta, dan Banyumas.",
     sourceCredit:
@@ -109,7 +109,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Validasi TTE",
       "Izin Riset",
     ],
-    imageUrl: "/assets/archives/konferensi-asia-afrika-1955.jpg",
+    imageUrl: "/assets/archives/konferensi-asia-afrika-1955.webp",
     imageAlt:
       "Foto sejarah sidang pleno delegasi negara peserta Konferensi Asia-Afrika di Gedung Merdeka, Bandung, 20 April 1955",
     sourceCredit: "Pemerintah Republik Indonesia / Arsip UNESCO",
@@ -138,7 +138,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Pelayaran",
       "Alih Media",
     ],
-    imageUrl: "/assets/archives/manuskrip-jawi-aceh.jpg",
+    imageUrl: "/assets/archives/manuskrip-jawi-aceh.webp",
     imageAlt:
       "Halaman pembuka beriluminasi emas dan biru manuskrip Melayu aksara Jawi Taj al-Salatin asal Aceh koleksi British Library",
     sourceCredit:
@@ -168,7 +168,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Senayan",
       "Arsitektur",
     ],
-    imageUrl: "/assets/archives/stadion-senayan-1962.jpg",
+    imageUrl: "/assets/archives/stadion-senayan-1962.webp",
     imageAlt:
       "Foto dokumentasi konstruksi rangka atap temu gelang dan tribun Stadion Utama Senayan Jakarta menjelang Asian Games IV tahun 1962",
     sourceCredit:
@@ -197,7 +197,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "1949",
       "Kedaulatan",
     ],
-    imageUrl: "/assets/archives/gedung-arsip-kedaulatan-1949.jpg",
+    imageUrl: "/assets/archives/gedung-arsip-kedaulatan-1949.webp",
     imageAlt:
       "Foto arsip Piagam Penyerahan Kedaulatan Indonesia tahun 1949 beserta segel lak merah dan tanda tangan Mohammad Hatta serta Willem Drees",
     sourceCredit: "Jan Zweerts / Nationaal Archief (Inv. nr. 13684)",
@@ -226,7 +226,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Salinan Arsip Foto",
       "1947",
     ],
-    imageUrl: "/assets/archives/fort-rotterdam-makassar.jpg",
+    imageUrl: "/assets/archives/fort-rotterdam-makassar.webp",
     imageAlt:
       "Foto sejarah tembok bastion batu Benteng Rotterdam menghadap kawasan pesisir teluk Makassar dan deretan tiang perahu layar",
     sourceCredit:
@@ -256,7 +256,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Pelayaran",
       "1885",
     ],
-    imageUrl: "/assets/archives/peta-sulawesi-makassar-1897.jpg",
+    imageUrl: "/assets/archives/peta-sulawesi-makassar-1897.webp",
     imageAlt:
       "Peta hidrografi dan navigasi bahari historis Selat Makassar bagian selatan (Admiralty Chart No. 2637, 1885) yang menampilkan kedalaman laut, mawar kompas, Kepulauan Spermonde, serta pesisir Sulawesi Selatan dan Kalimantan.",
     sourceCredit:
@@ -286,7 +286,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Validasi TTE",
       "Kemerdekaan",
     ],
-    imageUrl: "/assets/archives/naskah-proklamasi-1945.jpg",
+    imageUrl: "/assets/archives/naskah-proklamasi-1945.webp",
     imageAlt:
       "Pindaian naskah asli Proklamasi Kemerdekaan Indonesia tulisan tangan Ir. Soekarno (Naskah Klad) tanggal 17 Agustus 1945",
     sourceCredit:
@@ -312,7 +312,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "1928",
       "Batavia"
     ],
-    imageUrl: "/assets/archives/sumpah-pemuda-1928.jpg",
+    imageUrl: "/assets/archives/sumpah-pemuda-1928.webp",
     imageAlt: "Naskah Poetoesan Congres Pemoeda-Pemoeda Indonesia 1928 berisi tiga ikrar Sumpah Pemuda",
     sourceCredit: "Edogang1 via Wikimedia Commons",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Historical_Indonesian_Youth_Pledge,_Sumpah_Pemuda_in_1928.jpg",
@@ -336,7 +336,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "1945",
       "naskah ketik"
     ],
-    imageUrl: "/assets/archives/proklamasi-ketik-1945.jpg",
+    imageUrl: "/assets/archives/proklamasi-ketik-1945.webp",
     imageAlt: "Naskah ketik Proklamasi Kemerdekaan Indonesia bertanda tangan Soekarno/Hatta",
     sourceCredit: "Wikimedia Commons (Public domain)",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:NaskahProklamasiKetik.JPG",
@@ -360,7 +360,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "dasar negara",
       "konstitusi"
     ],
-    imageUrl: "/assets/archives/sidang-bpupki-1945.jpg",
+    imageUrl: "/assets/archives/sidang-bpupki-1945.webp",
     imageAlt: "Suasana sidang BPUPKI tahun 1945 di ruang sidang",
     sourceCredit: "Arsip Nasional Republik Indonesia via Wikimedia Commons",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Sidang_BPUPKI_-_1.jpg",
@@ -385,7 +385,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "kakawin",
       "prapanca"
     ],
-    imageUrl: "/assets/archives/kakawin-nagarakretagama.jpg",
+    imageUrl: "/assets/archives/kakawin-nagarakretagama.webp",
     imageAlt: "Lontar Nagarakretagama (koleksi NB 9) pada panel pamer Perpustakaan Nasional RI, aksara Bali bahasa Jawa Kuno",
     sourceCredit: "Wikimedia Commons / Perpustakaan Nasional RI (CC0)",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Nagarakretagama_of_Indonesian_14th_century_Majapahit_manuscript.jpg",
@@ -410,7 +410,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "kulit kayu",
       "datu"
     ],
-    imageUrl: "/assets/archives/pustaha-laklak-batak.jpg",
+    imageUrl: "/assets/archives/pustaha-laklak-batak.webp",
     imageAlt: "Pustaha Laklak Batak terbuka dengan aksara dan ilustrasi, pada panel pamer Perpustakaan Nasional RI",
     sourceCredit: "Wikimedia Commons / Perpustakaan Nasional RI (CC0)",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Batak_Pustaha_Laklak_collections_in_Indonesia_National_Library_in_Jakarta.jpg",
@@ -435,7 +435,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "iluminasi",
       "keraton"
     ],
-    imageUrl: "/assets/archives/serat-jawa-iluminasi.jpg",
+    imageUrl: "/assets/archives/serat-jawa-iluminasi.webp",
     imageAlt: "Halaman Serat Damar Wulan aksara Jawa dengan bingkai iluminasi bunga emas dan merah",
     sourceCredit: "Wikimedia Commons (Public Domain)",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Serat_damar_wulan_f.2r.jpg",
@@ -460,7 +460,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "1945",
       "Frans Mendur"
     ],
-    imageUrl: "/assets/archives/pembacaan-proklamasi-1945.jpg",
+    imageUrl: "/assets/archives/pembacaan-proklamasi-1945.webp",
     imageAlt: "Foto hitam putih Soekarno membacakan teks Proklamasi didampingi hadirin pada 17 Agustus 1945",
     sourceCredit: "Frans Mendur / IPPHOS",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Indonesia_declaration_of_independence_17_August_1945.jpg",
@@ -485,7 +485,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "KITLV",
       "abad XIX"
     ],
-    imageUrl: "/assets/archives/borobudur-tempo-dulu.jpg",
+    imageUrl: "/assets/archives/borobudur-tempo-dulu.webp",
     imageAlt: "Dinding relief dan teras stupa Candi Borobudur dalam foto sepia sekitar 1890",
     sourceCredit: "Kassian Cephas / KITLV (Leiden University Libraries)",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:KITLV_40188_-_Kassian_C%C3%A9phas_-_The_fourth_gallery_with_at_the_left_the_stupa_terraces_at_Borobudur_-_Around_1890.tif",
@@ -510,7 +510,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Sulawesi Selatan",
       "arsitektur vernakular"
     ],
-    imageUrl: "/assets/archives/tongkonan-toraja-1920.jpg",
+    imageUrl: "/assets/archives/tongkonan-toraja-1920.webp",
     imageAlt: "Deretan rumah adat Tongkonan beratap melengkung di Tana Toraja",
     sourceCredit: "Idris prasetiawan",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Tongkonan_Toraja.jpg",
@@ -535,7 +535,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Pallawa",
       "prasasti"
     ],
-    imageUrl: "/assets/archives/prasasti-yupa-kutai.jpg",
+    imageUrl: "/assets/archives/prasasti-yupa-kutai.webp",
     imageAlt: "Sekumpulan prasasti yupa Kutai berupa tiang batu tegak dipamerkan di Museum Nasional",
     sourceCredit: "Wikimedia Commons, koleksi Museum Nasional Indonesia",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Museum_Nasional_11022026_Sekumpulan_Prasasti_Yupa_Kutai.jpg",
@@ -560,7 +560,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "uang kertas",
       "kedaulatan"
     ],
-    imageUrl: "/assets/archives/uang-ori-1945.jpg",
+    imageUrl: "/assets/archives/uang-ori-1945.webp",
     imageAlt: "Replika uang kertas ORI Seri I 1945 bergambar Soekarno dalam etalase museum",
     sourceCredit: "Wikimedia Commons",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Uang_Kertas_Oeang_Republik_Indonesia_Seri_1_tahun_1945.jpg",
@@ -585,7 +585,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "surat",
       "1911"
     ],
-    imageUrl: "/assets/archives/pers-perintis-nusantara.jpg",
+    imageUrl: "/assets/archives/pers-perintis-nusantara.webp",
     imageAlt: "Sampul buku Door Duisternis tot Licht, gedachten van Raden Adjeng Kartini",
     sourceCredit: "Wikimedia Commons",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Door_duisternis_tot_licht_1st_edition_cover.jpg",
@@ -612,7 +612,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Izin Riset",
       "1824",
     ],
-    imageUrl: "/assets/archives/naskah-lontara-galigo.jpg",
+    imageUrl: "/assets/archives/naskah-lontara-galigo.webp",
     imageAlt:
       "Lembaran manuskrip aksara Lontara bersejarah dari Sulawesi Selatan untuk penelaahan ruang baca LADS",
     sourceCredit: "Koleksi Naskah Nusantara / Arsip LADS",
@@ -640,7 +640,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "1917",
       "Salinan",
     ],
-    imageUrl: "/assets/archives/pers-perintis-nusantara.jpg",
+    imageUrl: "/assets/archives/pers-perintis-nusantara.webp",
     imageAlt:
       "Arsip halaman surat kabar pergerakan Nusantara awal abad XX dalam koleksi pers LADS",
     sourceCredit: "Wikimedia Commons (Domain Publik)",
@@ -668,7 +668,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Restorasi",
       "1820",
     ],
-    imageUrl: "/assets/archives/peta-sulawesi-makassar-1897.jpg",
+    imageUrl: "/assets/archives/peta-sulawesi-makassar-1897.webp",
     imageAlt:
       "Peta pelayaran dan kartografi historis kawasan Kepulauan Nusantara dan Selat Makassar",
     sourceCredit: "UB Utrecht via Wikimedia Commons",
@@ -696,7 +696,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "Restorasi",
       "Arsip Negara",
     ],
-    imageUrl: "/assets/services/restorasi-dokumen.jpg",
+    imageUrl: "/assets/services/restorasi-dokumen.webp",
     imageAlt:
       "Bundel dokumen sejarah abad XX yang sedang menjalani proses perawatan dan alih media di unit konservasi LADS",
     sourceCredit: "Unit Konservasi & Alih Media LADS",
@@ -723,7 +723,7 @@ export const ARCHIVES: ArchiveItem[] = [
       "1950",
       "Salinan",
     ],
-    imageUrl: "/assets/archives/proklamasi-ketik-1945.jpg",
+    imageUrl: "/assets/archives/proklamasi-ketik-1945.webp",
     imageAlt:
       "Arsip cetakan dan ketikan terbitan surat kabar bersejarah kawasan Makassar pertengahan abad XX",
     sourceCredit: "Koleksi Pers Regional LADS Makassar",
@@ -733,3 +733,41 @@ export const ARCHIVES: ArchiveItem[] = [
     resolution: "1000x680",
   },
 ];
+
+export const ARCHIVE_IMAGE_DIMENSIONS: Record<
+  string,
+  { width: number; height: number }
+> = {
+  "/assets/archives/borobudur-tempo-dulu.webp": { width: 900, height: 665 },
+  "/assets/archives/fort-rotterdam-makassar.webp": { width: 900, height: 589 },
+  "/assets/archives/gedung-arsip-kedaulatan-1949.webp": { width: 900, height: 600 },
+  "/assets/archives/kakawin-nagarakretagama.webp": { width: 900, height: 677 },
+  "/assets/archives/konferensi-asia-afrika-1955.webp": { width: 900, height: 581 },
+  "/assets/archives/manuskrip-jawi-aceh.webp": { width: 900, height: 629 },
+  "/assets/archives/naskah-lontara-galigo.webp": { width: 900, height: 1487 },
+  "/assets/archives/naskah-proklamasi-1945.webp": { width: 567, height: 673 },
+  "/assets/archives/pelabuhan-makassar-1948.webp": { width: 900, height: 584 },
+  "/assets/archives/pembacaan-proklamasi-1945.webp": { width: 900, height: 642 },
+  "/assets/archives/pers-perintis-nusantara.webp": { width: 900, height: 1126 },
+  "/assets/archives/peta-jawa-tengah-1924.webp": { width: 900, height: 655 },
+  "/assets/archives/peta-sulawesi-makassar-1897.webp": { width: 900, height: 1325 },
+  "/assets/archives/prasasti-yupa-kutai.webp": { width: 900, height: 506 },
+  "/assets/archives/proklamasi-ketik-1945.webp": { width: 500, height: 340 },
+  "/assets/archives/pustaha-laklak-batak.webp": { width: 900, height: 677 },
+  "/assets/archives/serat-jawa-iluminasi.webp": { width: 900, height: 1102 },
+  "/assets/archives/sidang-bpupki-1945.webp": { width: 400, height: 246 },
+  "/assets/archives/stadion-senayan-1962.webp": { width: 807, height: 599 },
+  "/assets/archives/sumpah-pemuda-1928.webp": { width: 900, height: 1254 },
+  "/assets/archives/tongkonan-toraja-1920.webp": { width: 900, height: 600 },
+  "/assets/archives/uang-ori-1945.webp": { width: 900, height: 678 },
+  "/assets/services/restorasi-dokumen.webp": { width: 800, height: 533 },
+};
+
+const DEFAULT_ARCHIVE_DIMENSIONS = { width: 900, height: 675 };
+
+export function getArchiveImageDimensions(imageUrl: string): {
+  width: number;
+  height: number;
+} {
+  return ARCHIVE_IMAGE_DIMENSIONS[imageUrl] ?? DEFAULT_ARCHIVE_DIMENSIONS;
+}

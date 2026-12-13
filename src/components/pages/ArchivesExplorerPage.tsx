@@ -2,8 +2,10 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useSapa } from "@/context/SapaContext";
+import { getArchiveImageDimensions } from "@/data/archives";
 import type { ArchiveItem } from "@/types/sapa";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
 
@@ -333,6 +335,7 @@ export function ArchivesExplorerPage() {
             <ul className="gallery" id="explorer-gallery">
               {filteredArchives.map((archive) => {
                 const statusLabel = getStatusLabel(archive.digitizedStatus);
+                const dims = getArchiveImageDimensions(archive.imageUrl);
                 return (
                   <li key={archive.id} className="g-item">
                     <button
@@ -342,11 +345,13 @@ export function ArchivesExplorerPage() {
                       onClick={() => inspectArchive(archive)}
                     >
                       <span className="g-mat">
-                        <img
+                        <Image
                           src={archive.imageUrl}
                           alt={archive.imageAlt}
-                          loading="lazy"
-                          decoding="async"
+                          width={dims.width}
+                          height={dims.height}
+                          sizes="(max-width: 720px) 100vw, (max-width: 1000px) 50vw, 380px"
+                          style={{ width: "100%", height: "auto" }}
                         />
                       </span>
                       <span className="g-label">

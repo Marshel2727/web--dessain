@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Image from "next/image";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
+import { getArchiveImageDimensions } from "@/data/archives";
 import type { ArchiveItem } from "@/types/sapa";
 
 export interface ArchiveDetailModalProps {
@@ -33,10 +35,15 @@ export function ArchiveDetailModal({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const handoffRef = useRef(false);
+  const isUnmountingRef = useRef(false);
+  const restoredOnCloseRef = useRef(false);
 
   const currentIndex = archive
     ? archives.findIndex((item) => item.id === archive.id)
     : -1;
+  const archiveDims = archive
+    ? getArchiveImageDimensions(archive.imageUrl)
+    : null;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -45,6 +52,8 @@ export function ArchiveDetailModal({
     if (archive) {
       if (!dialog.open) {
         handoffRef.current = false;
+        isUnmountingRef.current = false;
+        restoredOnCloseRef.current = false;
         lastTriggerRef.current = document.activeElement as HTMLElement | null;
         dialog.showModal();
       }
@@ -52,6 +61,24 @@ export function ArchiveDetailModal({
       dialog.close();
     }
   }, [archive]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    return () => {
+      isUnmountingRef.current = true;
+      if (dialog?.open) {
+        dialog.close();
+      }
+      if (
+        !handoffRef.current &&
+        !restoredOnCloseRef.current &&
+        lastTriggerRef.current &&
+        document.contains(lastTriggerRef.current)
+      ) {
+        lastTriggerRef.current.focus({ preventScroll: true });
+      }
+    };
+  }, []);
 
   const handlePrev = () => {
     if (!archives.length || currentIndex < 0) return;
@@ -66,8 +93,8 @@ export function ArchiveDetailModal({
   };
 
   const handleDialogClose = () => {
+    if (isUnmountingRef.current) return;
     const isHandoff = handoffRef.current;
-    handoffRef.current = false;
     if (archive && !isHandoff) {
       onClose();
     }
@@ -76,6 +103,7 @@ export function ArchiveDetailModal({
       lastTriggerRef.current &&
       document.contains(lastTriggerRef.current)
     ) {
+      restoredOnCloseRef.current = true;
       lastTriggerRef.current.focus({ preventScroll: true });
     }
   };
@@ -103,11 +131,15 @@ export function ArchiveDetailModal({
       }}
     >
       <figure className="lb-figure">
-        {archive ? (
-          <img
+        {archive && archiveDims ? (
+          <Image
             id="lb-img"
             src={archive.imageUrl}
             alt={archive.imageAlt || archive.title}
+            width={archiveDims.width}
+            height={archiveDims.height}
+            sizes="(max-width: 900px) 92vw, 60vw"
+            style={{ width: "auto", height: "auto" }}
           />
         ) : null}
       </figure>

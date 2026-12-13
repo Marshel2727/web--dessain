@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 export interface PublicCtaSectionProps {
   onOpenSubmission: (serviceId?: string) => void;
 }
@@ -36,7 +38,7 @@ export function PublicCtaSection({ onOpenSubmission }: PublicCtaSectionProps) {
             <i className="short" />
             <i />
             <i className="short" />
-            <img
+            <Image
               className="cta-stamp"
               src="/assets/heritage/seal.svg"
               alt=""

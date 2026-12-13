@@ -56,17 +56,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${fraunces.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&display=swap"
-        />
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&display=swap"
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-[#F7F5F0] text-[#1C1B18] font-sans">
+      <body className="min-h-full flex flex-col bg-[#F6F1E7] text-[#2A2A28] font-sans">
         <AppShell>{children}</AppShell>
       </body>
     </html>

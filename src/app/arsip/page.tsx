@@ -1,3 +1,5 @@
+import "@/styles/public-heritage.css";
+import "@/styles/public-subpages.css";
 import React, { Suspense } from "react";
 import { ArchivesExplorerPage } from "@/components/pages/ArchivesExplorerPage";
 

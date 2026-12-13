@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useSapa } from "@/context/SapaContext";
 import {
@@ -196,11 +197,11 @@ export function ServicesDirectoryPage() {
               {filteredServices.map((service) => (
                 <article key={service.id} className="service-card">
                   <div className="card-media">
-                    <img
+                    <Image
                       src={service.imageUrl}
                       alt={service.imageAlt}
-                      loading="lazy"
-                      decoding="async"
+                      fill
+                      sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 400px"
                     />
                     <span className="card-cat">{service.category}</span>
                   </div>
