@@ -5,13 +5,14 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { Archive, Plus, Search, X } from "lucide-react";
 import { AdminModal } from "@/components/admin/AdminModal";
-import { SERVICES } from "@/data/services";
-import type { ArchiveItem } from "@/types/sapa";
+import { useSapa } from "@/context/SapaContext";
+import type { ArchiveItem, ServiceItem } from "@/types/sapa";
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface AdminArchivesPanelProps {
   archives: ArchiveItem[];
+  services?: ServiceItem[];
   onUpdateStatus: (
     archiveId: string,
     nextStatus: ArchiveItem["digitizedStatus"]
@@ -74,9 +75,13 @@ const CATEGORY_DEFAULT_MEDIA: Record<
 
 export function AdminArchivesPanel({
   archives,
+  services: servicesProp,
   onUpdateStatus,
   onAddArchive,
 }: AdminArchivesPanelProps) {
+  const { services: contextServices, notify } = useSapa();
+  const activeServices = servicesProp ?? contextServices;
+
   const [statusFilter, setStatusFilter] = useState<string>("Semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -88,8 +93,21 @@ export function AdminArchivesPanel({
     useState<ArchiveItem["category"]>("Manuskrip Kuno");
   const [digitizedStatus, setDigitizedStatus] =
     useState<ArchiveItem["digitizedStatus"]>("Tersedia Digital");
-  const [condition, setCondition] = useState("");
   const [summary, setSummary] = useState("");
+
+  const resetForm = () => {
+    setCatalogCode("");
+    setTitle("");
+    setEra("");
+    setCategory("Manuskrip Kuno");
+    setDigitizedStatus("Tersedia Digital");
+    setSummary("");
+  };
+
+  const handleCloseModal = () => {
+    resetForm();
+    setModalOpen(false);
+  };
 
   const statusCounts = useMemo(() => {
     const counts: Record<string, number> = { Semua: archives.length };
@@ -120,7 +138,14 @@ export function AdminArchivesPanel({
 
   const handleCreate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!catalogCode.trim() || !title.trim()) return;
+    if (!catalogCode.trim() || !title.trim()) {
+      notify(
+        "Data arsip belum lengkap",
+        "Kode katalog dan judul koleksi arsip tidak boleh kosong atau hanya spasi.",
+        "info"
+      );
+      return;
+    }
 
     onAddArchive({
       catalogCode: catalogCode.trim().toUpperCase(),
@@ -128,22 +153,16 @@ export function AdminArchivesPanel({
       era: era.trim() || "Abad XX",
       category,
       digitizedStatus,
-      condition:
-        condition.trim() || "Baik — Terdaftar di katalog digital LADS",
+      condition: "Baik — Terdaftar di katalog digital LADS",
       summary:
         summary.trim() ||
         "Entri khazanah arsip baru yang diregistrasikan melalui Panel Admin Arsiparis.",
-      relatedServiceId: SERVICES[0]?.id ?? "salinan-arsip-sejarah",
+      relatedServiceId: activeServices[0]?.id ?? "",
       keywords: [category, digitizedStatus, catalogCode.trim()],
       ...CATEGORY_DEFAULT_MEDIA[category],
     });
 
-    setCatalogCode("");
-    setTitle("");
-    setEra("");
-    setCondition("");
-    setSummary("");
-    setModalOpen(false);
+    handleCloseModal();
   };
 
   return (
@@ -347,7 +366,7 @@ export function AdminArchivesPanel({
       {/* Add Archive Modal */}
       <AdminModal
         isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={handleCloseModal}
         title="Tambah Khazanah Arsip"
         subtitle="Entri baru langsung tersinkron ke katalog publik /arsip"
         icon={<Archive className="w-4 h-4 text-[#143A3B]" />}
@@ -357,10 +376,14 @@ export function AdminArchivesPanel({
         <form onSubmit={handleCreate} className="p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+              <label
+                htmlFor="archive-catalog-code"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
                 Kode Katalog *
               </label>
               <input
+                id="archive-catalog-code"
                 type="text"
                 required
                 value={catalogCode}
@@ -370,10 +393,14 @@ export function AdminArchivesPanel({
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+              <label
+                htmlFor="archive-era"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
                 Era / Tahun
               </label>
               <input
+                id="archive-era"
                 type="text"
                 value={era}
                 onChange={(e) => setEra(e.target.value)}
@@ -384,10 +411,14 @@ export function AdminArchivesPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+            <label
+              htmlFor="archive-title"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
               Judul Koleksi Arsip *
             </label>
             <input
+              id="archive-title"
               type="text"
               required
               value={title}
@@ -399,10 +430,14 @@ export function AdminArchivesPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+              <label
+                htmlFor="archive-category"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
                 Kategori
               </label>
               <select
+                id="archive-category"
                 value={category}
                 onChange={(e) =>
                   setCategory(e.target.value as ArchiveItem["category"])
@@ -417,10 +452,14 @@ export function AdminArchivesPanel({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+              <label
+                htmlFor="archive-status"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
                 Status Digitalisasi
               </label>
               <select
+                id="archive-status"
                 value={digitizedStatus}
                 onChange={(e) =>
                   setDigitizedStatus(
@@ -439,10 +478,14 @@ export function AdminArchivesPanel({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#1C1B18] mb-1">
+            <label
+              htmlFor="archive-summary"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
               Ringkasan Narasi
             </label>
             <textarea
+              id="archive-summary"
               rows={2}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
@@ -454,7 +497,7 @@ export function AdminArchivesPanel({
           <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={() => setModalOpen(false)}
+              onClick={handleCloseModal}
               className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
             >
               Batal

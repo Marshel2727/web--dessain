@@ -8,6 +8,7 @@ import {
   AdminConfirmDialog,
   AdminModal,
 } from "@/components/admin/AdminModal";
+import { useSapa } from "@/context/SapaContext";
 import type { ServiceCategory, ServiceItem } from "@/types/sapa";
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -108,6 +109,7 @@ export function AdminServicesPanel({
   onUpdateService,
   onDeleteService,
 }: AdminServicesPanelProps) {
+  const { notify } = useSapa();
   const [categoryFilter, setCategoryFilter] = useState<string>("Semua");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingService, setEditingService] = useState<ServiceItem | null>(
@@ -144,10 +146,18 @@ export function AdminServicesPanel({
     return services.filter((item) => item.category === categoryFilter);
   }, [services, categoryFilter]);
 
+  const getNextServiceCode = () => {
+    const nextNumber =
+      Math.max(
+        0,
+        ...services.map((s) => Number(s.code.replace(/\D/g, "")) || 0)
+      ) + 1;
+    return `LAY-${String(nextNumber).padStart(2, "0")}`;
+  };
+
   const openAddModal = () => {
     setEditingService(null);
-    const nextNumber = services.length + 1;
-    setCode(`LAY-${String(nextNumber).padStart(2, "0")}`);
+    setCode(getNextServiceCode());
     setName("");
     setCategory("Akses Publik");
     setEstimatedTime("2 Hari Kerja");
@@ -175,7 +185,17 @@ export function AdminServicesPanel({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!name.trim() || !estimatedTime.trim()) return;
+    const cleanCode = code.trim().toUpperCase();
+    const cleanName = name.trim();
+    const cleanEstimatedTime = estimatedTime.trim();
+    if (!cleanCode || !cleanName || !cleanEstimatedTime) {
+      notify(
+        "Data layanan belum lengkap",
+        "Kode layanan, nama layanan, dan estimasi waktu (SLA) tidak boleh kosong atau hanya spasi.",
+        "info"
+      );
+      return;
+    }
 
     const parsedRequirements = requirementsText
       .split(/\r?\n/)
@@ -187,11 +207,6 @@ export function AdminServicesPanel({
         ? parsedRequirements
         : ["Identitas pemohon (KTP/Paspor) yang masih berlaku"];
 
-    const cleanCode =
-      code.trim().toUpperCase() ||
-      `LAY-${String(services.length + 1).padStart(2, "0")}`;
-    const cleanName = name.trim();
-    const cleanEstimatedTime = estimatedTime.trim();
     const cleanFee = fee.trim() || "Gratis";
     const cleanOutputFormat =
       outputFormat.trim() || "Dokumen Digital PDF bertanda TTE BSrE";

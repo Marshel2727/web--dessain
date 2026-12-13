@@ -23,6 +23,16 @@ const POPULAR_QUERIES = [
   "Peminjaman Aula",
 ];
 
+const ARCHIVE_STOPWORDS = new Set([
+  "salinan",
+  "arsip",
+  "izin",
+  "layanan",
+  "permohonan",
+  "peminjaman",
+  "konsultasi",
+]);
+
 interface DeskSlotConfig {
   key: string;
   tab: string;
@@ -229,6 +239,10 @@ export function HeroSmartSearch({
       (s) => inCategory(s.category) && matchService(s, trimmedQuery)
     );
 
+    const specificWords = words.filter(
+      (w) => w.length > 1 && !ARCHIVE_STOPWORDS.has(w)
+    );
+
     const arcMatches = archives
       .filter((a) => {
         if (!inCategory(serviceCategoryById.get(a.relatedServiceId))) {
@@ -243,7 +257,10 @@ export function HeroSmartSearch({
             a.keywords.join(" "),
           ].join(" ")
         );
-        return words.some(
+        if (specificWords.length > 0) {
+          return specificWords.every((w) => hay.includes(w));
+        }
+        return words.every(
           (w) => (words.length === 1 || w.length > 1) && hay.includes(w)
         );
       })

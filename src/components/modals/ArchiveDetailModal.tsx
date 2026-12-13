@@ -32,6 +32,7 @@ export function ArchiveDetailModal({
 }: ArchiveDetailModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const handoffRef = useRef(false);
 
   const currentIndex = archive
     ? archives.findIndex((item) => item.id === archive.id)
@@ -43,6 +44,7 @@ export function ArchiveDetailModal({
 
     if (archive) {
       if (!dialog.open) {
+        handoffRef.current = false;
         lastTriggerRef.current = document.activeElement as HTMLElement | null;
         dialog.showModal();
       }
@@ -64,10 +66,16 @@ export function ArchiveDetailModal({
   };
 
   const handleDialogClose = () => {
-    if (archive) {
+    const isHandoff = handoffRef.current;
+    handoffRef.current = false;
+    if (archive && !isHandoff) {
       onClose();
     }
-    if (lastTriggerRef.current && document.contains(lastTriggerRef.current)) {
+    if (
+      !isHandoff &&
+      lastTriggerRef.current &&
+      document.contains(lastTriggerRef.current)
+    ) {
       lastTriggerRef.current.focus({ preventScroll: true });
     }
   };
@@ -148,7 +156,20 @@ export function ArchiveDetailModal({
               type="button"
               className="btn btn-brass"
               id="lb-request"
-              onClick={() => onRequestCopy(archive)}
+              onClick={() => {
+                handoffRef.current = true;
+                const dialog = dialogRef.current;
+                if (dialog?.open) {
+                  dialog.close();
+                }
+                if (
+                  lastTriggerRef.current &&
+                  document.contains(lastTriggerRef.current)
+                ) {
+                  lastTriggerRef.current.focus({ preventScroll: true });
+                }
+                onRequestCopy(archive);
+              }}
             >
               {getRequestCtaLabel(archive.digitizedStatus)}
             </button>

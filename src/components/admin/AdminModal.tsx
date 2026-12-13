@@ -1,10 +1,25 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, X } from "lucide-react";
 
 const MODAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  'input:not([disabled]):not([type="hidden"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+function getFocusableElements(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+  ).filter((el) => el.getClientRects().length > 0);
+}
 
 export interface AdminModalProps {
   isOpen: boolean;
@@ -27,24 +42,87 @@ export function AdminModal({
   ariaLabel,
   children,
 }: AdminModalProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!isOpen) return;
 
+    const previousFocus =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    const focusIntoDialog = () => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      if (!dialog.contains(document.activeElement)) {
+        const focusables = getFocusableElements(dialog);
+        if (focusables.length > 0) {
+          focusables[0].focus({ preventScroll: true });
+        } else {
+          dialog.focus({ preventScroll: true });
+        }
+      }
+    };
+
+    let rafId = 0;
+    if (dialogRef.current) {
+      focusIntoDialog();
+    } else {
+      rafId = window.requestAnimationFrame(focusIntoDialog);
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key === "Tab") {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        const focusables = getFocusableElements(dialog);
+        if (focusables.length === 0) {
+          event.preventDefault();
+          dialog.focus({ preventScroll: true });
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+
+        if (event.shiftKey) {
+          if (active === first || !dialog.contains(active)) {
+            event.preventDefault();
+            last.focus({ preventScroll: true });
+          }
+        } else if (active === last || !dialog.contains(active)) {
+          event.preventDefault();
+          first.focus({ preventScroll: true });
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (previousFocus && document.contains(previousFocus)) {
+        previousFocus.focus({ preventScroll: true });
+      }
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
@@ -62,6 +140,8 @@ export function AdminModal({
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1B18]/50 backdrop-blur-[2px]"
         >
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={ariaLabel ?? title}

@@ -15,6 +15,7 @@ import { ARCHIVES } from "@/data/archives";
 import { FAQ_ITEMS, TEMPLATE_DOCUMENTS } from "@/data/downloads-faq";
 import { SERVICES } from "@/data/services";
 import { INITIAL_TRACKING_RECORDS, STAGE_DEFINITIONS } from "@/data/tracking";
+import { buildValidDocxBlob, buildValidPdfBlob } from "@/lib/documentGenerator";
 import {
   ArchiveItem,
   FaqItem,
@@ -132,6 +133,14 @@ const EMPTY_SAVED_RECEIPTS: Record<string, TrackingRecord> = {};
 let cachedReceiptsRaw: string | null = null;
 let cachedReceiptsParsed: Record<string, TrackingRecord> = EMPTY_SAVED_RECEIPTS;
 
+function isValidTrackingRecord(value: unknown): value is TrackingRecord {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  const rec = value as Record<string, unknown>;
+  return typeof rec.receiptNumber === "string" && Array.isArray(rec.stages);
+}
+
 function getSavedReceiptsSnapshot(): Record<string, TrackingRecord> {
   if (typeof window === "undefined") return EMPTY_SAVED_RECEIPTS;
   try {
@@ -144,10 +153,16 @@ function getSavedReceiptsSnapshot(): Record<string, TrackingRecord> {
     if (raw === cachedReceiptsRaw) {
       return cachedReceiptsParsed;
     }
-    const parsed = JSON.parse(raw) as Record<string, TrackingRecord>;
-    if (parsed && typeof parsed === "object") {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const validRecords: Record<string, TrackingRecord> = {};
+      for (const [key, val] of Object.entries(parsed)) {
+        if (isValidTrackingRecord(val)) {
+          validRecords[key] = val;
+        }
+      }
       cachedReceiptsRaw = raw;
-      cachedReceiptsParsed = parsed;
+      cachedReceiptsParsed = validRecords;
       return cachedReceiptsParsed;
     }
   } catch {
@@ -175,6 +190,196 @@ function subscribeSavedReceipts(callback: () => void): () => void {
   };
 }
 
+interface LocalStorageStore<T> {
+  subscribe: (callback: () => void) => () => void;
+  getSnapshot: () => T;
+  getServerSnapshot: () => T;
+  write: (nextOrUpdater: T | ((prev: T) => T)) => T;
+}
+
+function createLocalStorageStore<T>(
+  storageKey: string,
+  syncEvent: string,
+  fallback: T,
+  validate: (value: unknown) => value is T
+): LocalStorageStore<T> {
+  let cachedRaw: string | null | undefined = undefined;
+  let cachedValue: T = fallback;
+  let hasMemoryOverride = false;
+  let memoryOverride: T = fallback;
+
+  const getSnapshot = (): T => {
+    if (typeof window === "undefined") return fallback;
+    if (hasMemoryOverride) return memoryOverride;
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (raw === null) {
+        cachedRaw = null;
+        cachedValue = fallback;
+        return fallback;
+      }
+      if (raw === cachedRaw) {
+        return cachedValue;
+      }
+      const parsed: unknown = JSON.parse(raw);
+      if (validate(parsed)) {
+        cachedRaw = raw;
+        cachedValue = parsed;
+        return cachedValue;
+      }
+    } catch {
+      // Ignore malformed localStorage payload
+    }
+    return fallback;
+  };
+
+  const getServerSnapshot = (): T => fallback;
+
+  const subscribe = (callback: () => void): (() => void) => {
+    if (typeof window === "undefined") return () => {};
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === storageKey) {
+        hasMemoryOverride = false;
+        callback();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener(syncEvent, callback);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(syncEvent, callback);
+    };
+  };
+
+  const write = (nextOrUpdater: T | ((prev: T) => T)): T => {
+    const prev = getSnapshot();
+    const nextValue =
+      typeof nextOrUpdater === "function"
+        ? (nextOrUpdater as (curr: T) => T)(prev)
+        : nextOrUpdater;
+
+    if (typeof window === "undefined") return nextValue;
+
+    try {
+      if (nextValue === null) {
+        window.localStorage.removeItem(storageKey);
+        cachedRaw = null;
+        cachedValue = fallback;
+      } else {
+        const serialized = JSON.stringify(nextValue);
+        window.localStorage.setItem(storageKey, serialized);
+        cachedRaw = serialized;
+        cachedValue = nextValue;
+      }
+      hasMemoryOverride = false;
+    } catch {
+      hasMemoryOverride = true;
+      memoryOverride = nextValue;
+    }
+    window.dispatchEvent(new Event(syncEvent));
+    return nextValue;
+  };
+
+  return { subscribe, getSnapshot, getServerSnapshot, write };
+}
+
+function isObjectRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isValidAdminUser(value: unknown): value is AdminUser | null {
+  if (value === null) return true;
+  if (!isObjectRecord(value)) return false;
+  return (
+    typeof value.name === "string" &&
+    typeof value.email === "string" &&
+    typeof value.role === "string"
+  );
+}
+
+function isValidServicesArray(value: unknown): value is ServiceItem[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        isObjectRecord(item) &&
+        typeof item.id === "string" &&
+        typeof item.name === "string"
+    )
+  );
+}
+
+function isValidArchivesArray(value: unknown): value is ArchiveItem[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        isObjectRecord(item) &&
+        typeof item.id === "string" &&
+        typeof item.catalogCode === "string"
+    )
+  );
+}
+
+function isValidTemplatesArray(value: unknown): value is TemplateDocument[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        isObjectRecord(item) &&
+        typeof item.id === "string" &&
+        typeof item.fileName === "string"
+    )
+  );
+}
+
+function isValidFaqsArray(value: unknown): value is FaqItem[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        isObjectRecord(item) &&
+        typeof item.id === "string" &&
+        typeof item.question === "string"
+    )
+  );
+}
+
+const adminUserStore = createLocalStorageStore<AdminUser | null>(
+  "sapa-admin-v1",
+  "sapa-admin-sync",
+  null,
+  isValidAdminUser
+);
+
+const servicesStore = createLocalStorageStore<ServiceItem[]>(
+  "sapa-services-v1",
+  "sapa-services-sync",
+  SERVICES,
+  isValidServicesArray
+);
+
+const archivesStore = createLocalStorageStore<ArchiveItem[]>(
+  "sapa-archives-v1",
+  "sapa-archives-sync",
+  ARCHIVES,
+  isValidArchivesArray
+);
+
+const templatesStore = createLocalStorageStore<TemplateDocument[]>(
+  "sapa-templates-v1",
+  "sapa-templates-sync",
+  TEMPLATE_DOCUMENTS,
+  isValidTemplatesArray
+);
+
+const faqsStore = createLocalStorageStore<FaqItem[]>(
+  "sapa-faqs-v1",
+  "sapa-faqs-sync",
+  FAQ_ITEMS,
+  isValidFaqsArray
+);
+
 const SapaContext = createContext<SapaContextValue | null>(null);
 
 export function SapaProvider({ children }: { children: React.ReactNode }) {
@@ -190,6 +395,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
   const [memoryTrackingRecords, setMemoryTrackingRecords] = useState<
     Record<string, TrackingRecord>
   >({});
+  const memoryTrackingRecordsRef = useRef<Record<string, TrackingRecord>>({});
   const trackingRecords = useMemo<Record<string, TrackingRecord>>(
     () => ({
       ...INITIAL_TRACKING_RECORDS,
@@ -210,12 +416,31 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
     null
   );
   const [trackTrigger, setTrackTrigger] = useState(0);
-  const [archives, setArchives] = useState<ArchiveItem[]>(ARCHIVES);
-  const [services, setServices] = useState<ServiceItem[]>(SERVICES);
-  const [templates, setTemplates] =
-    useState<TemplateDocument[]>(TEMPLATE_DOCUMENTS);
-  const [faqs, setFaqs] = useState<FaqItem[]>(FAQ_ITEMS);
-  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const archives = useSyncExternalStore(
+    archivesStore.subscribe,
+    archivesStore.getSnapshot,
+    archivesStore.getServerSnapshot
+  );
+  const services = useSyncExternalStore(
+    servicesStore.subscribe,
+    servicesStore.getSnapshot,
+    servicesStore.getServerSnapshot
+  );
+  const templates = useSyncExternalStore(
+    templatesStore.subscribe,
+    templatesStore.getSnapshot,
+    templatesStore.getServerSnapshot
+  );
+  const faqs = useSyncExternalStore(
+    faqsStore.subscribe,
+    faqsStore.getSnapshot,
+    faqsStore.getServerSnapshot
+  );
+  const adminUser = useSyncExternalStore(
+    adminUserStore.subscribe,
+    adminUserStore.getSnapshot,
+    adminUserStore.getServerSnapshot
+  );
   const [submissionModalOpen, setSubmissionModalOpen] = useState(false);
   const [selectedServiceId, setSelectedServiceId] = useState<
     string | undefined
@@ -288,7 +513,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
             ? "Google Instansi"
             : "Kredensial Demo";
 
-      setAdminUser({
+      adminUserStore.write({
         name: "Hendra Wijaya, S.Ars.",
         email: normalizedEmail,
         role: "Arsiparis Madya · Unit Alih Media",
@@ -309,7 +534,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logoutAdmin = useCallback(() => {
-    setAdminUser(null);
+    adminUserStore.write(null);
     notify(
       "Sesi arsiparis diakhiri",
       "Anda keluar dari ruang kerja Admin Arsiparis LADS.",
@@ -319,20 +544,26 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const updateAdminProfile = useCallback(
     (updates: Partial<AdminUser>) => {
-      if (!adminUser) return;
-      setAdminUser((prev) => (prev ? { ...prev, ...updates } : prev));
+      const current = adminUserStore.getSnapshot();
+      if (!current) return;
+      adminUserStore.write({ ...current, ...updates });
       notify(
         "Profil arsiparis diperbarui",
         "Perubahan informasi akun telah disimpan.",
         "success"
       );
     },
-    [adminUser, notify]
+    [notify]
   );
 
   const advanceTrackingStage = useCallback(
     (receiptNumber: string, officerNote?: string) => {
-      const record = trackingRecords[receiptNumber];
+      const latestMerged: Record<string, TrackingRecord> = {
+        ...INITIAL_TRACKING_RECORDS,
+        ...getSavedReceiptsSnapshot(),
+        ...memoryTrackingRecordsRef.current,
+      };
+      const record = latestMerged[receiptNumber];
       if (!record || record.currentStep >= 4) {
         return;
       }
@@ -375,20 +606,17 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         stages: updatedStages,
       };
 
-      setMemoryTrackingRecords((prev) => ({
-        ...prev,
+      const nextMemory = {
+        ...memoryTrackingRecordsRef.current,
         [receiptNumber]: nextRecord,
-      }));
+      };
+      memoryTrackingRecordsRef.current = nextMemory;
+      setMemoryTrackingRecords(nextMemory);
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY_RECEIPTS);
-        const saved = raw
-          ? (JSON.parse(raw) as Record<string, TrackingRecord>)
-          : {};
-        if (receiptNumber in saved || !(receiptNumber in INITIAL_TRACKING_RECORDS)) {
-          saved[receiptNumber] = nextRecord;
-          window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
-          window.dispatchEvent(new Event("sapa-resi-sync"));
-        }
+        const saved = { ...getSavedReceiptsSnapshot() };
+        saved[receiptNumber] = nextRecord;
+        window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
+        window.dispatchEvent(new Event("sapa-resi-sync"));
       } catch {
         // Ignore storage quota / privacy mode errors
       }
@@ -400,13 +628,15 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         "success"
       );
     },
-    [notify, trackingRecords]
+    [notify]
   );
 
   const updateArchiveStatus = useCallback(
     (archiveId: string, nextStatus: ArchiveItem["digitizedStatus"]) => {
-      const target = archives.find((item) => item.id === archiveId);
-      setArchives((prev) =>
+      const target = archivesStore
+        .getSnapshot()
+        .find((item) => item.id === archiveId);
+      archivesStore.write((prev) =>
         prev.map((item) =>
           item.id === archiveId ? { ...item, digitizedStatus: nextStatus } : item
         )
@@ -419,7 +649,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         );
       }
     },
-    [archives, notify]
+    [notify]
   );
 
   const addArchiveItem = useCallback(
@@ -428,7 +658,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         ...item,
         id: `arsip-${Date.now().toString(36)}`,
       };
-      setArchives((prev) => [newArchive, ...prev]);
+      archivesStore.write((prev) => [newArchive, ...prev]);
       notify(
         "Khazanah arsip ditambahkan",
         `${newArchive.catalogCode} — ${newArchive.title} kini dapat dicari di Beranda.`,
@@ -444,7 +674,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         ...item,
         id: `layanan-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
       };
-      setServices((prev) => [...prev, newService]);
+      servicesStore.write((prev) => [...prev, newService]);
       notify(
         "Layanan ditambahkan",
         `${newService.code} — ${newService.name} kini tersedia di Katalog Layanan.`,
@@ -456,8 +686,10 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const updateService = useCallback(
     (id: string, updates: Partial<ServiceItem>) => {
-      const target = services.find((item) => item.id === id);
-      setServices((prev) =>
+      const target = servicesStore
+        .getSnapshot()
+        .find((item) => item.id === id);
+      servicesStore.write((prev) =>
         prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
       );
       const nextName = updates.name ?? target?.name ?? "Layanan";
@@ -467,13 +699,26 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         "success"
       );
     },
-    [notify, services]
+    [notify]
   );
 
   const deleteService = useCallback(
     (id: string) => {
-      const target = services.find((item) => item.id === id);
-      setServices((prev) => prev.filter((item) => item.id !== id));
+      const currentServices = servicesStore.getSnapshot();
+      const target = currentServices.find((item) => item.id === id);
+      const remaining = currentServices.filter((item) => item.id !== id);
+      const fallbackServiceId = remaining[0]?.id ?? "";
+
+      servicesStore.write(remaining);
+      archivesStore.write((prevArchives) =>
+        prevArchives.map((arc) =>
+          arc.relatedServiceId === id
+            ? { ...arc, relatedServiceId: fallbackServiceId }
+            : arc
+        )
+      );
+      setSelectedServiceId((prev) => (prev === id ? undefined : prev));
+
       if (target) {
         notify(
           "Layanan dihapus",
@@ -482,7 +727,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         );
       }
     },
-    [notify, services]
+    [notify]
   );
 
   const addTemplate = useCallback(
@@ -491,7 +736,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         ...item,
         id: `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
       };
-      setTemplates((prev) => [newDoc, ...prev]);
+      templatesStore.write((prev) => [newDoc, ...prev]);
       notify(
         "Template ditambahkan",
         `${newDoc.title} (${newDoc.format}) siap diunduh di Pusat Unduhan.`,
@@ -503,8 +748,8 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const deleteTemplate = useCallback(
     (id: string) => {
-      const target = templates.find((item) => item.id === id);
-      setTemplates((prev) => prev.filter((item) => item.id !== id));
+      const target = templatesStore.getSnapshot().find((item) => item.id === id);
+      templatesStore.write((prev) => prev.filter((item) => item.id !== id));
       if (target) {
         notify(
           "Template dihapus",
@@ -513,7 +758,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         );
       }
     },
-    [notify, templates]
+    [notify]
   );
 
   const addFaq = useCallback(
@@ -522,7 +767,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         ...item,
         id: `faq-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 5)}`,
       };
-      setFaqs((prev) => [newFaq, ...prev]);
+      faqsStore.write((prev) => [newFaq, ...prev]);
       notify(
         "Panduan FAQ ditambahkan",
         `Pertanyaan baru pada kategori ${newFaq.category} telah diterbitkan.`,
@@ -534,7 +779,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const updateFaq = useCallback(
     (id: string, updates: Partial<FaqItem>) => {
-      setFaqs((prev) =>
+      faqsStore.write((prev) =>
         prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
       );
       notify(
@@ -548,8 +793,8 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const deleteFaq = useCallback(
     (id: string) => {
-      const target = faqs.find((item) => item.id === id);
-      setFaqs((prev) => prev.filter((item) => item.id !== id));
+      const target = faqsStore.getSnapshot().find((item) => item.id === id);
+      faqsStore.write((prev) => prev.filter((item) => item.id !== id));
       if (target) {
         notify(
           "Panduan FAQ dihapus",
@@ -558,7 +803,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         );
       }
     },
-    [faqs, notify]
+    [notify]
   );
 
   const openSubmission = useCallback((serviceId?: string, note?: string) => {
@@ -580,8 +825,16 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const requestArchiveCopy = useCallback((archive: ArchiveItem) => {
+    const liveServices = servicesStore.getSnapshot();
+    const hasRelated = liveServices.some(
+      (service) => service.id === archive.relatedServiceId
+    );
+    const resolvedServiceId = hasRelated
+      ? archive.relatedServiceId
+      : liveServices[0]?.id;
+
     setInspectedArchive(null);
-    setSelectedServiceId(archive.relatedServiceId);
+    setSelectedServiceId(resolvedServiceId);
     setPrefilledNote(
       `Permohonan salinan/akses arsip: ${archive.catalogCode} — ${archive.title}`
     );
@@ -590,15 +843,14 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const handleSubmitSuccess = useCallback(
     (record: TrackingRecord) => {
-      setMemoryTrackingRecords((prev) => ({
-        ...prev,
+      const nextMemory = {
+        ...memoryTrackingRecordsRef.current,
         [record.receiptNumber]: record,
-      }));
+      };
+      memoryTrackingRecordsRef.current = nextMemory;
+      setMemoryTrackingRecords(nextMemory);
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY_RECEIPTS);
-        const saved = raw
-          ? (JSON.parse(raw) as Record<string, TrackingRecord>)
-          : {};
+        const saved = { ...getSavedReceiptsSnapshot() };
         saved[record.receiptNumber] = record;
         window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
         window.dispatchEvent(new Event("sapa-resi-sync"));
@@ -674,13 +926,10 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         anchor.click();
         document.body.removeChild(anchor);
       } else {
-        const mimeType =
+        const blob =
           doc.format === "PDF"
-            ? "application/pdf"
-            : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-        const blob = new Blob([doc.sampleContent], {
-          type: `${mimeType};charset=utf-8`,
-        });
+            ? buildValidPdfBlob(doc.title, doc.sampleContent)
+            : buildValidDocxBlob(doc.title, doc.sampleContent);
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = url;
@@ -688,7 +937,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         document.body.appendChild(anchor);
         anchor.click();
         document.body.removeChild(anchor);
-        URL.revokeObjectURL(url);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
 
       notify(

@@ -15,8 +15,8 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div className="footer-brand">
-          <a
-            href="#beranda"
+          <Link
+            href="/"
             className="brand brand-light"
             aria-label="SAPA Digital, kembali ke beranda"
           >
@@ -25,7 +25,7 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
               <span className="brand-name">SAPA Digital</span>
               <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>
             </span>
-          </a>
+          </Link>
           <p>
             Sistem Administrasi &amp; Pelayanan Arsip. Melestarikan arsip negara,
             manuskrip, dan foto sejarah sambil membuka aksesnya untuk semua.
@@ -78,7 +78,15 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
         </p>
         <p className="footer-credit">SAPA Digital &middot; Portal Resmi LADS</p>
         <Link href="/admin">Portal Admin</Link>
-        <a href="#beranda">Kembali ke atas ↑</a>
+        <a
+          href="#beranda"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        >
+          Kembali ke atas ↑
+        </a>
       </div>
     </footer>
   );

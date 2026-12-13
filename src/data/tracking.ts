@@ -136,7 +136,7 @@ export const INITIAL_TRACKING_RECORDS: Record<string, TrackingRecord> = {
     estimatedCompletion: "09 Des 2026",
     currentStep: 4,
     documentFileName: "Permohonan_Autentikasi_KAA1955.pdf",
-    tteVerificationCode: "BSRE-LADS-2026-7459-A92C",
+    tteVerificationCode: "BSRE-LADS-2026-0745-A92C",
     stages: buildStages(4, {
       1: {
         timestamp: "08 Des 2026, 10:02 WIB",
@@ -232,12 +232,38 @@ function formatEstimatedCompletion(date: Date, estimatedTime: string): string {
   return `${String(target.getDate()).padStart(2, "0")} ${months[target.getMonth()]} ${target.getFullYear()}`;
 }
 
-export function createNewTrackingRecord(data: SubmissionFormData): TrackingRecord {
+export type CreateTrackingRecordInput = SubmissionFormData & {
+  estimatedTime?: string;
+  existingReceipts?: Iterable<string>;
+};
+
+export function createNewTrackingRecord(
+  data: CreateTrackingRecordInput
+): TrackingRecord {
   const now = new Date();
-  const randomSuffix = String(Math.floor(1000 + Math.random() * 8999));
-  const receiptNumber = `LADS-2026-${randomSuffix}`;
+  const knownReceipts = new Set<string>(Object.keys(INITIAL_TRACKING_RECORDS));
+  if (data.existingReceipts) {
+    for (const code of data.existingReceipts) {
+      knownReceipts.add(code);
+    }
+  }
+
+  let receiptNumber = "";
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const randomSuffix = String(1000 + Math.floor(Math.random() * 9000));
+    const candidate = `LADS-2026-${randomSuffix}`;
+    if (!knownReceipts.has(candidate)) {
+      receiptNumber = candidate;
+      break;
+    }
+  }
+  if (!receiptNumber) {
+    receiptNumber = `LADS-2026-${Date.now().toString().slice(-4)}`;
+  }
+
   const matchedService = SERVICES.find((s) => s.id === data.serviceId);
-  const estimatedTime = matchedService?.estimatedTime ?? "2 Hari Kerja";
+  const estimatedTime =
+    data.estimatedTime ?? matchedService?.estimatedTime ?? "2 Hari Kerja";
   const submittedAt = formatIndonesianDateTime(now);
   const estimatedCompletion = formatEstimatedCompletion(now, estimatedTime);
 

@@ -8,7 +8,10 @@ import { AdminDocsFaqPanel } from "@/components/admin/AdminDocsFaqPanel";
 import { AdminLoginCard } from "@/components/admin/AdminLoginCard";
 import { AdminOverviewPanel } from "@/components/admin/AdminOverviewPanel";
 import { AdminProfilePanel } from "@/components/admin/AdminProfilePanel";
-import { AdminRequestsPanel } from "@/components/admin/AdminRequestsPanel";
+import {
+  AdminRequestsPanel,
+  type AdminStageFilter,
+} from "@/components/admin/AdminRequestsPanel";
 import { AdminServicesPanel } from "@/components/admin/AdminServicesPanel";
 import { AdminSidebar, type AdminTab } from "@/components/admin/AdminSidebar";
 import { AdminTopbar } from "@/components/admin/AdminTopbar";
@@ -43,9 +46,8 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [selectedReceipt, setSelectedReceipt] =
     useState<string>(activeReceipt);
-  const [requestStageFilter, setRequestStageFilter] = useState<
-    "all" | 1 | 2 | 3 | 4
-  >("all");
+  const [requestStageFilter, setRequestStageFilter] =
+    useState<AdminStageFilter>("all");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const pendingCount = useMemo(
@@ -77,6 +79,13 @@ export default function AdminPage() {
     );
   }
 
+  const handleLogout = () => {
+    setActiveTab("overview");
+    setRequestStageFilter("all");
+    setSelectedReceipt(activeReceipt);
+    logoutAdmin();
+  };
+
   const handleInspectFromOverview = (receiptNumber: string) => {
     setRequestStageFilter("all");
     setSelectedReceipt(receiptNumber);
@@ -92,7 +101,7 @@ export default function AdminPage() {
         servicesCount={services.length}
         archivesCount={archives.length}
         docsCount={templates.length + faqs.length}
-        onLogout={logoutAdmin}
+        onLogout={handleLogout}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
@@ -105,7 +114,7 @@ export default function AdminPage() {
           onSelectTab={setActiveTab}
           onOpenProfile={() => setActiveTab("profile")}
           onOpenRequests={() => setActiveTab("requests")}
-          onLogout={logoutAdmin}
+          onLogout={handleLogout}
         />
 
         <div className="flex-1 px-5 sm:px-6 lg:px-8 xl:px-10 py-6 max-w-[1680px] w-full mx-auto">
@@ -154,6 +163,7 @@ export default function AdminPage() {
               {activeTab === "archives" && (
                 <AdminArchivesPanel
                   archives={archives}
+                  services={services}
                   onUpdateStatus={updateArchiveStatus}
                   onAddArchive={addArchiveItem}
                 />
@@ -175,7 +185,7 @@ export default function AdminPage() {
                 <AdminProfilePanel
                   adminUser={adminUser}
                   onUpdateProfile={updateAdminProfile}
-                  onLogout={logoutAdmin}
+                  onLogout={handleLogout}
                   totalProcessed={totalProcessed}
                   totalArchives={archives.length}
                 />

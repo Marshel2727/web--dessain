@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useSapa } from "@/context/SapaContext";
 import {
   FileSpreadsheet,
   FileText,
@@ -99,6 +100,7 @@ export function AdminDocsFaqPanel({
   onUpdateFaq,
   onDeleteFaq,
 }: AdminDocsFaqPanelProps) {
+  const { notify } = useSapa();
   const [activeSubTab, setActiveSubTab] = useState<SubTab>("templates");
 
   // Template filters & modal state
@@ -171,19 +173,26 @@ export function AdminDocsFaqPanel({
   const handleCreateTemplate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanTitle = tplTitle.trim();
-    if (!cleanTitle) return;
+    const cleanSize = tplFileSize.trim();
+    const cleanDesc = tplDescription.trim();
+    if (!cleanTitle || !cleanSize || !cleanDesc) {
+      notify(
+        "Data template belum lengkap",
+        "Judul, ukuran file, dan deskripsi template tidak boleh kosong atau hanya spasi.",
+        "info"
+      );
+      return;
+    }
 
     const generatedFileName = buildTemplateFileName(cleanTitle, tplFormat);
     onAddTemplate({
       title: cleanTitle,
       format: tplFormat,
-      fileSize: tplFileSize.trim() || "240 KB",
+      fileSize: cleanSize,
       category: tplCategory.trim() || "Akses Publik",
       updatedAt: getCurrentMonthYearLabel(),
       fileName: generatedFileName,
-      description:
-        tplDescription.trim() ||
-        "Template resmi layanan administrasi dan kearsipan LADS siap unduh.",
+      description: cleanDesc,
       sampleContent:
         tplSampleContent.trim() ||
         `LEMBAGA ARSIP & DOKUMENTASI SEJARAH (LADS)\nPORTAL SAPA DIGITAL — ${cleanTitle.toUpperCase()}\n\nDokumen contoh resmi siap isi untuk pengajuan layanan LADS.`,
@@ -212,7 +221,14 @@ export function AdminDocsFaqPanel({
     event.preventDefault();
     const cleanQuestion = faqQuestion.trim();
     const cleanAnswer = faqAnswer.trim();
-    if (!cleanQuestion || !cleanAnswer) return;
+    if (!cleanQuestion || !cleanAnswer) {
+      notify(
+        "Data FAQ belum lengkap",
+        "Pertanyaan dan jawaban FAQ tidak boleh kosong atau hanya spasi.",
+        "info"
+      );
+      return;
+    }
 
     if (editingFaq) {
       onUpdateFaq(editingFaq.id, {
@@ -356,7 +372,7 @@ export function AdminDocsFaqPanel({
                   </div>
                   <span className="text-xs text-[#5F5B52] hidden sm:inline">
                     Tersedia untuk diunduh pada halaman publik{" "}
-                    <span className="font-mono text-[#143A3B]">/bantuan</span>
+                    <span className="font-mono text-[#143A3B]">/unduhan</span>
                   </span>
                 </div>
 
@@ -585,7 +601,7 @@ export function AdminDocsFaqPanel({
         isOpen={templateModalOpen}
         onClose={() => setTemplateModalOpen(false)}
         title="Tambah Template Dokumen"
-        subtitle="Formulir siap unduh akan langsung tampil di halaman /bantuan"
+        subtitle="Formulir siap unduh akan langsung tampil di halaman /unduhan"
         icon={<FolderDown className="w-4 h-4 text-[#143A3B]" />}
         maxWidthClassName="max-w-lg"
         ariaLabel="Tambah Template Dokumen"
@@ -731,7 +747,7 @@ export function AdminDocsFaqPanel({
           setEditingFaq(null);
         }}
         title={editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}
-        subtitle="Perubahan panduan langsung tampil pada bagian FAQ di halaman /bantuan"
+        subtitle="Perubahan panduan langsung tampil pada bagian FAQ di halaman /faq"
         icon={<HelpCircle className="w-4 h-4 text-[#B4692D]" />}
         maxWidthClassName="max-w-lg"
         ariaLabel={editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}

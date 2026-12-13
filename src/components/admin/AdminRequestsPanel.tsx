@@ -13,9 +13,10 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { INITIAL_TRACKING_RECORDS } from "@/data/tracking";
 import type { TrackingRecord } from "@/types/sapa";
 
-export type AdminStageFilter = "all" | 1 | 2 | 3 | 4;
+export type AdminStageFilter = "all" | 1 | 2 | 3 | 4 | "processing";
 
 export interface AdminRequestsPanelProps {
   records: Record<string, TrackingRecord>;
@@ -29,11 +30,7 @@ export interface AdminRequestsPanelProps {
 
 const ARCHIVAL_EASE = [0.22, 1, 0.36, 1] as const;
 
-const DEFAULT_RECEIPTS = new Set([
-  "LADS-2026-0891",
-  "LADS-2026-0745",
-  "LADS-2026-0914",
-]);
+const DEFAULT_RECEIPTS = new Set(Object.keys(INITIAL_TRACKING_RECORDS));
 
 const STAGE_FILTERS: Array<{ label: string; value: AdminStageFilter }> = [
   { label: "Semua", value: "all" },
@@ -83,9 +80,13 @@ export function AdminRequestsPanel({
       2: 0,
       3: 0,
       4: 0,
+      processing: 0,
     };
     for (const rec of recordList) {
       counts[rec.currentStep] += 1;
+      if (rec.currentStep === 2 || rec.currentStep === 3) {
+        counts.processing += 1;
+      }
     }
     return counts;
   }, [recordList]);
@@ -93,7 +94,11 @@ export function AdminRequestsPanel({
   const filteredRecords = useMemo(() => {
     const q = query.trim().toLowerCase();
     return recordList.filter((rec) => {
-      if (stageFilter !== "all" && rec.currentStep !== stageFilter) {
+      if (stageFilter === "processing") {
+        if (rec.currentStep !== 2 && rec.currentStep !== 3) {
+          return false;
+        }
+      } else if (stageFilter !== "all" && rec.currentStep !== stageFilter) {
         return false;
       }
       if (!q) return true;
@@ -107,7 +112,16 @@ export function AdminRequestsPanel({
   }, [recordList, stageFilter, query]);
 
   const activeRecord =
-    records[selectedReceipt] ?? filteredRecords[0] ?? recordList[0];
+    filteredRecords.find((r) => r.receiptNumber === selectedReceipt) ??
+    filteredRecords[0];
+
+  const activeReceiptNumber = activeRecord?.receiptNumber;
+  const [prevReceiptNumber, setPrevReceiptNumber] =
+    useState(activeReceiptNumber);
+  if (activeReceiptNumber !== prevReceiptNumber) {
+    setPrevReceiptNumber(activeReceiptNumber);
+    setOfficerNote("");
+  }
 
   const nextStageTitle = activeRecord
     ? activeRecord.stages.find((s) => s.step === activeRecord.currentStep + 1)
@@ -244,7 +258,12 @@ export function AdminRequestsPanel({
                       exit={{ opacity: 0, y: -4 }}
                       transition={{ duration: 0.18, ease: ARCHIVAL_EASE }}
                       type="button"
-                      onClick={() => onSelectReceipt(rec.receiptNumber)}
+                      onClick={() => {
+                        if (rec.receiptNumber !== activeRecord?.receiptNumber) {
+                          setOfficerNote("");
+                        }
+                        onSelectReceipt(rec.receiptNumber);
+                      }}
                       className={`w-full text-left px-5 py-4 border-l-4 border-b border-b-[#E4DFD3] last:border-b-0 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                         isSelected
                           ? "bg-[#E8F0EF]/70 border-l-[#143A3B]"
@@ -352,8 +371,10 @@ export function AdminRequestsPanel({
                     </div>
 
                     {activeRecord.stages.map((stage) => {
-                      const isDone = stage.status === "completed";
-                      const isCurrent = stage.status === "current";
+                      const isDone =
+                        stage.status === "completed" ||
+                        (activeRecord.currentStep === 4 && stage.step === 4);
+                      const isCurrent = !isDone && stage.status === "current";
                       return (
                         <div
                           key={stage.step}

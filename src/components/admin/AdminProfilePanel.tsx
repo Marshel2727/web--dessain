@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   UserCheck,
 } from "lucide-react";
-import type { AdminUser } from "@/context/SapaContext";
+import { useSapa, type AdminUser } from "@/context/SapaContext";
 
 export interface AdminProfilePanelProps {
   adminUser: AdminUser;
@@ -67,6 +67,7 @@ export function AdminProfilePanel({
   totalProcessed,
   totalArchives,
 }: AdminProfilePanelProps) {
+  const { notify } = useSapa();
   const [prevAdminUser, setPrevAdminUser] = useState<AdminUser>(adminUser);
   const [name, setName] = useState(adminUser.name);
   const [role, setRole] = useState(adminUser.role);
@@ -104,14 +105,30 @@ export function AdminProfilePanel({
     event.preventDefault();
     if (!isDirty) return;
     const trimmedName = name.trim();
+    const trimmedRole = role.trim();
+    const trimmedUnit = unit.trim();
+    const trimmedPhone = phone.trim();
     const trimmedEmail = email.trim();
-    if (!trimmedName || !trimmedEmail) return;
+    if (
+      !trimmedName ||
+      !trimmedRole ||
+      !trimmedUnit ||
+      !trimmedPhone ||
+      !trimmedEmail
+    ) {
+      notify(
+        "Profil belum lengkap",
+        "Nama, jabatan, unit kerja, telepon internal, dan email instansi wajib diisi.",
+        "info"
+      );
+      return;
+    }
 
     onUpdateProfile({
       name: trimmedName,
-      role: role.trim() || adminUser.role,
-      unit: unit.trim() || adminUser.unit,
-      phone: phone.trim() || adminUser.phone,
+      role: trimmedRole,
+      unit: trimmedUnit,
+      phone: trimmedPhone,
       email: trimmedEmail,
     });
   };

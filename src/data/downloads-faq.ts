@@ -133,10 +133,11 @@ Keperluan         : [ ] Akademik  [ ] Publikasi Pers  [ ] Edukasi Publik
     description:
       "Panduan pencatatan tingkat keasaman kertas, robekan, dan jamur sebelum mengikuti sesi konsultasi restorasi serta alih media bersama konservator.",
     format: "DOCX",
-    fileSize: "215 KB",
+    fileSize: "1,3 KB",
     updatedAt: "Okt 2026",
     category: "Konservasi",
     fileName: "Lembar_Asesmen_Kondisi_Dokumen_LADS.docx",
+    staticFileUrl: "/assets/docs/lembar-asesmen-kondisi-dokumen-lads.docx",
     sampleContent: `LEMBAR ASESMEN AWAL KONSERVASI & ALIH MEDIA — LADS
 
 A. Data Pemilik / Instansi Arsip:

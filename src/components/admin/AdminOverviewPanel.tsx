@@ -22,6 +22,7 @@ import {
   Layers,
 } from "lucide-react";
 import { SERVICES } from "@/data/services";
+import type { AdminStageFilter } from "@/components/admin/AdminRequestsPanel";
 import type { ArchiveItem, ServiceItem, TrackingRecord } from "@/types/sapa";
 
 export interface AdminOverviewPanelProps {
@@ -29,7 +30,7 @@ export interface AdminOverviewPanelProps {
   archives: ArchiveItem[];
   services?: ServiceItem[];
   onInspectReceipt: (receiptNumber: string) => void;
-  onNavigateRequests?: (stageFilter?: "all" | 1 | 2 | 3 | 4) => void;
+  onNavigateRequests?: (stageFilter?: AdminStageFilter) => void;
 }
 
 const ARCHIVAL_EASE = [0.22, 1, 0.36, 1] as const;
@@ -103,12 +104,11 @@ export function AdminOverviewPanel({
   const kpis = useMemo(() => {
     const total = recordList.length;
     const waiting = recordList.filter((r) => r.currentStep === 1).length;
-    const stage2Count = recordList.filter((r) => r.currentStep === 2).length;
     const processing = recordList.filter(
       (r) => r.currentStep === 2 || r.currentStep === 3
     ).length;
     const completed = recordList.filter((r) => r.currentStep === 4).length;
-    return { total, waiting, stage2Count, processing, completed };
+    return { total, waiting, processing, completed };
   }, [recordList]);
 
   const animatedTotal = useCountUp(kpis.total);
@@ -158,7 +158,7 @@ export function AdminOverviewPanel({
         iconColor: "text-[#B4692D]",
         valueColor: "text-[#B4692D]",
         barColor: "#B4692D",
-        onClick: () => onNavigateRequests?.(kpis.stage2Count > 0 ? 2 : 3),
+        onClick: () => onNavigateRequests?.("processing"),
       },
       {
         id: "completed",
@@ -182,7 +182,6 @@ export function AdminOverviewPanel({
     kpis.total,
     kpis.waiting,
     kpis.processing,
-    kpis.stage2Count,
     kpis.completed,
     onNavigateRequests,
   ]);
@@ -225,6 +224,7 @@ export function AdminOverviewPanel({
 
   const recentQueue = useMemo(() => {
     return [...recordList]
+      .reverse()
       .sort((a, b) => {
         const aDone = a.currentStep === 4 ? 1 : 0;
         const bDone = b.currentStep === 4 ? 1 : 0;

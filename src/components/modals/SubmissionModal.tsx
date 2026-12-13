@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
+import { useSapa } from "@/context/SapaContext";
 import { createNewTrackingRecord } from "@/data/tracking";
 import type { ServiceItem, SubmissionFormData, TrackingRecord } from "@/types/sapa";
 
@@ -53,11 +54,11 @@ export function SubmissionModal({
   prefilledNote,
   onSubmitSuccess,
   onTrackCreatedReceipt,
-  onNotify,
 }: SubmissionModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const skipRestoreFocusRef = useRef(false);
+  const [hasCreatedRecord, setHasCreatedRecord] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -75,6 +76,7 @@ export function SubmissionModal({
   }, [isOpen]);
 
   const handleDialogClose = () => {
+    setHasCreatedRecord(false);
     if (isOpen) {
       onClose();
     }
@@ -98,7 +100,7 @@ export function SubmissionModal({
       ref={dialogRef}
       className="sapa-modal modal"
       id="apply-modal"
-      aria-labelledby="modal-title"
+      aria-labelledby={isOpen && hasCreatedRecord ? "success-title" : "modal-title"}
       onClose={handleDialogClose}
       onClick={(e) => {
         if (e.target === dialogRef.current) {
@@ -114,8 +116,8 @@ export function SubmissionModal({
           prefilledNote={prefilledNote}
           onClose={onClose}
           onSubmitSuccess={onSubmitSuccess}
+          onRecordCreated={() => setHasCreatedRecord(true)}
           onTrackCreatedReceipt={handleTrackCreated}
-          onNotify={onNotify}
         />
       ) : null}
     </dialog>
@@ -128,8 +130,8 @@ interface SubmissionModalBodyProps {
   prefilledNote?: string;
   onClose: () => void;
   onSubmitSuccess: (record: TrackingRecord) => void;
+  onRecordCreated: () => void;
   onTrackCreatedReceipt: (receiptNumber: string) => void;
-  onNotify: (title: string, description?: string) => void;
 }
 
 function SubmissionModalBody({
@@ -138,9 +140,10 @@ function SubmissionModalBody({
   prefilledNote,
   onClose,
   onSubmitSuccess,
+  onRecordCreated,
   onTrackCreatedReceipt,
-  onNotify,
 }: SubmissionModalBodyProps) {
+  const { trackingRecords } = useSapa();
   const matchedServiceId =
     services.find((s) => s.id === initialServiceId)?.id ?? "";
 
@@ -331,13 +334,14 @@ function SubmissionModalBody({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     submitTimerRef.current = window.setTimeout(() => {
-      const record = createNewTrackingRecord(payload);
+      const record = createNewTrackingRecord({
+        ...payload,
+        estimatedTime: chosenService.estimatedTime,
+        existingReceipts: Object.keys(trackingRecords),
+      });
       onSubmitSuccess(record);
-      onNotify(
-        "Permohonan berhasil dikirim",
-        `Nomor Resi ${record.receiptNumber} telah diterbitkan.`
-      );
       setCreatedRecord(record);
+      onRecordCreated();
       setIsSubmitting(false);
       setCopyNote("");
       requestAnimationFrame(() => successTitleRef.current?.focus());
@@ -365,7 +369,7 @@ function SubmissionModalBody({
                 ? "Pemohon"
                 : "Surat pengantar";
           const isDone = Boolean(createdRecord) || tabStep < step;
-          const isDisabled = Boolean(createdRecord) || tabStep > step;
+          const isDisabled = Boolean(createdRecord) || isSubmitting || tabStep > step;
           const isCurrent = !createdRecord && tabStep === step;
 
           return (

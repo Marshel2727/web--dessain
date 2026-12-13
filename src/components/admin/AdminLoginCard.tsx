@@ -63,8 +63,18 @@ export function AdminLoginCard({
       setErrorKey((prev) => prev + 1);
       return;
     }
+    if (
+      email.trim().toLowerCase() !== "arsiparis@lads.go.id" ||
+      password !== "lads2026"
+    ) {
+      setErrorMsg(
+        "Email atau kata sandi tidak sesuai. Gunakan akun demo arsiparis@lads.go.id / lads2026 atau klik Isi Akun Demo."
+      );
+      setErrorKey((prev) => prev + 1);
+      return;
+    }
     setErrorMsg("");
-    onLogin(email.trim(), "credentials");
+    onLogin(email.trim().toLowerCase(), "credentials");
   };
 
   const handleFillDemo = () => {
