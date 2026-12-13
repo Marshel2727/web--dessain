@@ -226,40 +226,23 @@ export function TrackingHubPage() {
   const progressValue = stampsIn ? targetProgress : 0;
 
   return (
-    <>
-      <section className="subpage-hero">
-        <div className="container">
+    <section
+      className="subpage f-sand"
+      aria-labelledby="pelacakan-page-title"
+    >
+      <div className="container">
+        <header className="subpage-header">
           <nav className="subpage-crumb" aria-label="Breadcrumb">
             <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span>Lacak Status</span>
           </nav>
-
-          <div className="subpage-head-row">
-            <div>
-              <p className="hero-kicker">Pelacakan Real-Time LADS</p>
-              <h1>Pusat Pelacakan &amp; Riwayat Resi</h1>
-              <p className="lead">
-                Pantau disposisi arsiparis secara menyeluruh, cek log catatan
-                tiap tahap, verifikasi kode TTE BSrE, atau cetak bukti disposisi.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-brass"
-              onClick={() => openSubmission()}
-            >
-              Ajukan Permohonan Baru
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="section folder f-sand is-tab-in"
-        data-tab="Lacak Status"
-      >
-        <div className="container">
+          <h1 id="pelacakan-page-title">Pusat Pelacakan &amp; Riwayat Resi</h1>
+          <p className="subpage-desc">
+            Masukkan nomor resi untuk memantau tahap proses, catatan arsiparis,
+            dan verifikasi TTE.
+          </p>
+        </header>
           <div className="tracking-hub-grid">
             <div className="track-card">
               <form
@@ -771,6 +754,5 @@ export function TrackingHubPage() {
           </div>
         </div>
       </section>
-    </>
   );
 }

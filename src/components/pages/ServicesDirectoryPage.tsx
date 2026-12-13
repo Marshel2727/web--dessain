@@ -89,45 +89,23 @@ export function ServicesDirectoryPage() {
   };
 
   return (
-    <>
-      <section className="subpage-hero">
-        <div className="container">
+    <section
+      className="subpage f-paper"
+      aria-labelledby="layanan-page-title"
+    >
+      <div className="container">
+        <header className="subpage-header">
           <nav className="subpage-crumb" aria-label="Breadcrumb">
             <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span>Katalog Layanan</span>
           </nav>
-
-          <p className="hero-kicker">Direktori Layanan Publik LADS</p>
-          <div className="subpage-head-row">
-            <div>
-              <h1>Layanan Administrasi &amp; Kearsipan</h1>
-              <p className="lead">
-                Tinjau seluruh jenis layanan kearsipan LADS beserta persyaratan
-                dokumen, estimasi waktu SLA, biaya PNBP, dan format keluaran
-                digital bertanda tangan elektronik.
-              </p>
-            </div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => openSubmission()}
-            >
-              Ajukan Layanan
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="section folder f-paper is-tab-in"
-        aria-labelledby="directory-heading"
-        data-tab="Katalog Layanan"
-      >
-        <div className="container">
-          <h2 id="directory-heading" className="sr-only">
-            Daftar Lengkap Layanan LADS
-          </h2>
+          <h1 id="layanan-page-title">Layanan Administrasi &amp; Kearsipan</h1>
+          <p className="subpage-desc">
+            Daftar layanan kearsipan LADS lengkap dengan persyaratan, estimasi
+            waktu, biaya, dan format keluaran digital.
+          </p>
+        </header>
 
           <div className="explorer-toolbar">
             <div className="explorer-search-row">
@@ -329,6 +307,5 @@ export function ServicesDirectoryPage() {
           </div>
         </div>
       </section>
-    </>
   );
 }

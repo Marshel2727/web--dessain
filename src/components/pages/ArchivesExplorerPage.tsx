@@ -95,12 +95,6 @@ export function ArchivesExplorerPage() {
     setSearchQuery(paramQuery);
   }
 
-  const digitizedCount = useMemo(
-    () =>
-      archives.filter((a) => a.digitizedStatus === "Tersedia Digital").length,
-    [archives]
-  );
-
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
       Semua: archives.length,
@@ -173,46 +167,23 @@ export function ArchivesExplorerPage() {
   };
 
   return (
-    <>
-      <section className="subpage-hero">
-        <div className="container">
+    <section
+      className="subpage f-sand"
+      aria-labelledby="arsip-page-title"
+    >
+      <div className="container">
+        <header className="subpage-header">
           <nav className="subpage-crumb" aria-label="Breadcrumb">
             <Link href="/">Beranda</Link>
             <span aria-hidden="true">/</span>
             <span>Galeri Arsip</span>
           </nav>
-
-          <p className="hero-kicker">Khazanah Digital LADS</p>
-          <div className="subpage-head-row">
-            <div>
-              <h1>Koleksi Arsip Sejarah</h1>
-              <p className="lead">
-                Telusuri seluruh koleksi manuskrip kuno, foto sejarah, peta
-                kartografi, dan dokumen negara yang telah dikurasi serta
-                dialihmediakan untuk akses publik dan riset.
-              </p>
-            </div>
-            <div className="subpage-stats" aria-label="Ringkasan koleksi">
-              <span className="subpage-stat">
-                <strong>{archives.length}</strong> Koleksi Terindeks
-              </span>
-              <span className="subpage-stat">
-                <strong>{digitizedCount}</strong> Tersedia Digital
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        className="section folder f-sand is-tab-in"
-        aria-labelledby="explorer-heading"
-        data-tab="Galeri Arsip"
-      >
-        <div className="container">
-          <h2 id="explorer-heading" className="sr-only">
-            Penjelajah Koleksi Arsip
-          </h2>
+          <h1 id="arsip-page-title">Koleksi Arsip Sejarah</h1>
+          <p className="subpage-desc">
+            Telusuri koleksi manuskrip, foto sejarah, peta, dan dokumen arsip
+            yang telah dikurasi untuk akses publik dan riset.
+          </p>
+        </header>
 
           <div className="explorer-toolbar">
             <div className="explorer-search-row">
@@ -296,7 +267,8 @@ export function ArchivesExplorerPage() {
               <div className="explorer-meta">
                 <span>
                   Menampilkan <strong>{filteredArchives.length}</strong> dari{" "}
-                  <strong>{archives.length}</strong> koleksi arsip
+                  <strong>{archives.length}</strong> koleksi ({digitizedCount}{" "}
+                  tersedia digital)
                 </span>
                 {isFiltered && (
                   <button
@@ -384,6 +356,5 @@ export function ArchivesExplorerPage() {
           )}
         </div>
       </section>
-    </>
   );
 }
