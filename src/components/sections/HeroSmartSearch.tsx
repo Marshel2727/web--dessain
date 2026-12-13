@@ -429,8 +429,7 @@ export function HeroSmartSearch({
       <div className="container hero-grid">
         <div className="hero-copy">
           <p className="hero-kicker">
-            SAPA Digital · Portal Layanan Administrasi &amp; Kearsipan Terpadu
-            LADS
+            Portal Layanan Administrasi &amp; Kearsipan Terpadu LADS
           </p>
           <h1>
             Jejak sejarah,

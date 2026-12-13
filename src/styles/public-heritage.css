@@ -1155,26 +1155,18 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.sapa-public .result-badge.g-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.sapa-public .result-badge.g-status-pill,
+.sapa-public .g-status-pill {
+  display: inline-block;
   width: fit-content;
   margin-top: 4px;
   padding: 0;
   border-radius: 0;
   background: transparent;
+  color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
-}
-.sapa-public .result-badge.g-status-pill::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  flex-shrink: 0;
 }
 .sapa-public .explorer-empty {
   padding: 56px 24px;

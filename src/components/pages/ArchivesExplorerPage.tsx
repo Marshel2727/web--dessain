@@ -35,17 +35,14 @@ function normalizeText(value: string): string {
     .trim();
 }
 
-function getStatusBadge(status: ArchiveItem["digitizedStatus"]): {
-  badgeClass: string;
-  label: string;
-} {
+function getStatusLabel(status: ArchiveItem["digitizedStatus"]): string {
   switch (status) {
     case "Tersedia Digital":
-      return { badgeClass: "badge-digital", label: "Tersedia digital" };
+      return "Tersedia digital";
     case "Akses Terbatas (Fisik)":
-      return { badgeClass: "badge-ruang-baca", label: "Akses ruang baca" };
+      return "Akses ruang baca";
     case "Proses Alih Media":
-      return { badgeClass: "badge-restorasi", label: "Dalam restorasi" };
+      return "Dalam restorasi";
   }
 }
 
@@ -319,7 +316,7 @@ export function ArchivesExplorerPage() {
           ) : (
             <ul className="gallery" id="explorer-gallery">
               {filteredArchives.map((archive) => {
-                const statusMeta = getStatusBadge(archive.digitizedStatus);
+                const statusLabel = getStatusLabel(archive.digitizedStatus);
                 return (
                   <li key={archive.id} className="g-item">
                     <button
@@ -341,11 +338,7 @@ export function ArchivesExplorerPage() {
                           {archive.category} · {archive.era}
                         </span>
                         <span className="g-title">{archive.title}</span>
-                        <span
-                          className={`result-badge g-status-pill ${statusMeta.badgeClass}`}
-                        >
-                          {statusMeta.label}
-                        </span>
+                        <span className="g-status-pill">{statusLabel}</span>
                       </span>
                     </button>
                   </li>
