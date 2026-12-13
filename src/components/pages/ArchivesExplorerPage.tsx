@@ -27,6 +27,16 @@ const STATUS_OPTIONS: StatusFilter[] = [
   "Akses Terbatas (Fisik)",
 ];
 
+const ARCHIVE_STOPWORDS = new Set([
+  "salinan",
+  "arsip",
+  "izin",
+  "layanan",
+  "permohonan",
+  "peminjaman",
+  "konsultasi",
+]);
+
 function normalizeText(value: string): string {
   return value
     .toLowerCase()
@@ -110,6 +120,9 @@ export function ArchivesExplorerPage() {
   const filteredArchives = useMemo(() => {
     const qNorm = normalizeText(searchQuery);
     const words = qNorm ? qNorm.split(/\s+/).filter(Boolean) : [];
+    const specificWords = words.filter(
+      (w) => w.length > 1 && !ARCHIVE_STOPWORDS.has(w)
+    );
 
     const matched = archives.filter((item) => {
       if (selectedCategory !== "Semua" && item.category !== selectedCategory) {
@@ -134,6 +147,9 @@ export function ArchivesExplorerPage() {
           item.keywords.join(" "),
         ].join(" ")
       );
+      if (specificWords.length > 0) {
+        return specificWords.every((w) => hay.includes(w));
+      }
       return words.every((w) => hay.includes(w));
     });
 

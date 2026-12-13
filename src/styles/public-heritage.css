@@ -327,6 +327,12 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .badge-restorasi { background: var(--error-bg); color: var(--error); }
 .sapa-public .result-empty { padding: 18px 14px; color: var(--muted); font-size: 15px; }
 .sapa-public .result-empty strong { color: var(--ink); }
+.sapa-public .result-footer {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between;
+  margin-top: 6px; padding: 10px 12px 6px; border-top: 1px solid var(--line); font-size: 13px;
+}
+.sapa-public .result-footer a { color: var(--ink-soft); font-weight: 600; text-decoration: none; }
+.sapa-public .result-footer a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 .sapa-public .popular { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 12px; padding-left: 26px; font-size: 14px; color: var(--muted); }
 .sapa-public .tag-link {

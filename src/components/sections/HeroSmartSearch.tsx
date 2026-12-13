@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { ArchiveItem, ServiceItem } from "@/types/sapa";
 import {
   HeritageIcon,
@@ -144,7 +145,6 @@ function renderHighlightedText(text: string, query: string): React.ReactNode {
 }
 
 type SearchOption =
-  | { type: "query"; q: string }
   | { type: "service"; service: ServiceItem }
   | { type: "archive"; archive: ArchiveItem };
 
@@ -216,55 +216,61 @@ export function HeroSmartSearch({
   }, [services]);
 
   const trimmedQuery = query.trim();
+  const hasActiveSearch = trimmedQuery.length > 0 || selectedCat !== "all";
 
   const { matchedServices, matchedArchives, options } = useMemo(() => {
-    if (!trimmedQuery) {
-      const popularOpts: SearchOption[] = POPULAR_QUERIES.map((q) => ({
-        type: "query",
-        q,
-      }));
+    if (!hasActiveSearch) {
       return {
         matchedServices: [] as ServiceItem[],
         matchedArchives: [] as ArchiveItem[],
-        options: popularOpts,
+        options: [] as SearchOption[],
       };
     }
 
-    const qNorm = normalizeText(trimmedQuery);
-    const words = qNorm.split(/\s+/).filter(Boolean);
     const inCategory = (cat: ServiceItem["category"] | undefined) =>
       selectedCat === "all" || cat === selectedCat;
 
-    const svcMatches = services.filter(
-      (s) => inCategory(s.category) && matchService(s, trimmedQuery)
-    );
+    const svcMatches = trimmedQuery
+      ? services.filter(
+          (s) => inCategory(s.category) && matchService(s, trimmedQuery)
+        )
+      : services.filter((s) => inCategory(s.category));
 
-    const specificWords = words.filter(
-      (w) => w.length > 1 && !ARCHIVE_STOPWORDS.has(w)
-    );
+    let arcMatches: ArchiveItem[];
+    if (trimmedQuery) {
+      const qNorm = normalizeText(trimmedQuery);
+      const words = qNorm.split(/\s+/).filter(Boolean);
+      const specificWords = words.filter(
+        (w) => w.length > 1 && !ARCHIVE_STOPWORDS.has(w)
+      );
 
-    const arcMatches = archives
-      .filter((a) => {
-        if (!inCategory(serviceCategoryById.get(a.relatedServiceId))) {
-          return false;
-        }
-        const hay = normalizeText(
-          [
-            a.title,
-            a.category,
-            a.era,
-            a.catalogCode,
-            a.keywords.join(" "),
-          ].join(" ")
-        );
-        if (specificWords.length > 0) {
-          return specificWords.every((w) => hay.includes(w));
-        }
-        return words.every(
-          (w) => (words.length === 1 || w.length > 1) && hay.includes(w)
-        );
-      })
-      .slice(0, 5);
+      arcMatches = archives
+        .filter((a) => {
+          if (!inCategory(serviceCategoryById.get(a.relatedServiceId))) {
+            return false;
+          }
+          const hay = normalizeText(
+            [
+              a.title,
+              a.category,
+              a.era,
+              a.catalogCode,
+              a.keywords.join(" "),
+            ].join(" ")
+          );
+          if (specificWords.length > 0) {
+            return specificWords.every((w) => hay.includes(w));
+          }
+          return words.every(
+            (w) => (words.length === 1 || w.length > 1) && hay.includes(w)
+          );
+        })
+        .slice(0, 5);
+    } else {
+      arcMatches = archives
+        .filter((a) => inCategory(serviceCategoryById.get(a.relatedServiceId)))
+        .slice(0, 5);
+    }
 
     const builtOptions: SearchOption[] = [
       ...svcMatches.map((service) => ({ type: "service" as const, service })),
@@ -276,7 +282,29 @@ export function HeroSmartSearch({
       matchedArchives: arcMatches,
       options: builtOptions,
     };
-  }, [archives, selectedCat, serviceCategoryById, services, trimmedQuery]);
+  }, [
+    archives,
+    hasActiveSearch,
+    selectedCat,
+    serviceCategoryById,
+    services,
+    trimmedQuery,
+  ]);
+
+  const servicesHref = useMemo(() => {
+    const params = new URLSearchParams();
+    if (trimmedQuery) params.set("q", trimmedQuery);
+    if (selectedCat !== "all") params.set("kategori", selectedCat);
+    const qs = params.toString();
+    return qs ? `/layanan?${qs}` : "/layanan";
+  }, [selectedCat, trimmedQuery]);
+
+  const archivesHref = useMemo(() => {
+    const params = new URLSearchParams();
+    if (trimmedQuery) params.set("q", trimmedQuery);
+    const qs = params.toString();
+    return qs ? `/arsip?${qs}` : "/arsip";
+  }, [trimmedQuery]);
 
   // Global "/" keyboard shortcut and click-outside dismissal
   useEffect(() => {
@@ -378,13 +406,6 @@ export function HeroSmartSearch({
   const chooseOption = (idx: number) => {
     const opt = options[idx];
     if (!opt) return;
-    if (opt.type === "query") {
-      setQuery(opt.q);
-      setDropdownOpen(true);
-      setActiveIdx(-1);
-      searchInputRef.current?.focus();
-      return;
-    }
     setDropdownOpen(false);
     setActiveIdx(-1);
     if (opt.type === "service") {
@@ -418,7 +439,7 @@ export function HeroSmartSearch({
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!trimmedQuery) {
+    if (!hasActiveSearch) {
       searchInputRef.current?.focus();
       return;
     }
@@ -618,11 +639,14 @@ export function HeroSmartSearch({
               className="search-cat"
               value={selectedCat}
               onChange={(e) => {
-                setSelectedCat(e.target.value);
-                if (trimmedQuery) {
+                const nextCat = e.target.value;
+                setSelectedCat(nextCat);
+                if (nextCat !== "all" || trimmedQuery) {
                   setDropdownOpen(true);
                   setActiveIdx(-1);
-                  searchInputRef.current?.focus();
+                } else {
+                  setDropdownOpen(false);
+                  setActiveIdx(-1);
                 }
               }}
             >
@@ -644,7 +668,7 @@ export function HeroSmartSearch({
               id="search-input"
               type="search"
               role="combobox"
-              aria-expanded={dropdownOpen}
+              aria-expanded={dropdownOpen && hasActiveSearch}
               aria-controls="search-results"
               aria-autocomplete="list"
               aria-activedescendant={
@@ -653,12 +677,17 @@ export function HeroSmartSearch({
               placeholder="Cari layanan, judul arsip, atau kode arsip…"
               value={query}
               onChange={(e) => {
-                setQuery(e.target.value);
-                setDropdownOpen(true);
+                const nextValue = e.target.value;
+                setQuery(nextValue);
                 setActiveIdx(-1);
+                setDropdownOpen(
+                  nextValue.trim().length > 0 || selectedCat !== "all"
+                );
               }}
               onFocus={() => {
-                setDropdownOpen(true);
+                if (hasActiveSearch) {
+                  setDropdownOpen(true);
+                }
               }}
               onKeyDown={handleSearchKeyDown}
             />
@@ -679,45 +708,17 @@ export function HeroSmartSearch({
               id="search-results"
               role="listbox"
               aria-label="Hasil pencarian"
-              hidden={!dropdownOpen}
+              hidden={!dropdownOpen || !hasActiveSearch}
               onMouseDown={(e) => e.preventDefault()}
             >
-              {!trimmedQuery ? (
-                <div
-                  className="result-group"
-                  role="group"
-                  aria-label="Pencarian populer"
-                >
-                  <div className="result-group-title" aria-hidden="true">
-                    Pencarian populer
-                  </div>
-                  {options.map((opt, idx) => {
-                    if (opt.type !== "query") return null;
-                    const isActive = idx === activeIdx;
-                    return (
-                      <div
-                        key={opt.q}
-                        className={`result${isActive ? " is-active" : ""}`}
-                        role="option"
-                        id={`opt-${idx}`}
-                        data-idx={idx}
-                        aria-selected={isActive}
-                        onClick={() => chooseOption(idx)}
-                      >
-                        <span className="result-icon">
-                          <HeritageIcon id="i-search" className="icon" />
-                        </span>
-                        <span className="result-body">
-                          <span className="result-title">{opt.q}</span>
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : options.length === 0 ? (
+              {options.length === 0 ? (
                 <div className="result-empty">
                   Tidak ditemukan hasil untuk{" "}
-                  <strong>&ldquo;{trimmedQuery}&rdquo;</strong>
+                  {trimmedQuery ? (
+                    <strong>&ldquo;{trimmedQuery}&rdquo;</strong>
+                  ) : (
+                    "pencarian ini"
+                  )}
                   {selectedCat !== "all" ? ` di kategori ${selectedCat}` : ""}.
                   Coba kata lain seperti <strong>riset</strong>,{" "}
                   <strong>foto</strong>, atau <strong>aula</strong>.
@@ -809,6 +810,31 @@ export function HeroSmartSearch({
                       })}
                     </div>
                   )}
+
+                  <div className="result-footer">
+                    {matchedServices.length > 0 && (
+                      <Link
+                        href={servicesHref}
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          setActiveIdx(-1);
+                        }}
+                      >
+                        Lihat semua di Katalog Layanan →
+                      </Link>
+                    )}
+                    {matchedArchives.length > 0 && (
+                      <Link
+                        href={archivesHref}
+                        onClick={() => {
+                          setDropdownOpen(false);
+                          setActiveIdx(-1);
+                        }}
+                      >
+                        Jelajahi di Koleksi Arsip →
+                      </Link>
+                    )}
+                  </div>
                 </>
               )}
             </div>

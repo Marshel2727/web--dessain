@@ -27,6 +27,7 @@ export function ServicesDirectoryPage() {
   );
 
   const paramCat = searchParams.get("kategori");
+  const paramQuery = searchParams.get("q") ?? "";
   const resolvedParamCat = useMemo(() => {
     if (!paramCat) return "Semua";
     const found = categories.find(
@@ -35,13 +36,16 @@ export function ServicesDirectoryPage() {
     return found ?? "Semua";
   }, [categories, paramCat]);
 
-  const [lastParamCat, setLastParamCat] = useState(resolvedParamCat);
-  const [selectedCategory, setSelectedCategory] = useState(resolvedParamCat);
-  const [searchQuery, setSearchQuery] = useState("");
+  const paramKey = `${resolvedParamCat}|${paramQuery}`;
 
-  if (resolvedParamCat !== lastParamCat) {
-    setLastParamCat(resolvedParamCat);
+  const [lastParamKey, setLastParamKey] = useState(paramKey);
+  const [selectedCategory, setSelectedCategory] = useState(resolvedParamCat);
+  const [searchQuery, setSearchQuery] = useState(paramQuery);
+
+  if (paramKey !== lastParamKey) {
+    setLastParamKey(paramKey);
     setSelectedCategory(resolvedParamCat);
+    setSearchQuery(paramQuery);
   }
 
   const categoryCounts = useMemo(() => {
