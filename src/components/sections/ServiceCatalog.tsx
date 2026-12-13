@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import type { ServiceItem } from "@/types/sapa";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
 
@@ -110,9 +111,15 @@ export function ServiceCatalog({
       <div className="container">
         <div className="section-head section-head-stack reveal">
           <h2 id="layanan-title">Pilih layanan, ajukan dari mana saja</h2>
-          <p className="section-desc">
-            Tarik laci untuk melihat syarat dan estimasi waktu tiap layanan.
-          </p>
+          <div className="section-head-row">
+            <p className="section-desc">
+              Tarik laci untuk melihat syarat dan estimasi waktu tiap layanan.
+            </p>
+            <Link href="/layanan" className="section-more-link">
+              Lihat perbandingan layanan, syarat &amp; biaya{" "}
+              <HeritageIcon id="i-arrow" className="icon" />
+            </Link>
+          </div>
         </div>
 
         <div

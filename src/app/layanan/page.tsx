@@ -1,14 +1,16 @@
-"use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense } from "react";
+import { ServicesDirectoryPage } from "@/components/pages/ServicesDirectoryPage";
 
 export default function LayananPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/#layanan");
-  }, [router]);
-
-  return null;
+  return (
+    <Suspense
+      fallback={
+        <div className="section">
+          <div className="container">Memuat...</div>
+        </div>
+      }
+    >
+      <ServicesDirectoryPage />
+    </Suspense>
+  );
 }

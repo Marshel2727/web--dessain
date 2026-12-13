@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
+import Link from "next/link";
 import type { ArchiveItem } from "@/types/sapa";
+import { HeritageIcon } from "@/components/ui/HeritageIcons";
 
 export interface ArchivesGallerySectionProps {
   archives: ArchiveItem[];
@@ -14,8 +16,6 @@ export function ArchivesGallerySection({
   archives,
   onInspectArchive,
 }: ArchivesGallerySectionProps) {
-  const [showAll, setShowAll] = useState(false);
-
   const curatedNine = useMemo(() => {
     if (archives.length <= DEFAULT_VISIBLE_COUNT) return archives;
 
@@ -41,8 +41,6 @@ export function ArchivesGallerySection({
     return picked;
   }, [archives]);
 
-  const visibleArchives = showAll ? archives : curatedNine;
-
   return (
     <section
       className="section folder f-sand"
@@ -59,7 +57,7 @@ export function ArchivesGallerySection({
         </div>
 
         <ul className="gallery" id="gallery" data-anim="stagger">
-          {visibleArchives.map((archive, i) => (
+          {curatedNine.map((archive, i) => (
             <li
               key={archive.id}
               className="g-item"
@@ -90,20 +88,12 @@ export function ArchivesGallerySection({
           ))}
         </ul>
 
-        {archives.length > DEFAULT_VISIBLE_COUNT && (
-          <div className="gallery-more-wrap">
-            <button
-              type="button"
-              className="btn btn-ghost"
-              aria-expanded={showAll}
-              onClick={() => setShowAll((prev) => !prev)}
-            >
-              {showAll
-                ? `Tampilkan koleksi pilihan (${DEFAULT_VISIBLE_COUNT})`
-                : `Lihat semua koleksi (${archives.length})`}
-            </button>
-          </div>
-        )}
+        <div className="gallery-more-wrap">
+          <Link href="/arsip" className="btn btn-primary">
+            Jelajahi Semua Koleksi ({archives.length}){" "}
+            <HeritageIcon id="i-arrow" className="icon" />
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type FormEvent,
 } from "react";
+import Link from "next/link";
 import { HeritageIcon, type HeritageIconId } from "@/components/ui/HeritageIcons";
 import type { ServiceItem, TrackingRecord } from "@/types/sapa";
 
@@ -191,10 +192,16 @@ export function TrackingSection({
           <div>
             <h2 id="lacak-title">Tahu persis posisi permohonan Anda</h2>
           </div>
-          <p className="section-desc">
-            Masukkan nomor resi yang Anda terima setelah mengajukan. Status
-            diperbarui setiap kali arsiparis menyelesaikan satu tahap.
-          </p>
+          <div style={{ display: "grid", gap: "10px" }}>
+            <p className="section-desc">
+              Masukkan nomor resi yang Anda terima setelah mengajukan. Status
+              diperbarui setiap kali arsiparis menyelesaikan satu tahap.
+            </p>
+            <Link href="/pelacakan" className="section-more-link">
+              Buka pusat pelacakan &amp; riwayat resi{" "}
+              <HeritageIcon id="i-arrow" />
+            </Link>
+          </div>
         </div>
 
         <div className="track-card reveal">

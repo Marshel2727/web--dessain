@@ -1,14 +1,16 @@
-"use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense } from "react";
+import { ArchivesExplorerPage } from "@/components/pages/ArchivesExplorerPage";
 
 export default function ArsipPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/#galeri");
-  }, [router]);
-
-  return null;
+  return (
+    <Suspense
+      fallback={
+        <div className="section">
+          <div className="container">Memuat...</div>
+        </div>
+      }
+    >
+      <ArchivesExplorerPage />
+    </Suspense>
+  );
 }

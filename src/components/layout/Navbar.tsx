@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
 
 export interface NavbarProps {
@@ -12,22 +12,56 @@ export interface NavbarProps {
 
 interface NavTabItem {
   href: string;
+  routePath?: string;
+  hash: string;
   label: string;
   folderClass: string;
 }
 
 const NAV_TABS: NavTabItem[] = [
-  { href: "#layanan", label: "Layanan", folderClass: "f-paper" },
-  { href: "#galeri", label: "Galeri", folderClass: "f-sand" },
-  { href: "#alur", label: "Alur", folderClass: "f-ink" },
-  { href: "#lacak", label: "Lacak Status", folderClass: "f-sand" },
-  { href: "#unduhan", label: "Unduhan", folderClass: "f-paper" },
-  { href: "#faq", label: "FAQ", folderClass: "f-sand" },
+  {
+    href: "/layanan",
+    routePath: "/layanan",
+    hash: "#layanan",
+    label: "Layanan",
+    folderClass: "f-paper",
+  },
+  {
+    href: "/arsip",
+    routePath: "/arsip",
+    hash: "#galeri",
+    label: "Galeri",
+    folderClass: "f-sand",
+  },
+  {
+    href: "/#alur",
+    hash: "#alur",
+    label: "Alur",
+    folderClass: "f-ink",
+  },
+  {
+    href: "/pelacakan",
+    routePath: "/pelacakan",
+    hash: "#lacak",
+    label: "Lacak Status",
+    folderClass: "f-sand",
+  },
+  {
+    href: "/#unduhan",
+    hash: "#unduhan",
+    label: "Unduhan",
+    folderClass: "f-paper",
+  },
+  {
+    href: "/#faq",
+    hash: "#faq",
+    label: "FAQ",
+    folderClass: "f-sand",
+  },
 ];
 
 export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeHash, setActiveHash] = useState<string | null>(null);
@@ -56,6 +90,32 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
   }, []);
 
   useEffect(() => {
+    const isHome = pathname === "/";
+
+    if (!isHome) {
+      activeHashRef.current = null;
+      const frame = requestAnimationFrame(() => {
+        setActiveHash(null);
+        setIsScrolled(window.scrollY > 8);
+      });
+
+      let ticking = false;
+      const onScrollSubpage = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          setIsScrolled(window.scrollY > 8);
+        });
+      };
+
+      window.addEventListener("scroll", onScrollSubpage, { passive: true });
+      return () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener("scroll", onScrollSubpage);
+      };
+    }
+
     const headerEl = headerRef.current;
     const mainEl = document.querySelector("main");
     if (!headerEl || !mainEl) return;
@@ -73,10 +133,10 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
       ) {
         return lastHash;
       }
-      const direct = NAV_TABS.find((tab) => sec.id && tab.href === `#${sec.id}`);
-      if (direct) return direct.href;
-      const nested = NAV_TABS.find((tab) => Boolean(sec.querySelector(tab.href)));
-      return nested ? nested.href : null;
+      const direct = NAV_TABS.find((tab) => sec.id && tab.hash === `#${sec.id}`);
+      if (direct) return direct.hash;
+      const nested = NAV_TABS.find((tab) => Boolean(sec.querySelector(tab.hash)));
+      return nested ? nested.hash : null;
     };
 
     const measure = () => {
@@ -124,8 +184,10 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
       ro.observe(mainEl);
     }
 
-    measure();
-    updateActiveTab();
+    const initFrame = requestAnimationFrame(() => {
+      measure();
+      updateActiveTab();
+    });
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResizeOrHash);
@@ -134,6 +196,7 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
     window.addEventListener("hashchange", onResizeOrHash);
 
     return () => {
+      cancelAnimationFrame(initFrame);
       ro?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResizeOrHash);
@@ -143,16 +206,18 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
     };
   }, [pathname]);
 
-  const handleAnchorClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
-    lastNavHashRef.current = href;
+  const handleBrandClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
     setMenuOpen(false);
-    if (pathname !== "/") {
+    if (pathname === "/") {
       event.preventDefault();
-      router.push(`/${href}`);
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     }
+  };
+
+  const handleTabClick = (tab: NavTabItem) => {
+    lastNavHashRef.current = tab.hash;
+    setMenuOpen(false);
   };
 
   return (
@@ -162,18 +227,18 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
       id="site-header"
     >
       <div className="container nav">
-        <a
-          href="#beranda"
+        <Link
+          href="/"
           className="brand"
           aria-label="SAPA Digital, kembali ke beranda"
-          onClick={(e) => handleAnchorClick(e, "#beranda")}
+          onClick={handleBrandClick}
         >
           <img src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
           <span className="brand-text">
             <span className="brand-name">SAPA Digital</span>
             <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>
           </span>
-        </a>
+        </Link>
 
         <nav
           ref={navMenuRef}
@@ -182,23 +247,30 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
           aria-label="Navigasi utama"
         >
           <ul>
-            {NAV_TABS.map((tab) => (
-              <li key={tab.href}>
-                <a
-                  href={tab.href}
-                  className={`${tab.folderClass}${activeHash === tab.href ? " is-active" : ""}`}
-                  onClick={(e) => handleAnchorClick(e, tab.href)}
-                >
-                  {tab.label}
-                  {tab.href === "#lacak" && activeSubmissionCount > 0 ? (
-                    <span className="sr-only">
-                      {" "}
-                      ({activeSubmissionCount} permohonan baru)
-                    </span>
-                  ) : null}
-                </a>
-              </li>
-            ))}
+            {NAV_TABS.map((tab) => {
+              const isActive =
+                (tab.routePath && pathname === tab.routePath) ||
+                (pathname === "/" && activeHash === tab.hash);
+
+              return (
+                <li key={tab.href}>
+                  <Link
+                    href={tab.href}
+                    className={`${tab.folderClass}${isActive ? " is-active" : ""}`}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => handleTabClick(tab)}
+                  >
+                    {tab.label}
+                    {tab.hash === "#lacak" && activeSubmissionCount > 0 ? (
+                      <span className="sr-only">
+                        {" "}
+                        ({activeSubmissionCount} permohonan baru)
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
             <li className="nav-cta-li">
               <button
                 type="button"

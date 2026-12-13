@@ -1,17 +1,16 @@
-"use client";
-
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useSapa } from "@/context/SapaContext";
+import React, { Suspense } from "react";
+import { TrackingHubPage } from "@/components/pages/TrackingHubPage";
 
 export default function PelacakanPage() {
-  const router = useRouter();
-  const { activeReceipt, goToTracking } = useSapa();
-
-  useEffect(() => {
-    goToTracking(activeReceipt);
-    router.replace("/#lacak");
-  }, [activeReceipt, goToTracking, router]);
-
-  return null;
+  return (
+    <Suspense
+      fallback={
+        <div className="section">
+          <div className="container">Memuat...</div>
+        </div>
+      }
+    >
+      <TrackingHubPage />
+    </Suspense>
+  );
 }

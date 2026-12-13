@@ -629,7 +629,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       if (pathname === "/") {
         document.getElementById("layanan")?.scrollIntoView({ behavior: "smooth" });
       } else {
-        router.push("/#layanan");
+        router.push("/layanan");
       }
     },
     [pathname, router]
@@ -640,10 +640,11 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       setActiveReceipt(receiptNumber);
       setTrackTrigger((prev) => prev + 1);
       setSubmissionModalOpen(false);
-      if (pathname === "/") {
-        document.getElementById("lacak")?.scrollIntoView({ behavior: "smooth" });
+      const targetUrl = `/pelacakan?resi=${encodeURIComponent(receiptNumber)}`;
+      if (pathname === "/pelacakan") {
+        router.replace(targetUrl, { scroll: false });
       } else {
-        router.push("/#lacak");
+        router.push(targetUrl);
       }
     },
     [pathname, router]
@@ -654,13 +655,13 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       if (category) {
         setSelectedCategory(category);
       }
-      if (pathname === "/") {
-        document.getElementById("layanan")?.scrollIntoView({ behavior: "smooth" });
+      if (category && category !== "Semua") {
+        router.push(`/layanan?kategori=${encodeURIComponent(category)}`);
       } else {
-        router.push("/#layanan");
+        router.push("/layanan");
       }
     },
-    [pathname, router]
+    [router]
   );
 
   const downloadTemplate = useCallback(
