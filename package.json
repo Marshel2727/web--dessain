@@ -1,6 +1,8 @@
 {
-  "name": "app",
+  "name": "sapa-digital",
   "version": "0.1.0",
+  "description": "SAPA Digital — Portal Layanan Administrasi & Kearsipan Terpadu (Tim Mamberamo)",
+  "author": "Tim Mamberamo (Marshel Andhino S Gorung, Andi Muh. Yusran Haris, Alya Afrilia Iswanty)",
   "private": true,
   "scripts": {
     "dev": "next dev",

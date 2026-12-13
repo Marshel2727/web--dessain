@@ -39,7 +39,13 @@ const jetbrainsMono = localFont({
 export const metadata: Metadata = {
   title: "SAPA Digital — Portal Layanan Administrasi & Kearsipan Terpadu | LADS",
   description:
-    "Portal layanan resmi Lembaga Arsip & Dokumentasi Sejarah (LADS) untuk pencarian arsip, pengajuan salinan dokumen, izin riset, pelacakan resi secara real-time, dan unduhan panduan terstandar TTE.",
+    "Portal layanan resmi Lembaga Arsip & Dokumentasi Sejarah (LADS) karya Tim Mamberamo untuk pencarian arsip, pengajuan salinan dokumen, izin riset, pelacakan resi secara real-time, dan unduhan panduan terstandar TTE.",
+  authors: [
+    { name: "Tim Mamberamo" },
+    { name: "Marshel Andhino S Gorung" },
+    { name: "Andi Muh. Yusran Haris" },
+    { name: "Alya Afrilia Iswanty" },
+  ],
   icons: {
     icon: "/assets/heritage/logo.svg",
   },

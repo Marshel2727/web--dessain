@@ -30,6 +30,33 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
             Sistem Administrasi &amp; Pelayanan Arsip. Melestarikan arsip negara,
             manuskrip, dan foto sejarah sambil membuka aksesnya untuk semua.
           </p>
+          <div
+            style={{
+              marginTop: "18px",
+              paddingTop: "14px",
+              borderTop: "1px solid rgba(246, 241, 231, 0.12)",
+              fontSize: "13px",
+              lineHeight: 1.65,
+              color: "rgba(246, 241, 231, 0.82)",
+            }}
+          >
+            <span
+              style={{
+                display: "block",
+                fontFamily: "var(--font-mono)",
+                fontSize: "11px",
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                color: "var(--brass-light)",
+                marginBottom: "4px",
+              }}
+            >
+              Tim Mamberamo
+            </span>
+            <div>Marshel Andhino S Gorung</div>
+            <div>Andi Muh. Yusran Haris</div>
+            <div>Alya Afrilia Iswanty</div>
+          </div>
         </div>
 
         <div>
@@ -76,7 +103,9 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
           &copy; 2026 Lembaga Arsip &amp; Dokumentasi Sejarah. Data pada situs ini
           bersifat simulasi.
         </p>
-        <p className="footer-credit">SAPA Digital &middot; Portal Resmi LADS</p>
+        <p className="footer-credit">
+          SAPA Digital &middot; Karya <strong>Tim Mamberamo</strong>
+        </p>
         <Link href="/admin">Portal Admin</Link>
         <a href="#beranda">Kembali ke atas ↑</a>
       </div>

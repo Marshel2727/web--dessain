@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SAPA Digital — Portal Layanan Administrasi & Kearsipan Terpadu
 
-## Getting Started
+**SAPA Digital** adalah portal layanan administrasi dan kearsipan terpadu berbasis web untuk **Lembaga Arsip & Dokumentasi Sejarah (LADS)** yang memadukan pelestarian khazanah sejarah Nusantara dengan kemudahan layanan publik digital.
 
-First, run the development server:
+## Identitas Tim — Tim Mamberamo
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+| No | Nama Anggota |
+| :-: | :--- |
+| 1 | **Marshel Andhino S Gorung** |
+| 2 | **Andi Muh. Yusran Haris** |
+| 3 | **Alya Afrilia Iswanty** |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Konsep Desain: *Modern Heritage*
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Mengangkat pendekatan visual **"Kertas arsip bertemu layar digital"**—memadukan warna kertas perkamen hangat (`#F6F1E7`), hijau tinta institusional (`#1F3A34`), dan aksen kuningan (`#B08D57`) dengan motif map arsip fisik, kartu katalog laci, serta stempel verifikasi elektronik.
 
-## Learn More
+| Token | Hex | Peran |
+| --- | --- | --- |
+| `--ink` | `#1F3A34` | Warna utama judul, tombol primer, dan section gelap |
+| `--brass` | `#B08D57` | Aksen tunggal untuk garis eyebrow, fokus, dan elemen kuningan |
+| `--parchment` | `#F6F1E7` | Latar halaman utama |
+| `--paper` | `#FFFDF8` | Permukaan kartu, formulir, dan modal |
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Fitur Utama
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Hero Interaktif & Smart Search:** Tumpukan map arsip interaktif (*Manuskrip, Foto, Peta, Dokumen*) serta pencarian cerdas lintas layanan dan koleksi arsip (shortcut `/`).
+- **Katalog Layanan Terpadu (`/layanan`):** Informasi persyaratan, estimasi waktu penyelesaian, kode layanan, dan pengajuan permohonan daring.
+- **Galeri & Eksplorasi Khazanah Arsip (`/arsip`):** Penjelajahan koleksi manuskrip kuno, foto sejarah, peta kartografi, dan arsip negara lengkap dengan ringkasan gambaran awal dan *lightbox* detail.
+- **Pelacakan Resi Real-Time (`/pelacakan`):** Pemantauan tahapan berkas 4 langkah hingga penerbitan dokumen bertanda Tanda Tangan Elektronik (TTE / BSrE). Simulasi nomor resi: `LADS-2026-0891`, `LADS-2026-0456`, `LADS-2026-1024`.
+- **Pusat Unduhan & FAQ:** Unduhan template surat resmi (PDF/DOCX) dan tanya jawab seputar layanan kearsipan.
+- **Portal Arsiparis / Admin (`/admin`):** Ruang kerja internal untuk memverifikasi antrean permohonan, memajukan tahapan resi, mengelola katalog layanan, koleksi arsip, serta dokumen unduhan & FAQ.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Teknologi
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router) & [React 19](https://react.dev/)
+- **Bahasa:** TypeScript
+- **Styling & Animasi:** Tailwind CSS v4, Custom Heritage CSS Tokens, Framer Motion, Lucide Icons, Recharts
+
+---
+
+## Menjalankan Proyek Secara Lokal
+
+1. Instal dependensi:
+   ```bash
+   npm install
+   ```
+
+2. Jalankan server pengembangan:
+   ```bash
+   npm run dev
+   ```
+
+3. Buka `http://localhost:3000` di peramban (dan `http://localhost:3000/admin` untuk mencoba Portal Admin).
+
+---
+
+© 2026 **SAPA Digital** · Dikembangkan oleh **Tim Mamberamo** (*Marshel Andhino S Gorung, Andi Muh. Yusran Haris, Alya Afrilia Iswanty*). Seluruh nomor resi dan data layanan pada prototipe ini bersifat simulasi.
