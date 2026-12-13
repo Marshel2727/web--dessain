@@ -1296,6 +1296,8 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .gallery { columns: 2; }
   :is(.sapa-lightbox.lightbox[open], .sapa-lightbox .lightbox[open]) { grid-template-columns: 1fr; overflow-y: auto; }
   .sapa-lightbox .lb-panel { max-height: none; overflow-y: visible; }
+  .sapa-lightbox .lb-figure { min-height: auto; padding: 20px; }
+  .sapa-lightbox .lb-figure img { max-height: 40dvh; }
   .sapa-public .alur-grid { grid-template-columns: 1fr; gap: 40px; }
   .sapa-public .alur-photo img { max-height: 360px; }
   .sapa-public .resources { grid-template-columns: 1fr; gap: 72px; }
@@ -1304,7 +1306,20 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .tracking-hub-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1180px) {
+  .sapa-public .site-header .container { padding: 0 20px; }
+  .sapa-public .nav { gap: 12px; }
+  .sapa-public .brand { gap: 9px; }
+  .sapa-public .brand img { width: 34px; height: 34px; }
+  .sapa-public .brand-name { font-size: 17px; }
+  .sapa-public .brand-sub { display: none; }
+  .sapa-public .nav-menu { gap: 10px; }
+  .sapa-public .nav-menu a { padding: 4px 18px 0; font-size: 14px; }
+  .sapa-public .nav-cta-li { margin-left: 4px; gap: 6px; }
+  .sapa-public .nav-cta { padding: 4px 18px 0; font-size: 14px; }
+}
+
+@media (max-width: 960px) {
   .sapa-public .nav-toggle { display: grid; }
   .sapa-public .nav-menu {
     position: absolute; top: var(--header-h); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 16px;
@@ -1318,11 +1333,15 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .nav-menu a:hover,
   .sapa-public .nav-menu a.is-active {
     padding: 12px 16px; border-radius: 10px; font-size: 16px; box-shadow: none;
+    -webkit-mask: none; mask: none;
   }
   .sapa-public .nav-menu a.is-active { background: var(--parchment); color: var(--ink); font-weight: 700; }
   .sapa-public .nav-menu a.is-active::after { display: none; }
   .sapa-public .nav-cta-li { margin-left: 0; flex-direction: column; align-items: stretch; gap: 10px; }
-  .sapa-public .nav-cta { min-height: 48px; justify-content: center; }
+  .sapa-public .nav-cta {
+    min-height: 48px; justify-content: center; border-radius: 10px;
+    -webkit-mask: none; mask: none;
+  }
   .sapa-public .nav-menu a.nav-admin-link,
   .sapa-public .nav-menu a.nav-admin-link:hover,
   .sapa-public .nav-admin-link,
@@ -1330,6 +1349,9 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
     height: auto; min-height: 44px; padding: 10px 16px; margin-bottom: 0;
     border-radius: 10px; justify-content: center; box-shadow: none; font-size: 14.5px;
   }
+}
+
+@media (max-width: 900px) {
   .sapa-public .section-head { flex-direction: column; align-items: flex-start; gap: 14px; }
   .sapa-public .track-summary { grid-template-columns: 1fr 1fr; }
   .sapa-public .directory-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1348,7 +1370,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .pile-card[data-pos="3"] { transform: translate(18px, calc(-42px + var(--lift))) rotate(2.4deg); }
   .sapa-public .pile-card:not([data-pos="0"]) .pile-info { opacity: 0; }
   .sapa-public .pile-info { padding: 14px 18px 16px; overflow: hidden; }
-  .sapa-public .pile-tab { min-width: 0; padding: 0 12px; font-size: 12.5px; height: 34px; left: calc(var(--tab-i) * 24%); }
+  .sapa-public .pile-tab { min-width: 0; padding: 0 18px; font-size: 12.5px; height: 34px; left: calc(var(--tab-i) * 24%); }
   .sapa-public .pile-actions { flex-wrap: wrap; }
   .sapa-public .search-folder { margin-top: 64px; padding: 14px 14px 10px; }
   .sapa-public .search-bar { flex-wrap: wrap; height: auto; min-height: 60px; padding: 10px 12px; }
@@ -1356,7 +1378,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .search-field { padding-left: 10px; }
   .sapa-public .tag-link { min-height: 44px; }
   .sapa-public .folder { --tab-step: 15.5vw; }
-  .sapa-public .folder::before { left: calc(20px + var(--tab-x, 0) * var(--tab-step)); height: 38px; padding: 0 14px; font-size: 13px; }
+  .sapa-public .folder::before { left: calc(20px + var(--tab-x, 0) * var(--tab-step)); height: 38px; padding: 0 20px; font-size: 13px; }
   .sapa-public .pile-title { font-size: 22px; }
   .sapa-public .pile-seal { width: 72px; height: 72px; }
   .sapa-public .service-card.is-featured { grid-column: auto; flex-direction: column; }
@@ -1370,7 +1392,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .chip { flex-shrink: 0; }
   .sapa-public .catalog-toolbar .chips { width: calc(100% + 40px); }
   .sapa-public .search-bar { padding-left: 16px; }
-  .sapa-public .search-btn { padding: 0 18px; }
+  .sapa-public .search-bar .search-btn { min-height: 46px; padding: 0 18px; font-size: 15px; }
   .sapa-public .service-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .sapa-public .cabinet { padding: 10px; gap: 8px; overflow: hidden; }
   .sapa-public .drawer-front { gap: 10px; height: auto; min-height: 56px; padding: 8px 12px 8px 8px; }
@@ -1433,7 +1455,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .tracking-history { padding: 18px; }
 
   :is(.sapa-modal.modal, .sapa-modal .modal) { width: calc(100% - 16px); border-radius: 18px; }
-  .sapa-modal .form-tabs { padding-left: 12px; padding-right: 8px; max-width: 100%; }
+  .sapa-modal .form-tabs { padding-left: 8px; padding-right: 8px; max-width: 100%; }
   .sapa-modal .form-tabs li { min-width: 0; }
   .sapa-modal .form-tabs li + li { margin-left: -4px; }
   .sapa-modal .form-tabs button { height: 38px; padding: 4px 18px 0; gap: 5px; font-size: 12.5px; white-space: nowrap; }
@@ -1454,6 +1476,9 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 @media (max-width: 420px) {
   .sapa-public .brand-sub { display: none; }
   .sapa-public .track-summary { grid-template-columns: 1fr; gap: 12px; }
+  .sapa-modal .form-tabs { padding-left: 6px; padding-right: 6px; }
+  .sapa-modal .form-tabs li + li { margin-left: 2px; }
+  .sapa-modal .form-tabs button { padding: 4px 10px 0; font-size: 11.5px; gap: 4px; -webkit-mask: none; mask: none; border-radius: 10px 10px 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -102,7 +102,7 @@ export default function HomePage() {
             timers.push(timerId);
           });
         },
-        { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
+        { threshold: 0.05, rootMargin: "0px 0px -40px 0px" }
       );
       animEls.forEach((el) => animIo.observe(el));
       observers.push(animIo);
