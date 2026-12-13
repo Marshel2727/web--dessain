@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --archival-canvas: #F7F5F0;
+  --archival-surface: #FFFFFF;
+  --archival-panel: #EFECE4;
+  --archival-border: #E4DFD3;
+  --archival-border-strong: #CFC8B8;
+  --archival-teal: #143A3B;
+  --archival-teal-hover: #0D2829;
+  --archival-teal-soft: #E8F0EF;
+  --archival-brass: #B4692D;
+  --archival-brass-hover: #945421;
+  --archival-brass-soft: #F7EDE3;
+  --archival-ink: #1C1B18;
+  --archival-stone: #5F5B52;
+  --status-step-1: #2B5B84;
+  --status-step-2: #B4692D;
+  --status-step-3: #143A3B;
+  --status-step-4: #246A47;
+}
+
+@theme inline {
+  --color-background: var(--archival-canvas);
+  --color-foreground: var(--archival-ink);
+  --color-canvas: var(--archival-canvas);
+  --color-surface: var(--archival-surface);
+  --color-panel: var(--archival-panel);
+  --color-border-hairline: var(--archival-border);
+  --color-border-strong: var(--archival-border-strong);
+  --color-teal-archival: var(--archival-teal);
+  --color-teal-archival-hover: var(--archival-teal-hover);
+  --color-teal-soft: var(--archival-teal-soft);
+  --color-brass: var(--archival-brass);
+  --color-brass-hover: var(--archival-brass-hover);
+  --color-brass-soft: var(--archival-brass-soft);
+  --color-ink: var(--archival-ink);
+  --color-stone: var(--archival-stone);
+
+  --font-sans: "Satoshi", system-ui, sans-serif;
+  --font-serif: "Cabinet Grotesk", system-ui, sans-serif;
+  --font-display: "Cabinet Grotesk", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #F7F5F0;
+  color: #1C1B18;
+  font-family: "Satoshi", system-ui, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #E8F0EF;
+  color: #143A3B;
+}
+
+.archival-rule {
+  border-color: #E4DFD3;
+}
+
+.archival-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E4DFD3;
+}
