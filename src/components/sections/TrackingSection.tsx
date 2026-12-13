@@ -192,16 +192,10 @@ export function TrackingSection({
           <div>
             <h2 id="lacak-title">Tahu persis posisi permohonan Anda</h2>
           </div>
-          <div style={{ display: "grid", gap: "10px" }}>
-            <p className="section-desc">
-              Masukkan nomor resi yang Anda terima setelah mengajukan. Status
-              diperbarui setiap kali arsiparis menyelesaikan satu tahap.
-            </p>
-            <Link href="/pelacakan" className="section-more-link">
-              Buka pusat pelacakan &amp; riwayat resi{" "}
-              <HeritageIcon id="i-arrow" />
-            </Link>
-          </div>
+          <p className="section-desc">
+            Masukkan nomor resi yang Anda terima setelah mengajukan. Status
+            diperbarui setiap kali arsiparis menyelesaikan satu tahap.
+          </p>
         </div>
 
         <div className="track-card reveal">
@@ -437,6 +431,20 @@ export function TrackingSection({
               </>
             )}
           </div>
+        </div>
+
+        <div className="section-more-wrap">
+          <Link
+            href={
+              foundRecord
+                ? `/pelacakan?resi=${encodeURIComponent(foundRecord.receiptNumber)}`
+                : "/pelacakan"
+            }
+            className="btn btn-primary"
+          >
+            Buka Pusat Pelacakan &amp; Riwayat{" "}
+            <HeritageIcon id="i-arrow" className="icon" />
+          </Link>
         </div>
       </div>
     </section>

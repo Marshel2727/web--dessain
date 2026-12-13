@@ -163,6 +163,26 @@ export function ArchiveDetailModal({
               </a>
               , {archive.license}.
             </p>
+            {archive.summary ? (
+              <div className="lb-summary-box" id="lb-summary">
+                <span className="lb-summary-label mono">Gambaran Awal</span>
+                <p className="lb-summary-text">{archive.summary}</p>
+                {archive.condition || archive.resolution ? (
+                  <div className="lb-summary-foot">
+                    {archive.condition ? (
+                      <span>
+                        <strong>Kondisi:</strong> {archive.condition}
+                      </span>
+                    ) : null}
+                    {archive.resolution ? (
+                      <span className="mono">
+                        Resolusi: {archive.resolution}
+                      </span>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </>
         ) : null}
 

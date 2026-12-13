@@ -111,15 +111,9 @@ export function ServiceCatalog({
       <div className="container">
         <div className="section-head section-head-stack reveal">
           <h2 id="layanan-title">Pilih layanan, ajukan dari mana saja</h2>
-          <div className="section-head-row">
-            <p className="section-desc">
-              Tarik laci untuk melihat syarat dan estimasi waktu tiap layanan.
-            </p>
-            <Link href="/layanan" className="section-more-link">
-              Lihat perbandingan layanan, syarat &amp; biaya{" "}
-              <HeritageIcon id="i-arrow" className="icon" />
-            </Link>
-          </div>
+          <p className="section-desc">
+            Tarik laci untuk melihat syarat dan estimasi waktu tiap layanan.
+          </p>
         </div>
 
         <div
@@ -212,6 +206,13 @@ export function ServiceCatalog({
               </>
             )}
           </article>
+        </div>
+
+        <div className="section-more-wrap">
+          <Link href="/layanan" className="btn btn-primary">
+            Lihat Semua Layanan ({services.length}){" "}
+            <HeritageIcon id="i-arrow" className="icon" />
+          </Link>
         </div>
       </div>
     </section>

@@ -454,35 +454,6 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .section-head-stack { flex-direction: column; align-items: flex-start; gap: 0; margin-bottom: 28px; }
 .sapa-public .section-head-stack h2 { font-size: clamp(28px, 3vw, 36px); max-width: none; }
 .sapa-public .section-head-stack .section-desc { margin-top: 10px; }
-.sapa-public .section-head-row {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px 24px;
-  flex-wrap: wrap;
-}
-.sapa-public .section-more-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: border-color .2s, background-color .2s, transform .2s var(--ease);
-}
-.sapa-public .section-more-link:hover {
-  border-color: var(--ink);
-  background: var(--parchment);
-  transform: translateX(2px);
-}
-.sapa-public .section-more-link .icon { width: 16px; height: 16px; color: var(--brass-text); }
 
 /* ---------- Catalog ---------- */
 .sapa-public .catalog-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
@@ -865,7 +836,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 }
 .sapa-modal .svc-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .sapa-modal .svc-opt:hover { border-color: var(--line-strong); background: #FBF7EE; }
-.sapa-modal .svc-opt:has(input:checked) { border-color: var(--ink); background: var(--parchment); box-shadow: inset 4px 0 0 var(--brass); }
+.sapa-modal .svc-opt:has(input:checked) { border-color: var(--ink); background: var(--parchment); box-shadow: 0 0 0 1px var(--ink); }
 .sapa-modal .svc-opt:has(input:focus-visible) { outline: 3px solid var(--brass); outline-offset: 2px; }
 .sapa-modal .svc-opt-num { font: 500 12px var(--font-mono); color: var(--brass-text); }
 .sapa-modal .svc-opt-title { font-family: var(--font-serif); font-weight: 600; font-size: 16px; color: var(--ink); }
@@ -979,6 +950,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .g-label { display: grid; gap: 2px; margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--brass); }
 .sapa-public .g-type { font-size: 12px; color: var(--brass-text); }
 .sapa-public .g-title { font-family: var(--font-serif); font-size: 17px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.sapa-public .section-more-wrap,
 .sapa-public .gallery-more-wrap { margin-top: 28px; display: flex; justify-content: center; }
 
 :is(.sapa-lightbox.lightbox, .sapa-lightbox .lightbox) {
@@ -992,7 +964,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 :is(.sapa-lightbox.lightbox::backdrop, .sapa-lightbox .lightbox::backdrop) { background: rgba(19, 38, 34, .82); }
 .sapa-lightbox .lb-figure { margin: 0; display: grid; place-items: center; padding: 28px; min-height: 60vh; }
 .sapa-lightbox .lb-figure img { max-width: 100%; max-height: calc(100dvh - 110px); object-fit: contain; box-shadow: 0 18px 40px rgba(0, 0, 0, .4); }
-.sapa-lightbox .lb-panel { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 36px 30px 24px; background: var(--paper); }
+.sapa-lightbox .lb-panel { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 36px 30px 24px; background: var(--paper); max-height: calc(100dvh - 48px); overflow-y: auto; }
 .sapa-lightbox .lb-close { position: absolute; top: 14px; right: 14px; }
 .sapa-lightbox .lb-code { font-size: 13px; color: var(--brass-text); }
 .sapa-lightbox .lb-panel h3 { font-size: 26px; line-height: 1.15; padding-right: 36px; }
@@ -1002,6 +974,41 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-lightbox .lb-meta dd { margin: 0; font-weight: 600; color: var(--ink); text-align: right; }
 .sapa-lightbox .lb-credit { font-size: 12.5px; color: var(--muted); }
 .sapa-lightbox .lb-credit a { color: var(--ink-soft); }
+.sapa-lightbox .lb-summary-box {
+  margin-top: 2px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--parchment);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+.sapa-lightbox .lb-summary-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--brass-text);
+}
+.sapa-lightbox .lb-summary-text {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.sapa-lightbox .lb-summary-foot {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line-strong);
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.sapa-lightbox .lb-summary-foot strong {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
 .sapa-lightbox .lb-nav { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
 
 /* ---------- Paket A Subpages (/arsip, /layanan, /pelacakan) ---------- */
@@ -1299,7 +1306,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .history-item.is-active {
   border-color: var(--ink);
   background: var(--paper);
-  box-shadow: inset 4px 0 0 var(--brass), var(--shadow-sm);
+  box-shadow: 0 0 0 1px var(--ink), var(--shadow-sm);
 }
 .sapa-public .history-item-head {
   display: flex;
@@ -1382,6 +1389,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public #downloads { grid-template-columns: 1fr; }
   .sapa-public .gallery { columns: 2; }
   :is(.sapa-lightbox.lightbox[open], .sapa-lightbox .lightbox[open]) { grid-template-columns: 1fr; overflow-y: auto; }
+  .sapa-lightbox .lb-panel { max-height: none; overflow-y: visible; }
   .sapa-public .alur-grid { grid-template-columns: 1fr; gap: 40px; }
   .sapa-public .alur-photo img { max-height: 360px; }
   .sapa-public .resources { grid-template-columns: 1fr; gap: 72px; }
@@ -1403,9 +1411,9 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .nav-menu a,
   .sapa-public .nav-menu a:hover,
   .sapa-public .nav-menu a.is-active {
-    padding: 12px 16px; border-radius: 4px 10px 10px 4px; font-size: 16px; box-shadow: inset 5px 0 0 var(--fc);
+    padding: 12px 16px; border-radius: 10px; font-size: 16px; box-shadow: none;
   }
-  .sapa-public .nav-menu a.is-active { box-shadow: inset 5px 0 0 var(--brass); }
+  .sapa-public .nav-menu a.is-active { background: var(--parchment); color: var(--ink); font-weight: 700; }
   .sapa-public .nav-menu a.is-active::after { display: none; }
   .sapa-public .nav-cta-li { margin-left: 0; flex-direction: column; align-items: stretch; gap: 10px; }
   .sapa-public .nav-cta { min-height: 48px; justify-content: center; }

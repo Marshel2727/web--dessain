@@ -20,14 +20,14 @@ interface NavTabItem {
 
 const NAV_TABS: NavTabItem[] = [
   {
-    href: "/layanan",
+    href: "/#layanan",
     routePath: "/layanan",
     hash: "#layanan",
     label: "Layanan",
     folderClass: "f-paper",
   },
   {
-    href: "/arsip",
+    href: "/#galeri",
     routePath: "/arsip",
     hash: "#galeri",
     label: "Galeri",
@@ -40,7 +40,7 @@ const NAV_TABS: NavTabItem[] = [
     folderClass: "f-ink",
   },
   {
-    href: "/pelacakan",
+    href: "/#lacak",
     routePath: "/pelacakan",
     hash: "#lacak",
     label: "Lacak Status",
@@ -215,9 +215,26 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
     }
   };
 
-  const handleTabClick = (tab: NavTabItem) => {
+  const handleTabClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    tab: NavTabItem
+  ) => {
     lastNavHashRef.current = tab.hash;
     setMenuOpen(false);
+    if (pathname === "/") {
+      const target = document.querySelector<HTMLElement>(tab.hash);
+      if (target) {
+        event.preventDefault();
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "start",
+        });
+        if (window.location.hash !== tab.hash) {
+          window.history.replaceState(null, "", tab.hash);
+        }
+      }
+    }
   };
 
   return (
@@ -258,7 +275,7 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
                     href={tab.href}
                     className={`${tab.folderClass}${isActive ? " is-active" : ""}`}
                     aria-current={isActive ? "page" : undefined}
-                    onClick={() => handleTabClick(tab)}
+                    onClick={(event) => handleTabClick(event, tab)}
                   >
                     {tab.label}
                     {tab.hash === "#lacak" && activeSubmissionCount > 0 ? (
