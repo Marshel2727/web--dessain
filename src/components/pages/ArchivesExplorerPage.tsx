@@ -267,8 +267,7 @@ export function ArchivesExplorerPage() {
               <div className="explorer-meta">
                 <span>
                   Menampilkan <strong>{filteredArchives.length}</strong> dari{" "}
-                  <strong>{archives.length}</strong> koleksi ({digitizedCount}{" "}
-                  tersedia digital)
+                  <strong>{archives.length}</strong> koleksi
                 </span>
                 {isFiltered && (
                   <button
