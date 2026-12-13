@@ -79,6 +79,53 @@ export const INITIAL_TRACKING_RECORDS: Record<string, TrackingRecord> = {
       },
     }),
   },
+  "LADS-2026-0456": {
+    receiptNumber: "LADS-2026-0456",
+    applicantName: "Rahmat Hidayat",
+    institution: "Harian Fajar",
+    serviceId: "salinan-arsip-sejarah",
+    serviceName: "Permohonan Salinan Arsip Sejarah",
+    submittedAt: "02 Des 2026, 08:30 WIB",
+    estimatedCompletion: "04 Des 2026",
+    currentStep: 4,
+    documentFileName: "Surat_Tugas_Redaksi_Harian_Fajar.pdf",
+    tteVerificationCode: "BSRE-LADS-2026-0456-TTE",
+    stages: buildStages(4, {
+      1: {
+        timestamp: "02 Des 2026, 08:30 WIB",
+        officerNote: "Permohonan salinan arsip foto Pelabuhan Makassar diterima sistem.",
+      },
+      2: {
+        timestamp: "02 Des 2026, 13:05 WIB",
+        officerNote: "Identitas pers dan formulir hak cipta arsip telah diverifikasi arsiparis.",
+      },
+      3: {
+        timestamp: "03 Des 2026, 11:20 WIB",
+        officerNote: "Salinan digital 600 DPI dan tanda tangan elektronik (TTE) BSrE selesai diterbitkan.",
+      },
+      4: {
+        timestamp: "04 Des 2026, 09:15 WIB",
+        officerNote: "Dokumen digital ber-TTE resmi siap diunduh oleh pemohon.",
+      },
+    }),
+  },
+  "LADS-2026-1024": {
+    receiptNumber: "LADS-2026-1024",
+    applicantName: "Andi Sitti Aisyah",
+    institution: "Komunitas Sejarah Makassar",
+    serviceId: "peminjaman-ruang-pameran-aula",
+    serviceName: "Peminjaman Ruang Pameran & Aula Arsip",
+    submittedAt: "12 Des 2026, 16:48 WIB",
+    estimatedCompletion: "15 Des 2026",
+    currentStep: 1,
+    documentFileName: "TOR_Pameran_Jejak_Maritim_Makassar.pdf",
+    stages: buildStages(1, {
+      1: {
+        timestamp: "12 Des 2026, 16:48 WIB",
+        officerNote: "Proposal peminjaman Ruang Pameran LADS diterima dan masuk antrean verifikasi arsiparis.",
+      },
+    }),
+  },
   "LADS-2026-0745": {
     receiptNumber: "LADS-2026-0745",
     applicantName: "Bagas Prakoso",

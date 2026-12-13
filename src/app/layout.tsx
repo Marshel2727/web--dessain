@@ -3,6 +3,31 @@ import localFont from "next/font/local";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
+const fraunces = localFont({
+  src: [
+    {
+      path: "./fonts/fraunces-latin-wght-normal.woff2",
+      weight: "500 700",
+      style: "normal",
+    },
+    {
+      path: "./fonts/fraunces-latin-wght-italic.woff2",
+      weight: "500 700",
+      style: "italic",
+    },
+  ],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const plusJakarta = localFont({
+  src: "./fonts/plus-jakarta-sans-latin-wght-normal.woff2",
+  weight: "400 700",
+  style: "normal",
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 const jetbrainsMono = localFont({
   src: "./fonts/jetbrains-mono-latin.woff2",
   weight: "400 600",
@@ -15,6 +40,9 @@ export const metadata: Metadata = {
   title: "SAPA Digital — Portal Layanan Administrasi & Kearsipan Terpadu | LADS",
   description:
     "Portal layanan resmi Lembaga Arsip & Dokumentasi Sejarah (LADS) untuk pencarian arsip, pengajuan salinan dokumen, izin riset, pelacakan resi secara real-time, dan unduhan panduan terstandar TTE.",
+  icons: {
+    icon: "/assets/heritage/logo.svg",
+  },
 };
 
 export default function RootLayout({
@@ -23,7 +51,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${jetbrainsMono.variable} h-full antialiased`}>
+    <html
+      lang="id"
+      className={`${fraunces.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+    >
       <head>
         <link
           rel="stylesheet"

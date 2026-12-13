@@ -1,16 +1,14 @@
 "use client";
 
-import { useSapa } from "@/context/SapaContext";
-import { DownloadsFaqSection } from "@/components/sections/DownloadsFaqSection";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function UnduhanPage() {
-  const { templates, faqs, downloadTemplate } = useSapa();
+  const router = useRouter();
 
-  return (
-    <DownloadsFaqSection
-      templates={templates}
-      faqs={faqs}
-      onDownloadTemplate={downloadTemplate}
-    />
-  );
+  useEffect(() => {
+    router.replace("/#unduhan");
+  }, [router]);
+
+  return null;
 }

@@ -1,17 +1,17 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useSapa } from "@/context/SapaContext";
-import { TrackingSection } from "@/components/sections/TrackingSection";
 
 export default function PelacakanPage() {
-  const { trackingRecords, activeReceipt, setActiveReceipt, notify } = useSapa();
+  const router = useRouter();
+  const { activeReceipt, goToTracking } = useSapa();
 
-  return (
-    <TrackingSection
-      records={trackingRecords}
-      activeReceipt={activeReceipt}
-      onActiveReceiptChange={setActiveReceipt}
-      onNotify={(title, desc) => notify(title, desc, "info")}
-    />
-  );
+  useEffect(() => {
+    goToTracking(activeReceipt);
+    router.replace("/#lacak");
+  }, [activeReceipt, goToTracking, router]);
+
+  return null;
 }

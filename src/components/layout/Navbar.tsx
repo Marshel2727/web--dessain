@@ -1,162 +1,239 @@
 "use client";
 
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { HeritageIcon } from "@/components/ui/HeritageIcons";
 
 export interface NavbarProps {
   onOpenSubmission: (serviceId?: string) => void;
   activeSubmissionCount: number;
 }
 
-const NAV_TABS = [
-  { href: "/", label: "Pencarian" },
-  { href: "/layanan", label: "Katalog Layanan" },
-  { href: "/pelacakan", label: "Lacak Resi" },
-  { href: "/unduhan", label: "Unduhan & FAQ" },
+interface NavTabItem {
+  href: string;
+  label: string;
+  folderClass: string;
+}
+
+const NAV_TABS: NavTabItem[] = [
+  { href: "#layanan", label: "Layanan", folderClass: "f-paper" },
+  { href: "#galeri", label: "Galeri", folderClass: "f-sand" },
+  { href: "#alur", label: "Alur", folderClass: "f-ink" },
+  { href: "#lacak", label: "Lacak Status", folderClass: "f-sand" },
+  { href: "#unduhan", label: "Unduhan", folderClass: "f-paper" },
+  { href: "#faq", label: "FAQ", folderClass: "f-sand" },
 ];
 
 export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeHash, setActiveHash] = useState<string | null>(null);
+
+  const headerRef = useRef<HTMLElement | null>(null);
+  const navMenuRef = useRef<HTMLElement | null>(null);
+  const navToggleRef = useRef<HTMLButtonElement | null>(null);
+  const lastNavHashRef = useRef<string | null>(null);
+  const activeHashRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const handleDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        navMenuRef.current?.contains(target) ||
+        navToggleRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setMenuOpen(false);
+    };
+
+    document.addEventListener("click", handleDocumentClick);
+    return () => document.removeEventListener("click", handleDocumentClick);
+  }, []);
+
+  useEffect(() => {
+    const headerEl = headerRef.current;
+    const mainEl = document.querySelector("main");
+    if (!headerEl || !mainEl) return;
+
+    let headerH = headerEl.offsetHeight;
+    let sections: HTMLElement[] = [];
+    let secTops: Array<[number, number]> = [];
+    let ticking = false;
+
+    const linkFor = (sec: HTMLElement): string | null => {
+      const lastHash = lastNavHashRef.current;
+      if (
+        lastHash &&
+        ((sec.id && `#${sec.id}` === lastHash) || Boolean(sec.querySelector(lastHash)))
+      ) {
+        return lastHash;
+      }
+      const direct = NAV_TABS.find((tab) => sec.id && tab.href === `#${sec.id}`);
+      if (direct) return direct.href;
+      const nested = NAV_TABS.find((tab) => Boolean(sec.querySelector(tab.href)));
+      return nested ? nested.href : null;
+    };
+
+    const measure = () => {
+      headerH = headerEl.offsetHeight;
+      sections = Array.from(mainEl.querySelectorAll<HTMLElement>(":scope > section"));
+      secTops = sections.map((s) => [s.offsetTop, s.offsetTop + s.offsetHeight]);
+    };
+
+    const updateActiveTab = () => {
+      const y = window.scrollY;
+      const line = y + headerH + 8;
+      setIsScrolled(y > 8);
+
+      let idx = -1;
+      secTops.forEach(([t, b], i) => {
+        if (t <= line && b > line) idx = i;
+      });
+      const nextHash = idx >= 0 && sections[idx] ? linkFor(sections[idx]) : null;
+      if (nextHash !== activeHashRef.current) {
+        activeHashRef.current = nextHash;
+        setActiveHash(nextHash);
+      }
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        updateActiveTab();
+      });
+    };
+
+    const onResizeOrHash = () => {
+      measure();
+      updateActiveTab();
+    };
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => {
+        measure();
+        updateActiveTab();
+      });
+      ro.observe(mainEl);
+    }
+
+    measure();
+    updateActiveTab();
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResizeOrHash);
+    window.addEventListener("load", onResizeOrHash);
+    window.addEventListener("scrollend", updateActiveTab);
+    window.addEventListener("hashchange", onResizeOrHash);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResizeOrHash);
+      window.removeEventListener("load", onResizeOrHash);
+      window.removeEventListener("scrollend", updateActiveTab);
+      window.removeEventListener("hashchange", onResizeOrHash);
+    };
+  }, [pathname]);
+
+  const handleAnchorClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    lastNavHashRef.current = href;
+    setMenuOpen(false);
+    if (pathname !== "/") {
+      event.preventDefault();
+      router.push(`/${href}`);
+    }
+  };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#F7F5F0]/95 backdrop-blur-sm border-b border-[#E4DFD3]">
-      <div className="w-full max-w-[1840px] mx-auto px-5 sm:px-8 lg:px-10 xl:px-12 2xl:px-16 h-16 flex items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 group focus:outline-none shrink-0"
-          aria-label="SAPA Digital Beranda"
+    <header
+      ref={headerRef}
+      className={`site-header${isScrolled ? " is-scrolled" : ""}`}
+      id="site-header"
+    >
+      <div className="container nav">
+        <a
+          href="#beranda"
+          className="brand"
+          aria-label="SAPA Digital, kembali ke beranda"
+          onClick={(e) => handleAnchorClick(e, "#beranda")}
         >
-          <div className="w-9 h-9 rounded-lg bg-[#143A3B] border border-[#0D2829] flex items-center justify-center shrink-0 transition-colors group-hover:bg-[#0D2829]">
-            <svg
-              viewBox="0 0 32 32"
-              className="w-5 h-5"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <rect
-                x="5"
-                y="4"
-                width="17"
-                height="22"
-                rx="2"
-                stroke="#F7F5F0"
-                strokeWidth="1.75"
-              />
-              <path
-                d="M9 10H18M9 14.5H18M9 19H14"
-                stroke="#E8C5A5"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-              <circle
-                cx="22.5"
-                cy="21.5"
-                r="5.5"
-                fill="#B4692D"
-                stroke="#143A3B"
-                strokeWidth="1.5"
-              />
-              <path
-                d="M20.3 21.5L21.8 23L24.8 20"
-                stroke="#FFFFFF"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="font-serif text-lg font-bold tracking-tight text-[#1C1B18]">
-              SAPA Digital
-            </span>
-            <span className="hidden sm:inline-block font-mono text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#EFECE4] text-[#5F5B52] border border-[#E4DFD3]">
-              LADS
-            </span>
-          </div>
-        </Link>
+          <img src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
+          <span className="brand-text">
+            <span className="brand-name">SAPA Digital</span>
+            <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>
+          </span>
+        </a>
 
-        <nav aria-label="Navigasi Utama" className="hidden md:flex items-center gap-1">
-          {NAV_TABS.map((tab) => {
-            const isActive =
-              tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
-            return (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-[#143A3B] text-white"
-                    : "text-[#5F5B52] hover:text-[#143A3B] hover:bg-[#EFECE4]"
-                }`}
+        <nav
+          ref={navMenuRef}
+          className={`nav-menu${menuOpen ? " is-open" : ""}`}
+          id="nav-menu"
+          aria-label="Navigasi utama"
+        >
+          <ul>
+            {NAV_TABS.map((tab) => (
+              <li key={tab.href}>
+                <a
+                  href={tab.href}
+                  className={`${tab.folderClass}${activeHash === tab.href ? " is-active" : ""}`}
+                  onClick={(e) => handleAnchorClick(e, tab.href)}
+                >
+                  {tab.label}
+                  {tab.href === "#lacak" && activeSubmissionCount > 0 ? (
+                    <span className="sr-only">
+                      {" "}
+                      ({activeSubmissionCount} permohonan baru)
+                    </span>
+                  ) : null}
+                </a>
+              </li>
+            ))}
+            <li className="nav-cta-li">
+              <button
+                type="button"
+                className="nav-cta"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenSubmission();
+                }}
               >
-                {tab.label}
+                Ajukan Layanan
+              </button>
+              <Link
+                href="/admin"
+                className="nav-admin-link"
+                onClick={() => setMenuOpen(false)}
+              >
+                Admin
               </Link>
-            );
-          })}
+            </li>
+          </ul>
         </nav>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          {activeSubmissionCount > 0 && (
-            <Link
-              href="/pelacakan"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#E8F0EF] text-[#143A3B] border border-[#143A3B]/20 hover:bg-[#dce8e6] transition-colors"
-            >
-              <span className="w-2 h-2 rounded-full bg-[#246A47]" />
-              <span>{activeSubmissionCount} Baru</span>
-            </Link>
-          )}
-
-          <Link
-            href="/admin"
-            aria-current={pathname.startsWith("/admin") ? "page" : undefined}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-colors ${
-              pathname.startsWith("/admin")
-                ? "bg-[#B4692D] text-white border-[#B4692D]"
-                : "bg-[#FFFFFF] text-[#1C1B18] border-[#CFC8B8] hover:border-[#143A3B] hover:text-[#143A3B]"
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Admin</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => onOpenSubmission()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-sm font-semibold transition-colors cursor-pointer"
-          >
-            <span>Ajukan Layanan</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
-        </div>
+        <button
+          ref={navToggleRef}
+          type="button"
+          className="nav-toggle"
+          id="nav-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="nav-menu"
+          aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <HeritageIcon id={menuOpen ? "i-x" : "i-menu"} />
+        </button>
       </div>
-
-      {/* Compact Mobile Navigation Row */}
-      <nav
-        aria-label="Navigasi Mobile"
-        className="md:hidden border-t border-[#E4DFD3] px-4 py-2 flex items-center gap-1.5 overflow-x-auto"
-      >
-        {NAV_TABS.map((tab) => {
-          const isActive =
-            tab.href === "/" ? pathname === "/" : pathname.startsWith(tab.href);
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={isActive ? "page" : undefined}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors ${
-                isActive
-                  ? "bg-[#143A3B] text-white"
-                  : "text-[#5F5B52] hover:text-[#143A3B] hover:bg-[#EFECE4]"
-              }`}
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
     </header>
   );
 }

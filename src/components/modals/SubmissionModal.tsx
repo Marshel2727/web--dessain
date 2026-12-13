@@ -1,24 +1,7 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import {
-  AlertCircle,
-  Check,
-  CheckCircle2,
-  Clock,
-  Copy,
-  FileCheck2,
-  FileText,
-  Loader2,
-  Paperclip,
-  Send,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  Upload,
-  X,
-} from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { HeritageIcon } from "@/components/ui/HeritageIcons";
 import { createNewTrackingRecord } from "@/data/tracking";
 import type { ServiceItem, SubmissionFormData, TrackingRecord } from "@/types/sapa";
 
@@ -38,17 +21,28 @@ interface SelectedFileMeta {
   sizeLabel: string;
 }
 
-const ACCEPTED_EXTENSIONS = [".pdf", ".doc", ".docx", ".jpg", ".jpeg", ".png"];
+type FieldKey = "layanan" | "nama" | "instansi" | "file";
+
+const STEP_TITLES = [
+  "Layanan apa yang Anda ajukan?",
+  "Siapa yang mengajukan?",
+  "Unggah surat pengantar",
+] as const;
+
+const STEP_KEYS: Record<1 | 2 | 3, FieldKey[]> = {
+  1: ["layanan"],
+  2: ["nama", "instansi"],
+  3: ["file"],
+};
+
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const ACCEPTED_EXT_RE = /\.(pdf|jpe?g|png|docx)$/i;
 
 function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function isAcceptedFileName(fileName: string): boolean {
-  const lower = fileName.toLowerCase();
-  return ACCEPTED_EXTENSIONS.some((ext) => lower.endsWith(ext));
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
 
 export function SubmissionModal({
@@ -61,71 +55,74 @@ export function SubmissionModal({
   onTrackCreatedReceipt,
   onNotify,
 }: SubmissionModalProps) {
-  const titleId = useId();
-  const modalKey = `${initialServiceId ?? "default"}::${prefilledNote ?? ""}`;
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const skipRestoreFocusRef = useRef(false);
 
   useEffect(() => {
-    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
+    if (isOpen) {
+      skipRestoreFocusRef.current = false;
+      lastTriggerRef.current = document.activeElement as HTMLElement | null;
+      if (!dialog.open) {
+        dialog.showModal();
       }
-    };
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [isOpen]);
 
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+  const handleDialogClose = () => {
+    if (isOpen) {
+      onClose();
+    }
+    if (
+      !skipRestoreFocusRef.current &&
+      lastTriggerRef.current &&
+      document.contains(lastTriggerRef.current)
+    ) {
+      lastTriggerRef.current.focus({ preventScroll: true });
+    }
+  };
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+  const handleTrackCreated = (receiptNumber: string) => {
+    skipRestoreFocusRef.current = true;
+    onClose();
+    onTrackCreatedReceipt(receiptNumber);
+  };
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          key="submission-modal-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B18]/55 p-4 backdrop-blur-[2px] sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-        >
-          <motion.div
-            key={modalKey}
-            initial={{ opacity: 0, y: 16, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.985 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(event) => event.stopPropagation()}
-            className="relative flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-[#CFC8B8] bg-[#FFFFFF] shadow-2xl"
-          >
-            <SubmissionModalContent
-              titleId={titleId}
-              services={services}
-              initialServiceId={initialServiceId}
-              prefilledNote={prefilledNote}
-              onClose={onClose}
-              onSubmitSuccess={onSubmitSuccess}
-              onTrackCreatedReceipt={onTrackCreatedReceipt}
-              onNotify={onNotify}
-            />
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <dialog
+      ref={dialogRef}
+      className="sapa-modal modal"
+      id="apply-modal"
+      aria-labelledby="modal-title"
+      onClose={handleDialogClose}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) {
+          onClose();
+        }
+      }}
+    >
+      {isOpen ? (
+        <SubmissionModalBody
+          key={`${initialServiceId ?? "default"}::${prefilledNote ?? ""}`}
+          services={services}
+          initialServiceId={initialServiceId}
+          prefilledNote={prefilledNote}
+          onClose={onClose}
+          onSubmitSuccess={onSubmitSuccess}
+          onTrackCreatedReceipt={handleTrackCreated}
+          onNotify={onNotify}
+        />
+      ) : null}
+    </dialog>
   );
 }
 
-interface SubmissionModalContentProps {
-  titleId: string;
+interface SubmissionModalBodyProps {
   services: ServiceItem[];
   initialServiceId?: string;
   prefilledNote?: string;
@@ -135,8 +132,7 @@ interface SubmissionModalContentProps {
   onNotify: (title: string, description?: string) => void;
 }
 
-function SubmissionModalContent({
-  titleId,
+function SubmissionModalBody({
   services,
   initialServiceId,
   prefilledNote,
@@ -144,555 +140,556 @@ function SubmissionModalContent({
   onSubmitSuccess,
   onTrackCreatedReceipt,
   onNotify,
-}: SubmissionModalContentProps) {
-  const defaultServiceId =
-    services.find((service) => service.id === initialServiceId)?.id ??
-    services[0]?.id ??
-    "";
+}: SubmissionModalBodyProps) {
+  const matchedServiceId =
+    services.find((s) => s.id === initialServiceId)?.id ?? "";
 
+  const modalTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const svcOptionsRef = useRef<HTMLDivElement | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const instInputRef = useRef<HTMLInputElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const successTitleRef = useRef<HTMLHeadingElement | null>(null);
+  const submitTimerRef = useRef<number | null>(null);
+
+  const [step, setStep] = useState<1 | 2 | 3>(() =>
+    matchedServiceId ? 2 : 1
+  );
+  const [serviceId, setServiceId] = useState(matchedServiceId);
   const [applicantName, setApplicantName] = useState("");
   const [institution, setInstitution] = useState("");
-  const [serviceId, setServiceId] = useState(defaultServiceId);
-  const [notes, setNotes] = useState(prefilledNote ?? "");
-  const [selectedFile, setSelectedFile] = useState<SelectedFileMeta | null>(null);
+  const notes = prefilledNote ?? "";
+  const [selectedFile, setSelectedFile] = useState<SelectedFileMeta | null>(
+    null
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [createdRecord, setCreatedRecord] = useState<TrackingRecord | null>(null);
-  const [copiedReceipt, setCopiedReceipt] = useState(false);
-
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const submitTimerRef = useRef<number | null>(null);
-  const copyTimerRef = useRef<number | null>(null);
+  const [createdRecord, setCreatedRecord] = useState<TrackingRecord | null>(
+    null
+  );
+  const [copyNote, setCopyNote] = useState("");
+  const [errors, setErrors] = useState<Record<FieldKey, string>>({
+    layanan: "",
+    nama: "",
+    instansi: "",
+    file: "",
+  });
 
   useEffect(() => {
+    const frameId = requestAnimationFrame(() => {
+      if (matchedServiceId) {
+        nameInputRef.current?.focus();
+      } else {
+        const firstRadio = svcOptionsRef.current?.querySelector<HTMLInputElement>(
+          "input:checked, input"
+        );
+        (firstRadio ?? modalTitleRef.current)?.focus();
+      }
+    });
+
     return () => {
+      cancelAnimationFrame(frameId);
       if (submitTimerRef.current !== null) {
         window.clearTimeout(submitTimerRef.current);
       }
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
     };
-  }, []);
+  }, [matchedServiceId]);
 
-  const selectedService =
-    services.find((service) => service.id === serviceId) ?? services[0];
+  const focusStep = (targetStep: 1 | 2 | 3) => {
+    requestAnimationFrame(() => {
+      if (targetStep === 1) {
+        const target =
+          svcOptionsRef.current?.querySelector<HTMLInputElement>("input:checked") ??
+          svcOptionsRef.current?.querySelector<HTMLInputElement>("input");
+        target?.focus();
+      } else if (targetStep === 2) {
+        nameInputRef.current?.focus();
+      } else {
+        modalTitleRef.current?.focus();
+      }
+    });
+  };
 
-  const handleAttachFile = (file: File | undefined) => {
+  const goStep = (nextStep: 1 | 2 | 3, shouldFocus = true) => {
+    setStep(nextStep);
+    if (shouldFocus) {
+      focusStep(nextStep);
+    }
+  };
+
+  const validateField = (
+    key: FieldKey,
+    override?: {
+      layanan?: string;
+      nama?: string;
+      instansi?: string;
+      file?: SelectedFileMeta | null;
+    }
+  ): boolean => {
+    let msg = "";
+    if (key === "layanan") {
+      const val = override?.layanan ?? serviceId;
+      if (!val) msg = "Pilih jenis layanan yang diajukan.";
+    } else if (key === "nama") {
+      const val = (override?.nama ?? applicantName).trim();
+      if (!val) msg = "Nama pemohon wajib diisi.";
+      else if (val.length < 3) msg = "Nama terlalu pendek, minimal 3 huruf.";
+    } else if (key === "instansi") {
+      const val = (override?.instansi ?? institution).trim();
+      if (!val) msg = "Isi instansi atau asal Anda, mis. nama kampus.";
+    } else if (key === "file") {
+      const val = override && "file" in override ? override.file : selectedFile;
+      if (!val) {
+        msg = "Unggah surat pengantar dalam format PDF, JPG, PNG, atau DOCX.";
+      }
+    }
+
+    setErrors((prev) => ({ ...prev, [key]: msg }));
+    return !msg;
+  };
+
+  const acceptFile = (file: File | undefined) => {
     if (!file) return;
-    if (!isAcceptedFileName(file.name)) {
-      setValidationError(
-        "Format berkas tidak didukung. Gunakan file PDF, DOC, DOCX, JPG, atau PNG."
-      );
+    if (!ACCEPTED_EXT_RE.test(file.name)) {
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setErrors((prev) => ({
+        ...prev,
+        file: "Format tidak didukung. Gunakan PDF, JPG, PNG, atau DOCX.",
+      }));
       return;
     }
-    setValidationError(null);
-    setSelectedFile({
+    if (file.size > MAX_FILE_BYTES) {
+      setSelectedFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setErrors((prev) => ({
+        ...prev,
+        file: `Ukuran file ${formatFileSize(file.size)} melebihi batas 2 MB.`,
+      }));
+      return;
+    }
+
+    const nextFile: SelectedFileMeta = {
       name: file.name,
       sizeLabel: formatFileSize(file.size),
-    });
+    };
+    setSelectedFile(nextFile);
+    setErrors((prev) => ({ ...prev, file: "" }));
   };
 
-  const handleUseDemoFile = (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation();
-    setValidationError(null);
-    setSelectedFile({
-      name: "Surat_Pengantar_Permohonan_LADS_2026.pdf",
-      sizeLabel: "248 KB",
-    });
-    onNotify(
-      "Berkas contoh dilampirkan",
-      "Surat_Pengantar_Permohonan_LADS_2026.pdf (248 KB) siap dikirim."
-    );
-  };
-
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    const droppedFile = event.dataTransfer.files?.[0];
-    handleAttachFile(droppedFile);
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+    requestAnimationFrame(() => fileInputRef.current?.focus());
   };
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
 
-    const trimmedName = applicantName.trim();
-    const trimmedInstitution = institution.trim();
+    const keys = STEP_KEYS[step];
+    const results = keys.map((k) => validateField(k));
+    const firstBad = keys.find((_, i) => !results[i]);
 
-    if (!trimmedName) {
-      setValidationError("Mohon lengkapi Nama Pemohon terlebih dahulu.");
-      return;
-    }
-    if (!trimmedInstitution) {
-      setValidationError("Mohon lengkapi Instansi / Asal pemohon terlebih dahulu.");
-      return;
-    }
-    if (!selectedService) {
-      setValidationError("Mohon pilih jenis layanan yang diajukan.");
-      return;
-    }
-    if (!selectedFile) {
-      setValidationError(
-        "Mohon unggah Surat Pengantar atau klik tombol \"Gunakan Berkas Contoh\" untuk uji coba cepat."
-      );
+    if (firstBad) {
+      if (firstBad === "layanan") {
+        svcOptionsRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+      } else if (firstBad === "nama") {
+        nameInputRef.current?.focus();
+      } else if (firstBad === "instansi") {
+        instInputRef.current?.focus();
+      } else {
+        fileInputRef.current?.focus();
+      }
       return;
     }
 
-    setValidationError(null);
+    if (step < 3) {
+      goStep((step + 1) as 2 | 3);
+      return;
+    }
+
+    const chosenService = services.find((s) => s.id === serviceId);
+    if (!chosenService || !selectedFile) return;
+
     setIsSubmitting(true);
 
     const payload: SubmissionFormData = {
-      applicantName: trimmedName,
-      institution: trimmedInstitution,
-      serviceId: selectedService.id,
-      serviceName: selectedService.name,
+      applicantName: applicantName.trim(),
+      institution: institution.trim(),
+      serviceId: chosenService.id,
+      serviceName: chosenService.name,
       notes: notes.trim() || undefined,
       fileName: selectedFile.name,
       fileSizeLabel: selectedFile.sizeLabel,
     };
 
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     submitTimerRef.current = window.setTimeout(() => {
       const record = createNewTrackingRecord(payload);
       onSubmitSuccess(record);
-      setCreatedRecord(record);
-      setIsSubmitting(false);
       onNotify(
         "Permohonan berhasil dikirim",
         `Nomor Resi ${record.receiptNumber} telah diterbitkan.`
       );
-    }, 350);
+      setCreatedRecord(record);
+      setIsSubmitting(false);
+      setCopyNote("");
+      requestAnimationFrame(() => successTitleRef.current?.focus());
+    }, reduceMotion ? 0 : 900);
   };
 
   const handleCopyReceipt = async () => {
     if (!createdRecord) return;
     try {
       await navigator.clipboard.writeText(createdRecord.receiptNumber);
-      setCopiedReceipt(true);
-      onNotify(
-        "Nomor resi disalin",
-        `${createdRecord.receiptNumber} siap ditempel ke kolom pelacakan.`
-      );
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-      copyTimerRef.current = window.setTimeout(() => {
-        setCopiedReceipt(false);
-      }, 2200);
+      setCopyNote("Nomor resi tersalin ke papan klip.");
     } catch {
-      onNotify(
-        "Salin manual",
-        `Silakan salin nomor resi: ${createdRecord.receiptNumber}`
-      );
+      setCopyNote(`Salin manual: ${createdRecord.receiptNumber}`);
     }
   };
 
-  if (createdRecord) {
-    return (
-      <>
-        <div className="flex items-start justify-between border-b border-[#E4DFD3] bg-[#F7F5F0] px-6 py-5">
-          <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#246A47]">
-              RESI DIGITAL RESMI · LADS
-            </p>
-            <h2
-              id={titleId}
-              className="mt-1 font-serif text-2xl font-semibold tracking-tight text-[#1C1B18]"
-            >
-              Permohonan Berhasil Diterima Sistem
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-transparent p-1.5 text-[#5F5B52] transition-colors hover:border-[#CFC8B8] hover:bg-[#EFECE4] hover:text-[#1C1B18]"
-            aria-label="Tutup jendela resi"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        <div className="overflow-y-auto px-6 py-6">
-          <div className="rounded-xl border border-[#143A3B]/20 bg-[#E8F0EF]/55 p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#143A3B] text-white">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-[#5F5B52]">
-                    Nomor Resi Permohonan Anda
-                  </p>
-                  <p className="mt-1 font-mono text-2xl font-bold tracking-wide text-[#143A3B]">
-                    {createdRecord.receiptNumber}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleCopyReceipt}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1C1B18] transition-colors hover:border-[#143A3B] hover:bg-[#F7F5F0]"
-              >
-                {copiedReceipt ? (
-                  <>
-                    <Check className="h-4 w-4 text-[#246A47]" />
-                    <span>Tersalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4 text-[#143A3B]" />
-                    <span>Salin Nomor Resi</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-5 rounded-xl border border-[#E4DFD3] bg-[#F7F5F0]/70 p-5">
-            <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-xs font-medium text-[#5F5B52]">Nama Pemohon</dt>
-                <dd className="mt-0.5 font-semibold text-[#1C1B18]">
-                  {createdRecord.applicantName}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-[#5F5B52]">Instansi / Asal</dt>
-                <dd className="mt-0.5 font-semibold text-[#1C1B18]">
-                  {createdRecord.institution}
-                </dd>
-              </div>
-              <div className="sm:col-span-2">
-                <dt className="text-xs font-medium text-[#5F5B52]">Layanan Dipilih</dt>
-                <dd className="mt-0.5 font-semibold text-[#143A3B]">
-                  {createdRecord.serviceName}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-[#5F5B52]">Status Saat Ini</dt>
-                <dd className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#E8F0EF] px-2.5 py-0.5 text-xs font-semibold text-[#143A3B]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2B5B84]" />
-                  Tahap 1: Diajukan
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs font-medium text-[#5F5B52]">Estimasi Selesai</dt>
-                <dd className="mt-0.5 font-medium text-[#1C1B18]">
-                  {createdRecord.estimatedCompletion}
-                </dd>
-              </div>
-              {createdRecord.documentFileName && (
-                <div className="sm:col-span-2">
-                  <dt className="text-xs font-medium text-[#5F5B52]">
-                    Surat Pengantar Terlampir
-                  </dt>
-                  <dd className="mt-1 flex items-center gap-2 font-mono text-xs text-[#1C1B18]">
-                    <Paperclip className="h-3.5 w-3.5 text-[#B4692D]" />
-                    <span>{createdRecord.documentFileName}</span>
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
-        </div>
-
-        <div className="flex flex-col-reverse gap-3 border-t border-[#E4DFD3] bg-[#F7F5F0] px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#1C1B18] transition-colors hover:bg-[#EFECE4]"
-          >
-            Tutup
-          </button>
-          <button
-            type="button"
-            onClick={() => onTrackCreatedReceipt(createdRecord.receiptNumber)}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#143A3B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D2829]"
-          >
-            <ShieldCheck className="h-4 w-4" />
-            <span>Lacak Status Sekarang</span>
-          </button>
-        </div>
-      </>
-    );
-  }
-
   return (
     <>
-      <div className="flex items-center justify-between border-b border-[#E4DFD3] bg-[#F7F5F0] px-6 py-4">
-        <div>
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#B4692D]">
-            FORMULIR PENGAJUAN · SAPA DIGITAL
-          </p>
-          <h2
-            id={titleId}
-            className="mt-0.5 font-serif text-xl font-bold tracking-tight text-[#1C1B18]"
-          >
-            Ajukan Layanan LADS
-          </h2>
-        </div>
+      <ol className="form-tabs" aria-label="Langkah pengajuan">
+        {([1, 2, 3] as const).map((tabStep) => {
+          const tabLabel =
+            tabStep === 1
+              ? "Layanan"
+              : tabStep === 2
+                ? "Pemohon"
+                : "Surat pengantar";
+          const isDone = Boolean(createdRecord) || tabStep < step;
+          const isDisabled = Boolean(createdRecord) || tabStep > step;
+          const isCurrent = !createdRecord && tabStep === step;
+
+          return (
+            <li key={tabStep}>
+              <button
+                type="button"
+                data-goto={tabStep}
+                disabled={isDisabled}
+                className={isDone ? "is-done" : undefined}
+                aria-current={isCurrent ? "step" : undefined}
+                onClick={() => goStep(tabStep)}
+              >
+                <span>{tabStep}</span>
+                {tabLabel}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div className="modal-inner">
         <button
           type="button"
+          className="icon-btn modal-close"
           onClick={onClose}
-          className="rounded-lg border border-transparent p-1.5 text-[#5F5B52] transition-colors hover:border-[#CFC8B8] hover:bg-[#EFECE4] hover:text-[#1C1B18]"
-          aria-label="Tutup formulir pengajuan"
+          aria-label="Tutup formulir"
         >
-          <X className="h-5 w-5" />
+          <HeritageIcon id="i-x" />
         </button>
-      </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
-        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
-          {validationError && (
+        <form
+          id="apply-form"
+          className="apply-form"
+          noValidate
+          hidden={Boolean(createdRecord)}
+          onSubmit={handleSubmit}
+        >
+          <h2 id="modal-title" ref={modalTitleRef} tabIndex={-1}>
+            {STEP_TITLES[step - 1]}
+          </h2>
+
+          <div className="step-pane" data-step="1" hidden={step !== 1}>
             <div
-              role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-[#B4692D]/40 bg-[#F7EDE3] px-4 py-3 text-sm text-[#1C1B18]"
+              ref={svcOptionsRef}
+              className="svc-options"
+              id="svc-options"
+              role="radiogroup"
+              aria-labelledby="modal-title"
+              aria-describedby="e-layanan"
+              aria-invalid={errors.layanan ? "true" : "false"}
             >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B4692D]" />
-              <span>{validationError}</span>
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="sapa-applicant-name"
-                className="block text-xs font-semibold uppercase tracking-wider text-[#1C1B18]"
-              >
-                Nama Pemohon <span className="text-[#B4692D]">*</span>
-              </label>
-              <input
-                id="sapa-applicant-name"
-                type="text"
-                required
-                value={applicantName}
-                onChange={(event) => setApplicantName(event.target.value)}
-                placeholder="Contoh: Dr. Ratna Sari Dewi"
-                className="mt-1.5 w-full rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#5F5B52]/70 focus:border-[#143A3B] focus:outline-none focus:ring-2 focus:ring-[#143A3B]/15"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="sapa-institution"
-                className="block text-xs font-semibold uppercase tracking-wider text-[#1C1B18]"
-              >
-                Instansi / Asal <span className="text-[#B4692D]">*</span>
-              </label>
-              <input
-                id="sapa-institution"
-                type="text"
-                required
-                value={institution}
-                onChange={(event) => setInstitution(event.target.value)}
-                placeholder="Contoh: Universitas Hasanuddin / Umum"
-                className="mt-1.5 w-full rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#5F5B52]/70 focus:border-[#143A3B] focus:outline-none focus:ring-2 focus:ring-[#143A3B]/15"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="sapa-service-select"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#1C1B18]"
-            >
-              Jenis Layanan yang Dipilih <span className="text-[#B4692D]">*</span>
-            </label>
-            <select
-              id="sapa-service-select"
-              value={serviceId}
-              onChange={(event) => setServiceId(event.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#1C1B18] focus:border-[#143A3B] focus:outline-none focus:ring-2 focus:ring-[#143A3B]/15"
-            >
-              {services.map((service) => (
-                <option key={service.id} value={service.id}>
-                  {service.name} ({service.category} · {service.estimatedTime})
-                </option>
-              ))}
-            </select>
-
-            {selectedService && (
-              <div className="mt-3 rounded-lg border border-[#E4DFD3] bg-[#F7F5F0] p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4DFD3] pb-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded bg-[#E8F0EF] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#143A3B]">
-                      {selectedService.code}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#143A3B]">
-                      <Clock className="h-3.5 w-3.5" />
-                      Estimasi: {selectedService.estimatedTime}
-                    </span>
-                  </div>
-                  <span className="text-xs font-medium text-[#5F5B52]">
-                    {selectedService.fee}
+              {services.map((service, index) => (
+                <label key={service.id} className="svc-opt">
+                  <input
+                    type="radio"
+                    name="layanan-opt"
+                    value={service.id}
+                    checked={serviceId === service.id}
+                    onChange={() => {
+                      setServiceId(service.id);
+                      validateField("layanan", { layanan: service.id });
+                    }}
+                  />
+                  <span className="svc-opt-num">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                </div>
-
-                <div className="mt-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5F5B52]">
-                    Syarat Berkas Utama:
-                  </p>
-                  <ul className="mt-1.5 space-y-1">
-                    {selectedService.requirements.map((req) => (
-                      <li
-                        key={req}
-                        className="flex items-start gap-2 text-xs text-[#1C1B18]"
-                      >
-                        <FileText className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B4692D]" />
-                        <span>{req}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
+                  <span className="svc-opt-title">{service.name}</span>
+                  <span className="svc-opt-days">{service.estimatedTime}</span>
+                </label>
+              ))}
+            </div>
+            <p className="field-error" id="e-layanan">
+              {errors.layanan ? (
+                <>
+                  <HeritageIcon id="i-alert" />
+                  <span>{errors.layanan}</span>
+                </>
+              ) : null}
+            </p>
           </div>
 
-          <div>
-            <label
-              htmlFor="sapa-notes"
-              className="block text-xs font-semibold uppercase tracking-wider text-[#1C1B18]"
-            >
-              Catatan / Kode Arsip{" "}
-              <span className="font-normal normal-case text-[#5F5B52]">
-                (Opsional)
-              </span>
-            </label>
-            <textarea
-              id="sapa-notes"
-              rows={2}
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="Tuliskan kode katalog arsip, keperluan riset, atau tanggal peminjaman yang diinginkan..."
-              className="mt-1.5 w-full resize-none rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1C1B18] placeholder:text-[#5F5B52]/70 focus:border-[#143A3B] focus:outline-none focus:ring-2 focus:ring-[#143A3B]/15"
-            />
-          </div>
-
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label
-                htmlFor="sapa-file-upload"
-                className="block text-xs font-semibold uppercase tracking-wider text-[#1C1B18]"
+          <div className="step-pane" data-step="2" hidden={step !== 2}>
+            {notes ? (
+              <div
+                className="svc-info"
+                style={{
+                  padding: "10px 14px",
+                  borderRadius: "10px",
+                  background: "var(--parchment)",
+                  border: "1px solid var(--line)",
+                }}
               >
-                Unggah Surat Pengantar (Upload File){" "}
-                <span className="text-[#B4692D]">*</span>
-              </label>
+                <span>
+                  <HeritageIcon id="i-file" />
+                  <span>{notes}</span>
+                </span>
+              </div>
+            ) : null}
 
-              {!selectedFile && (
-                <button
-                  type="button"
-                  onClick={handleUseDemoFile}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#B4692D]/35 bg-[#F7EDE3] px-2.5 py-1 text-xs font-semibold text-[#945421] transition-colors hover:bg-[#B4692D] hover:text-white"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>Gunakan Berkas Contoh</span>
-                </button>
-              )}
+            <div className="field">
+              <label htmlFor="f-nama">Nama pemohon</label>
+              <input
+                ref={nameInputRef}
+                id="f-nama"
+                name="nama"
+                type="text"
+                autoComplete="name"
+                required
+                aria-describedby="e-nama"
+                aria-invalid={errors.nama ? "true" : "false"}
+                placeholder="Nama lengkap sesuai KTP"
+                value={applicantName}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setApplicantName(val);
+                  if (errors.nama) validateField("nama", { nama: val });
+                }}
+                onBlur={() => {
+                  if (applicantName) validateField("nama");
+                }}
+              />
+              <p className="field-error" id="e-nama">
+                {errors.nama ? (
+                  <>
+                    <HeritageIcon id="i-alert" />
+                    <span>{errors.nama}</span>
+                  </>
+                ) : null}
+              </p>
             </div>
 
-            <input
-              ref={fileInputRef}
-              id="sapa-file-upload"
-              type="file"
-              accept=".pdf,.doc,.docx,.jpg,.png"
-              onChange={(event) => {
-                handleAttachFile(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-              className="sr-only"
-            />
-
-            {selectedFile ? (
-              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-[#143A3B]/30 bg-[#E8F0EF]/50 px-4 py-3.5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#143A3B] text-white">
-                    <FileCheck2 className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#1C1B18]">
-                      {selectedFile.name}
-                    </p>
-                    <p className="font-mono text-xs text-[#5F5B52]">
-                      {selectedFile.sizeLabel} · Siap diunggah
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedFile(null)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#5F5B52] transition-colors hover:border-[#B4692D] hover:text-[#B4692D]"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  <span>Hapus</span>
-                </button>
-              </div>
-            ) : (
-              <div
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    fileInputRef.current?.click();
+            <div className="field">
+              <label htmlFor="f-instansi">Instansi / asal</label>
+              <input
+                ref={instInputRef}
+                id="f-instansi"
+                name="instansi"
+                type="text"
+                autoComplete="organization"
+                required
+                aria-describedby="e-instansi"
+                aria-invalid={errors.instansi ? "true" : "false"}
+                placeholder="Kampus, media, atau instansi"
+                value={institution}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setInstitution(val);
+                  if (errors.instansi) {
+                    validateField("instansi", { instansi: val });
                   }
                 }}
-                role="button"
-                tabIndex={0}
-                className={`mt-2 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
-                  isDragging
-                    ? "border-[#143A3B] bg-[#E8F0EF]/70"
-                    : "border-[#CFC8B8] bg-[#F7F5F0]/70 hover:border-[#143A3B]/60 hover:bg-[#EFECE4]/60"
-                }`}
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E4DFD3] bg-[#FFFFFF] text-[#143A3B]">
-                  <Upload className="h-4 w-4" />
-                </div>
-                <p className="mt-2.5 text-sm font-medium text-[#1C1B18]">
-                  Klik untuk memilih berkas atau seret ke area ini
-                </p>
-                <p className="mt-1 font-mono text-[11px] text-[#5F5B52]">
-                  Format diterima: PDF, DOC, DOCX, JPG, PNG (maks. 10 MB)
-                </p>
-              </div>
-            )}
+                onBlur={() => {
+                  if (institution) validateField("instansi");
+                }}
+              />
+              <p className="field-error" id="e-instansi">
+                {errors.instansi ? (
+                  <>
+                    <HeritageIcon id="i-alert" />
+                    <span>{errors.instansi}</span>
+                  </>
+                ) : null}
+              </p>
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-[#E4DFD3] bg-[#F7F5F0] px-6 py-4">
+          <div className="step-pane" data-step="3" hidden={step !== 3}>
+            <input
+              ref={fileInputRef}
+              type="file"
+              id="f-file"
+              name="surat"
+              className="sr-only"
+              accept=".pdf,.jpg,.jpeg,.png,.docx"
+              aria-labelledby="modal-title"
+              aria-describedby="file-hint e-file"
+              aria-invalid={errors.file ? "true" : "false"}
+              onChange={(e) => acceptFile(e.target.files?.[0])}
+            />
+            <label
+              htmlFor="f-file"
+              className={`dropzone${isDragging ? " is-drag" : ""}${errors.file ? " is-invalid" : ""}`}
+              id="dropzone"
+              hidden={Boolean(selectedFile)}
+              onDragEnter={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                acceptFile(e.dataTransfer.files?.[0]);
+              }}
+            >
+              <HeritageIcon id="i-upload" />
+              <span>
+                <strong>Pilih file</strong> atau seret ke sini
+              </span>
+              <small id="file-hint">PDF, JPG, PNG, atau DOCX, maks. 2 MB</small>
+            </label>
+
+            <div className="file-chip" id="file-chip" hidden={!selectedFile}>
+              <HeritageIcon id="i-file" />
+              <span className="file-name" id="file-name">
+                {selectedFile?.name ?? ""}
+              </span>
+              <span className="file-size mono" id="file-size">
+                {selectedFile?.sizeLabel ?? ""}
+              </span>
+              <button
+                type="button"
+                className="icon-btn icon-btn-sm"
+                id="file-remove"
+                aria-label="Hapus file"
+                onClick={handleRemoveFile}
+              >
+                <HeritageIcon id="i-x" />
+              </button>
+            </div>
+
+            <p className="field-error" id="e-file">
+              {errors.file ? (
+                <>
+                  <HeritageIcon id="i-alert" />
+                  <span>{errors.file}</span>
+                </>
+              ) : null}
+            </p>
+          </div>
+
+          <div className="modal-actions">
             <button
               type="button"
-              onClick={onClose}
+              className="btn btn-ghost"
+              id="step-back"
+              hidden={step === 1}
               disabled={isSubmitting}
-              className="rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] px-4 py-2.5 text-sm font-medium text-[#1C1B18] transition-colors hover:bg-[#EFECE4] disabled:opacity-60"
+              onClick={() => goStep((step - 1) as 1 | 2)}
             >
-              Batal
+              Kembali
             </button>
             <button
               type="submit"
+              className="btn btn-primary"
+              id="apply-submit"
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#143A3B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D2829] disabled:cursor-not-allowed disabled:opacity-75"
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Memproses Permohonan...</span>
+                  <span className="spinner" aria-hidden="true" /> Mengirim…
                 </>
+              ) : step === 3 ? (
+                "Kirim Permohonan"
               ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  <span>Kirim Permohonan</span>
-                </>
+                "Lanjut"
               )}
             </button>
+          </div>
+        </form>
+
+        <div
+          className="apply-success"
+          id="apply-success"
+          hidden={!createdRecord}
+        >
+          <img
+            className="success-stamp"
+            src="/assets/heritage/seal.svg"
+            alt=""
+            width={96}
+            height={96}
+          />
+          <h3 ref={successTitleRef} tabIndex={-1} id="success-title">
+            Permohonan terkirim
+          </h3>
+          <p id="success-text">
+            {createdRecord
+              ? `${createdRecord.serviceName} atas nama ${createdRecord.applicantName}.`
+              : "Berkas Anda sudah masuk antrean verifikasi."}
+          </p>
+          <div className="resi-slip">
+            <span>No. Resi</span>
+            <strong className="mono" id="success-resi">
+              {createdRecord?.receiptNumber ?? "LADS-2026-0000"}
+            </strong>
+            <button
+              type="button"
+              className="icon-btn icon-btn-sm"
+              id="copy-resi"
+              aria-label="Salin nomor resi"
+              onClick={handleCopyReceipt}
+            >
+              <HeritageIcon id="i-copy" />
+            </button>
+          </div>
+          <p className="success-note" id="copy-note" aria-live="polite">
+            {copyNote}
+          </p>
+          <div className="modal-actions">
+            <button type="button" className="btn btn-ghost" onClick={onClose}>
+              Tutup
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              id="track-now"
+              onClick={() =>
+                createdRecord &&
+                onTrackCreatedReceipt(createdRecord.receiptNumber)
+              }
+            >
+              Lacak Sekarang
+            </button>
+          </div>
         </div>
-      </form>
+      </div>
     </>
   );
 }

@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { Clock, Layers, Pencil, Plus, Trash2, X } from "lucide-react";
+import { motion } from "framer-motion";
+import { Clock, Layers, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  AdminConfirmDialog,
+  AdminModal,
+} from "@/components/admin/AdminModal";
 import type { ServiceCategory, ServiceItem } from "@/types/sapa";
+
+const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface AdminServicesPanelProps {
   services: ServiceItem[];
@@ -106,6 +113,9 @@ export function AdminServicesPanel({
   const [editingService, setEditingService] = useState<ServiceItem | null>(
     null
   );
+  const [deletingService, setDeletingService] = useState<ServiceItem | null>(
+    null
+  );
 
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -118,16 +128,16 @@ export function AdminServicesPanel({
   const [shortDescription, setShortDescription] = useState("");
   const [requirementsText, setRequirementsText] = useState("");
 
-  useEffect(() => {
-    if (!modalOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setModalOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [modalOpen]);
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { Semua: services.length };
+    for (const opt of SERVICE_CATEGORY_OPTIONS) {
+      counts[opt] = 0;
+    }
+    for (const item of services) {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [services]);
 
   const filteredServices = useMemo(() => {
     if (categoryFilter === "Semua") return services;
@@ -229,18 +239,35 @@ export function AdminServicesPanel({
         <div className="flex flex-wrap items-center gap-1.5">
           {["Semua", ...SERVICE_CATEGORY_OPTIONS].map((opt) => {
             const active = categoryFilter === opt;
+            const count = categoryCounts[opt] ?? 0;
             return (
               <button
                 key={opt}
                 type="button"
                 onClick={() => setCategoryFilter(opt)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] ${
                   active
-                    ? "bg-[#143A3B] text-white border-[#143A3B]"
-                    : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18]"
+                    ? "text-white border-[#143A3B]"
+                    : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18] hover:border-[#CFC8B8]"
                 }`}
               >
-                {opt}
+                {active && (
+                  <motion.span
+                    layoutId="admin-services-category-filter"
+                    transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+                    className="absolute inset-0 rounded-[7px] bg-[#143A3B]"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <span>{opt}</span>
+                  <span
+                    className={`font-mono text-[10px] tabular-nums ${
+                      active ? "text-[#E4DFD3]" : "text-[#5F5B52]/80"
+                    }`}
+                  >
+                    ({count})
+                  </span>
+                </span>
               </button>
             );
           })}
@@ -249,7 +276,7 @@ export function AdminServicesPanel({
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Layanan</span>
@@ -273,14 +300,20 @@ export function AdminServicesPanel({
         </div>
 
         {filteredServices.length === 0 ? (
-          <div className="p-10 text-center text-sm text-[#5F5B52]">
+          <motion.div
+            key={`empty-${categoryFilter}`}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+            className="p-10 text-center text-sm text-[#5F5B52]"
+          >
             Belum ada layanan pada kategori filter ini.
-          </div>
+          </motion.div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#F7F5F0] border-b border-[#E4DFD3] text-[11px] font-mono uppercase tracking-wider text-[#5F5B52]">
+                <tr className="bg-[#EFECE4]/70 border-b border-[#E4DFD3] text-[11px] font-mono uppercase tracking-wider text-[#5F5B52]">
                   <th className="py-3 px-4">Kode</th>
                   <th className="py-3 px-4">Layanan &amp; Deskripsi</th>
                   <th className="py-3 px-4">Kategori</th>
@@ -289,10 +322,20 @@ export function AdminServicesPanel({
                   <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4DFD3] text-sm">
-                {filteredServices.map((service) => (
-                  <tr
+              <tbody
+                key={categoryFilter}
+                className="divide-y divide-[#E4DFD3] text-sm"
+              >
+                {filteredServices.map((service, index) => (
+                  <motion.tr
                     key={service.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.18,
+                      delay: Math.min(index * 0.02, 0.12),
+                      ease: EDITORIAL_EASE,
+                    }}
                     className="hover:bg-[#F7F5F0]/60 transition-colors"
                   >
                     <td className="py-3.5 px-4 font-mono text-xs font-bold text-[#1C1B18] whitespace-nowrap align-top">
@@ -343,22 +386,22 @@ export function AdminServicesPanel({
                         <button
                           type="button"
                           onClick={() => openEditModal(service)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:border-[#143A3B] hover:text-[#143A3B] text-xs font-semibold text-[#1C1B18] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:border-[#143A3B] hover:text-[#143A3B] text-xs font-semibold text-[#1C1B18] transition-colors cursor-pointer active:scale-[0.98]"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           Edit
                         </button>
                         <button
                           type="button"
-                          onClick={() => onDeleteService(service.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4DFD3] bg-[#F7F5F0] hover:bg-[#FCEAEA] hover:border-[#D99B9B] hover:text-[#8F2D2D] text-xs font-semibold text-[#5F5B52] transition-colors cursor-pointer"
+                          onClick={() => setDeletingService(service)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4DFD3] bg-[#F7F5F0] hover:bg-[#FCEAEA] hover:border-[#D99B9B] hover:text-[#8F2D2D] text-xs font-semibold text-[#5F5B52] transition-colors cursor-pointer active:scale-[0.98]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           Hapus
                         </button>
                       </div>
                     </td>
-                  </tr>
+                  </motion.tr>
                 ))}
               </tbody>
             </table>
@@ -367,206 +410,208 @@ export function AdminServicesPanel({
       </div>
 
       {/* Add / Edit Service Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B18]/50 p-4"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setModalOpen(false);
-          }}
-        >
-          <div className="w-full max-w-xl bg-[#FFFFFF] border border-[#CFC8B8] rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="px-5 py-4 border-b border-[#E4DFD3] flex items-center justify-between bg-[#F7F5F0]">
-              <div>
-                <h3 className="font-serif text-lg font-bold text-[#1C1B18]">
-                  {editingService
-                    ? `Edit Layanan (${editingService.code})`
-                    : "Tambah Layanan Baru"}
-                </h3>
-                <p className="text-xs text-[#5F5B52]">
-                  Perubahan langsung diperbarui di katalog publik &amp; formulir
-                  pengajuan
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Tutup modal layanan"
-                className="p-1.5 rounded-lg text-[#5F5B52] hover:bg-[#EFECE4] cursor-pointer"
+      <AdminModal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={
+          editingService
+            ? `Edit Layanan (${editingService.code})`
+            : "Tambah Layanan Baru"
+        }
+        subtitle="Perubahan langsung diperbarui di katalog publik & formulir pengajuan"
+        icon={<Layers className="w-4 h-4 text-[#143A3B]" />}
+        maxWidthClassName="max-w-xl"
+        ariaLabel={
+          editingService
+            ? `Edit Layanan ${editingService.code}`
+            : "Tambah Layanan Baru"
+        }
+      >
+        <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label
+                htmlFor="admin-service-code"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
               >
-                <X className="w-4 h-4" />
-              </button>
+                Kode Layanan
+              </label>
+              <input
+                id="admin-service-code"
+                type="text"
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="LAY-07"
+                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm font-mono focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              />
             </div>
-
-            <form
-              onSubmit={handleSubmit}
-              className="p-5 space-y-3.5 overflow-y-auto"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label
-                    htmlFor="admin-service-code"
-                    className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                  >
-                    Kode Layanan
-                  </label>
-                  <input
-                    id="admin-service-code"
-                    type="text"
-                    required
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    placeholder="LAY-07"
-                    className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm font-mono focus:outline-none focus:border-[#143A3B]"
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="admin-service-category"
-                    className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                  >
-                    Kategori Layanan
-                  </label>
-                  <select
-                    id="admin-service-category"
-                    value={category}
-                    onChange={(e) =>
-                      setCategory(e.target.value as ServiceCategory)
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] cursor-pointer"
-                  >
-                    {SERVICE_CATEGORY_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-service-name"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Nama Layanan
-                </label>
-                <input
-                  id="admin-service-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Legalisasi Salinan Peta Historis"
-                  className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="admin-service-sla"
-                    className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                  >
-                    Estimasi Waktu (SLA)
-                  </label>
-                  <input
-                    id="admin-service-sla"
-                    type="text"
-                    required
-                    value={estimatedTime}
-                    onChange={(e) => setEstimatedTime(e.target.value)}
-                    placeholder="Contoh: 2 Hari Kerja"
-                    className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B]"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="admin-service-fee"
-                    className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                  >
-                    Tarif / Biaya Layanan
-                  </label>
-                  <input
-                    id="admin-service-fee"
-                    type="text"
-                    value={fee}
-                    onChange={(e) => setFee(e.target.value)}
-                    placeholder="Contoh: Gratis (Non-komersial)"
-                    className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-service-output"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Format Keluaran
-                </label>
-                <input
-                  id="admin-service-output"
-                  type="text"
-                  value={outputFormat}
-                  onChange={(e) => setOutputFormat(e.target.value)}
-                  placeholder="Dokumen Digital PDF bertanda TTE BSrE"
-                  className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-service-description"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Deskripsi Singkat
-                </label>
-                <textarea
-                  id="admin-service-description"
-                  rows={2}
-                  value={shortDescription}
-                  onChange={(e) => setShortDescription(e.target.value)}
-                  placeholder="Ringkasan cakupan layanan dan manfaat alih media..."
-                  className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-service-requirements"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Daftar Syarat Berkas (1 syarat per baris)
-                </label>
-                <textarea
-                  id="admin-service-requirements"
-                  rows={3}
-                  value={requirementsText}
-                  onChange={(e) => setRequirementsText(e.target.value)}
-                  placeholder="Identitas pemohon (KTP/Paspor)&#10;Surat pengantar resmi"
-                  className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B]"
-                />
-              </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold cursor-pointer"
-                >
-                  {editingService ? "Simpan Perubahan" : "Simpan Layanan"}
-                </button>
-              </div>
-            </form>
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="admin-service-category"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
+                Kategori Layanan
+              </label>
+              <select
+                id="admin-service-category"
+                value={category}
+                onChange={(e) =>
+                  setCategory(e.target.value as ServiceCategory)
+                }
+                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+              >
+                {SERVICE_CATEGORY_OPTIONS.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label
+              htmlFor="admin-service-name"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Nama Layanan
+            </label>
+            <input
+              id="admin-service-name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Legalisasi Salinan Peta Historis"
+              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="admin-service-sla"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
+                Estimasi Waktu (SLA)
+              </label>
+              <input
+                id="admin-service-sla"
+                type="text"
+                required
+                value={estimatedTime}
+                onChange={(e) => setEstimatedTime(e.target.value)}
+                placeholder="Contoh: 2 Hari Kerja"
+                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="admin-service-fee"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
+                Tarif / Biaya Layanan
+              </label>
+              <input
+                id="admin-service-fee"
+                type="text"
+                value={fee}
+                onChange={(e) => setFee(e.target.value)}
+                placeholder="Contoh: Gratis (Non-komersial)"
+                className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-service-output"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Format Keluaran
+            </label>
+            <input
+              id="admin-service-output"
+              type="text"
+              value={outputFormat}
+              onChange={(e) => setOutputFormat(e.target.value)}
+              placeholder="Dokumen Digital PDF bertanda TTE BSrE"
+              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-service-description"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Deskripsi Singkat
+            </label>
+            <textarea
+              id="admin-service-description"
+              rows={2}
+              value={shortDescription}
+              onChange={(e) => setShortDescription(e.target.value)}
+              placeholder="Ringkasan cakupan layanan dan manfaat alih media..."
+              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="admin-service-requirements"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Daftar Syarat Berkas (1 syarat per baris)
+            </label>
+            <textarea
+              id="admin-service-requirements"
+              rows={3}
+              value={requirementsText}
+              onChange={(e) => setRequirementsText(e.target.value)}
+              placeholder="Identitas pemohon (KTP/Paspor)&#10;Surat pengantar resmi"
+              className="w-full px-3 py-2 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div className="pt-2 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              {editingService ? "Simpan Perubahan" : "Simpan Layanan"}
+            </button>
+          </div>
+        </form>
+      </AdminModal>
+
+      {/* Delete Service Confirmation */}
+      <AdminConfirmDialog
+        isOpen={Boolean(deletingService)}
+        onClose={() => setDeletingService(null)}
+        onConfirm={() => {
+          if (deletingService) {
+            onDeleteService(deletingService.id);
+            setDeletingService(null);
+          }
+        }}
+        title="Hapus Layanan dari Katalog?"
+        description={
+          deletingService
+            ? `Layanan ${deletingService.code} — "${deletingService.name}" akan dihapus dari katalog publik dan formulir pengajuan.`
+            : ""
+        }
+        confirmLabel="Hapus Layanan"
+        cancelLabel="Batal"
+      />
     </div>
   );
 }

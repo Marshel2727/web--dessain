@@ -30,7 +30,7 @@ export interface ArchiveItem {
   catalogCode: string;
   title: string;
   era: string;
-  category: "Manuskrip Kuno" | "Foto Sejarah" | "Peta & Kartografi" | "Arsip Negara";
+  category: "Manuskrip Kuno" | "Foto Sejarah" | "Peta & Kartografi" | "Arsip Negara" | "Dokumen Autentik";
   digitizedStatus: "Tersedia Digital" | "Proses Alih Media" | "Akses Terbatas (Fisik)";
   condition: string;
   summary: string;
@@ -78,6 +78,7 @@ export interface TemplateDocument {
   category: string;
   fileName: string;
   sampleContent: string;
+  staticFileUrl?: string;
 }
 
 export interface FaqItem {

@@ -1,28 +1,14 @@
 "use client";
 
-import { useSapa } from "@/context/SapaContext";
-import { ServiceCatalog } from "@/components/sections/ServiceCatalog";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function LayananPage() {
-  const {
-    services,
-    searchQuery,
-    setSearchQuery,
-    selectedCategory,
-    setSelectedCategory,
-    resetFilters,
-    openSubmission,
-  } = useSapa();
+  const router = useRouter();
 
-  return (
-    <ServiceCatalog
-      services={services}
-      searchQuery={searchQuery}
-      onSearchQueryChange={setSearchQuery}
-      selectedCategory={selectedCategory}
-      onSelectedCategoryChange={setSelectedCategory}
-      onResetFilters={resetFilters}
-      onApplyService={(id) => openSubmission(id)}
-    />
-  );
+  useEffect(() => {
+    router.replace("/#layanan");
+  }, [router]);
+
+  return null;
 }

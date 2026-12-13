@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useSapa } from "@/context/SapaContext";
 import { AdminArchivesPanel } from "@/components/admin/AdminArchivesPanel";
 import { AdminDocsFaqPanel } from "@/components/admin/AdminDocsFaqPanel";
@@ -42,6 +43,10 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [selectedReceipt, setSelectedReceipt] =
     useState<string>(activeReceipt);
+  const [requestStageFilter, setRequestStageFilter] = useState<
+    "all" | 1 | 2 | 3 | 4
+  >("all");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const pendingCount = useMemo(
     () =>
@@ -73,6 +78,7 @@ export default function AdminPage() {
   }
 
   const handleInspectFromOverview = (receiptNumber: string) => {
+    setRequestStageFilter("all");
     setSelectedReceipt(receiptNumber);
     setActiveTab("requests");
   };
@@ -87,6 +93,8 @@ export default function AdminPage() {
         archivesCount={archives.length}
         docsCount={templates.length + faqs.length}
         onLogout={logoutAdmin}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -101,63 +109,79 @@ export default function AdminPage() {
         />
 
         <div className="flex-1 px-5 sm:px-6 lg:px-8 xl:px-10 py-6 max-w-[1680px] w-full mx-auto">
-          {activeTab === "overview" && (
-            <AdminOverviewPanel
-              records={trackingRecords}
-              archives={archives}
-              services={services}
-              onInspectReceipt={handleInspectFromOverview}
-            />
-          )}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {activeTab === "overview" && (
+                <AdminOverviewPanel
+                  records={trackingRecords}
+                  archives={archives}
+                  services={services}
+                  onInspectReceipt={handleInspectFromOverview}
+                  onNavigateRequests={(stage = "all") => {
+                    setRequestStageFilter(stage);
+                    setActiveTab("requests");
+                  }}
+                />
+              )}
 
-          {activeTab === "requests" && (
-            <AdminRequestsPanel
-              records={trackingRecords}
-              selectedReceipt={selectedReceipt}
-              onSelectReceipt={setSelectedReceipt}
-              onAdvanceStage={advanceTrackingStage}
-              onViewPublicTracking={goToTracking}
-            />
-          )}
+              {activeTab === "requests" && (
+                <AdminRequestsPanel
+                  records={trackingRecords}
+                  selectedReceipt={selectedReceipt}
+                  onSelectReceipt={setSelectedReceipt}
+                  onAdvanceStage={advanceTrackingStage}
+                  onViewPublicTracking={goToTracking}
+                  stageFilter={requestStageFilter}
+                  onStageFilterChange={setRequestStageFilter}
+                />
+              )}
 
-          {activeTab === "services" && (
-            <AdminServicesPanel
-              services={services}
-              onAddService={addService}
-              onUpdateService={updateService}
-              onDeleteService={deleteService}
-            />
-          )}
+              {activeTab === "services" && (
+                <AdminServicesPanel
+                  services={services}
+                  onAddService={addService}
+                  onUpdateService={updateService}
+                  onDeleteService={deleteService}
+                />
+              )}
 
-          {activeTab === "archives" && (
-            <AdminArchivesPanel
-              archives={archives}
-              onUpdateStatus={updateArchiveStatus}
-              onAddArchive={addArchiveItem}
-            />
-          )}
+              {activeTab === "archives" && (
+                <AdminArchivesPanel
+                  archives={archives}
+                  onUpdateStatus={updateArchiveStatus}
+                  onAddArchive={addArchiveItem}
+                />
+              )}
 
-          {activeTab === "docs" && (
-            <AdminDocsFaqPanel
-              templates={templates}
-              faqs={faqs}
-              onAddTemplate={addTemplate}
-              onDeleteTemplate={deleteTemplate}
-              onAddFaq={addFaq}
-              onUpdateFaq={updateFaq}
-              onDeleteFaq={deleteFaq}
-            />
-          )}
+              {activeTab === "docs" && (
+                <AdminDocsFaqPanel
+                  templates={templates}
+                  faqs={faqs}
+                  onAddTemplate={addTemplate}
+                  onDeleteTemplate={deleteTemplate}
+                  onAddFaq={addFaq}
+                  onUpdateFaq={updateFaq}
+                  onDeleteFaq={deleteFaq}
+                />
+              )}
 
-          {activeTab === "profile" && (
-            <AdminProfilePanel
-              adminUser={adminUser}
-              onUpdateProfile={updateAdminProfile}
-              onLogout={logoutAdmin}
-              totalProcessed={totalProcessed}
-              totalArchives={archives.length}
-            />
-          )}
+              {activeTab === "profile" && (
+                <AdminProfilePanel
+                  adminUser={adminUser}
+                  onUpdateProfile={updateAdminProfile}
+                  onLogout={logoutAdmin}
+                  totalProcessed={totalProcessed}
+                  totalArchives={archives.length}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>

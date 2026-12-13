@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   FileSpreadsheet,
   FileText,
@@ -9,9 +10,18 @@ import {
   Pencil,
   Plus,
   Trash2,
-  X,
 } from "lucide-react";
+import {
+  AdminConfirmDialog,
+  AdminModal,
+} from "@/components/admin/AdminModal";
 import type { FaqItem, TemplateDocument } from "@/types/sapa";
+
+const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+type ConfirmDeleteTarget =
+  | { kind: "template"; item: TemplateDocument }
+  | { kind: "faq"; item: FaqItem };
 
 export interface AdminDocsFaqPanelProps {
   templates: TemplateDocument[];
@@ -111,6 +121,33 @@ export function AdminDocsFaqPanel({
     useState<FaqItem["category"]>("Syarat Pengajuan");
   const [faqAnswer, setFaqAnswer] = useState("");
 
+  // Shared delete confirmation state
+  const [confirmDelete, setConfirmDelete] =
+    useState<ConfirmDeleteTarget | null>(null);
+
+  const formatCounts = useMemo(() => {
+    const counts: Record<FormatFilter, number> = {
+      Semua: templates.length,
+      PDF: 0,
+      DOCX: 0,
+    };
+    for (const doc of templates) {
+      counts[doc.format] = (counts[doc.format] ?? 0) + 1;
+    }
+    return counts;
+  }, [templates]);
+
+  const faqCounts = useMemo(() => {
+    const counts: Record<string, number> = { Semua: faqs.length };
+    for (const cat of FAQ_CATEGORIES) {
+      counts[cat] = 0;
+    }
+    for (const item of faqs) {
+      counts[item.category] = (counts[item.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [faqs]);
+
   const filteredTemplates = useMemo(() => {
     if (formatFilter === "Semua") return templates;
     return templates.filter((doc) => doc.format === formatFilter);
@@ -198,514 +235,618 @@ export function AdminDocsFaqPanel({
   return (
     <div className="space-y-5">
       {/* 2-Sub-Tab Switcher */}
-      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-2 inline-flex flex-wrap items-center gap-1.5 shadow-[0_1px_2px_rgba(28,27,24,0.03)]">
+      <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-1.5 inline-flex flex-wrap items-center gap-1 shadow-[0_1px_2px_rgba(28,27,24,0.03)]">
         <button
           type="button"
           onClick={() => setActiveSubTab("templates")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+          className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] ${
             activeSubTab === "templates"
-              ? "bg-[#143A3B] text-white"
-              : "text-[#5F5B52] hover:bg-[#EFECE4] hover:text-[#1C1B18]"
+              ? "text-white"
+              : "text-[#5F5B52] hover:bg-[#EFECE4]/70 hover:text-[#1C1B18]"
           }`}
         >
-          <FolderDown className="w-4 h-4" />
-          <span>Template Dokumen ({templates.length})</span>
+          {activeSubTab === "templates" && (
+            <motion.span
+              layoutId="admin-docs-subtab"
+              transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+              className="absolute inset-0 rounded-lg bg-[#143A3B]"
+            />
+          )}
+          <span className="relative z-10 inline-flex items-center gap-2">
+            <FolderDown className="w-4 h-4" />
+            <span>Template Dokumen ({templates.length})</span>
+          </span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveSubTab("faqs")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+          className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98] ${
             activeSubTab === "faqs"
-              ? "bg-[#143A3B] text-white"
-              : "text-[#5F5B52] hover:bg-[#EFECE4] hover:text-[#1C1B18]"
+              ? "text-white"
+              : "text-[#5F5B52] hover:bg-[#EFECE4]/70 hover:text-[#1C1B18]"
           }`}
         >
-          <HelpCircle className="w-4 h-4" />
-          <span>Panduan FAQ ({faqs.length})</span>
+          {activeSubTab === "faqs" && (
+            <motion.span
+              layoutId="admin-docs-subtab"
+              transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+              className="absolute inset-0 rounded-lg bg-[#143A3B]"
+            />
+          )}
+          <span className="relative z-10 inline-flex items-center gap-2">
+            <HelpCircle className="w-4 h-4" />
+            <span>Panduan FAQ ({faqs.length})</span>
+          </span>
         </button>
       </div>
 
-      {/* Sub-Tab 1: Template Dokumen */}
-      {activeSubTab === "templates" ? (
-        <div className="space-y-4">
-          {/* Format Filter & Add Bar */}
-          <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {FORMAT_FILTERS.map((format) => {
-                const active = formatFilter === format;
-                return (
-                  <button
-                    key={format}
-                    type="button"
-                    onClick={() => setFormatFilter(format)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                      active
-                        ? "bg-[#143A3B] text-white border-[#143A3B]"
-                        : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18]"
-                    }`}
-                  >
-                    {format}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={openAddTemplateModal}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>+ Tambah Template</span>
-            </button>
-          </div>
-
-          {/* Templates Table */}
-          <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-[#EFECE4]/70 border-b border-[#E4DFD3] text-[11px] font-mono uppercase tracking-wider text-[#5F5B52]">
-                    <th className="py-3 px-4">Format &amp; Ukuran</th>
-                    <th className="py-3 px-4">Judul Template</th>
-                    <th className="py-3 px-4">Kategori</th>
-                    <th className="py-3 px-4">Nama Berkas</th>
-                    <th className="py-3 px-4 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#E4DFD3] text-sm">
-                  {filteredTemplates.map((doc) => {
-                    const isPdf = doc.format === "PDF";
+      {/* Sub-Tab Body */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeSubTab}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.18, ease: EDITORIAL_EASE }}
+        >
+          {activeSubTab === "templates" ? (
+            /* Sub-Tab 1: Template Dokumen */
+            <div className="space-y-4">
+              {/* Format Filter & Add Bar */}
+              <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {FORMAT_FILTERS.map((format) => {
+                    const active = formatFilter === format;
+                    const count = formatCounts[format] ?? 0;
                     return (
-                      <tr
-                        key={doc.id}
-                        className="hover:bg-[#F7F5F0]/70 transition-colors"
+                      <button
+                        key={format}
+                        type="button"
+                        onClick={() => setFormatFilter(format)}
+                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] ${
+                          active
+                            ? "text-white border-[#143A3B]"
+                            : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18] hover:border-[#CFC8B8]"
+                        }`}
                       >
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${
-                                isPdf
-                                  ? "bg-[#F7EDE3] text-[#945421] border-[#E3C5AB]"
-                                  : "bg-[#EDF3F8] text-[#1F4769] border-[#B7CCE0]"
-                              }`}
-                            >
-                              {isPdf ? (
-                                <FileText className="w-3 h-3" />
-                              ) : (
-                                <FileSpreadsheet className="w-3 h-3" />
-                              )}
-                              {doc.format}
-                            </span>
-                            <span className="font-mono text-xs text-[#5F5B52] tabular-nums">
-                              {doc.fileSize}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-3.5 px-4 align-top">
-                          <p className="font-semibold text-[#1C1B18] leading-snug">
-                            {doc.title}
-                          </p>
-                          <p className="text-xs text-[#5F5B52] mt-0.5 line-clamp-2">
-                            {doc.description}
-                          </p>
-                        </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap align-top">
-                          <span className="inline-flex px-2.5 py-1 rounded-md bg-[#EFECE4] border border-[#E4DFD3] text-xs font-medium text-[#1C1B18]">
-                            {doc.category}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 font-mono text-xs text-[#5F5B52] align-top">
-                          {doc.fileName}
-                        </td>
-                        <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
-                          <button
-                            type="button"
-                            onClick={() => onDeleteTemplate(doc.id)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3C5AB] bg-[#F7EDE3]/70 hover:bg-[#F7EDE3] text-[#945421] text-xs font-semibold transition-colors cursor-pointer"
+                        {active && (
+                          <motion.span
+                            layoutId="admin-docs-format-filter"
+                            transition={{
+                              duration: 0.2,
+                              ease: EDITORIAL_EASE,
+                            }}
+                            className="absolute inset-0 rounded-[7px] bg-[#143A3B]"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          <span>{format}</span>
+                          <span
+                            className={`font-mono text-[10px] tabular-nums ${
+                              active ? "text-[#E4DFD3]" : "text-[#5F5B52]/80"
+                            }`}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Hapus</span>
-                          </button>
-                        </td>
-                      </tr>
+                            ({count})
+                          </span>
+                        </span>
+                      </button>
                     );
                   })}
-
-                  {filteredTemplates.length === 0 && (
-                    <tr>
-                      <td
-                        colSpan={5}
-                        className="py-10 px-4 text-center text-sm text-[#5F5B52]"
-                      >
-                        Tidak ada templat pada filter format {formatFilter}.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      ) : (
-        /* Sub-Tab 2: Panduan FAQ */
-        <div className="space-y-4">
-          {/* Category Filter & Add Bar */}
-          <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {FAQ_FILTERS.map((cat) => {
-                const active = faqFilter === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setFaqFilter(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
-                      active
-                        ? "bg-[#143A3B] text-white border-[#143A3B]"
-                        : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18]"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={openAddFaqModal}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>+ Tambah FAQ</span>
-            </button>
-          </div>
-
-          {/* FAQ List */}
-          <div className="space-y-3">
-            {filteredFaqs.map((faq) => (
-              <article
-                key={faq.id}
-                className="bg-[#FFFFFF] border border-[#E4DFD3] hover:border-[#CFC8B8] rounded-xl p-5 transition-colors flex flex-col md:flex-row md:items-start justify-between gap-4"
-              >
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <span className="inline-flex px-2.5 py-0.5 rounded-md bg-[#F7EDE3] border border-[#E3C5AB] text-[11px] font-semibold uppercase tracking-wide text-[#945421]">
-                    {faq.category}
-                  </span>
-                  <h3 className="font-serif text-base font-bold text-[#1C1B18] leading-snug">
-                    {faq.question}
-                  </h3>
-                  <p className="text-sm text-[#5F5B52] leading-relaxed line-clamp-2">
-                    {faq.answer}
-                  </p>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => openEditFaqModal(faq)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:bg-[#EFECE4] text-[#1C1B18] text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <Pencil className="w-3.5 h-3.5 text-[#143A3B]" />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteFaq(faq.id)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3C5AB] bg-[#F7EDE3]/70 hover:bg-[#F7EDE3] text-[#945421] text-xs font-semibold transition-colors cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Hapus</span>
-                  </button>
-                </div>
-              </article>
-            ))}
-
-            {filteredFaqs.length === 0 && (
-              <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-8 text-center text-sm text-[#5F5B52]">
-                Belum ada panduan FAQ untuk kategori {faqFilter}.
+                <button
+                  type="button"
+                  onClick={openAddTemplateModal}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah Template</span>
+                </button>
               </div>
-            )}
-          </div>
-        </div>
-      )}
+
+              {/* Templates Table */}
+              <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E4DFD3] flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <FolderDown className="w-4 h-4 text-[#143A3B]" />
+                    <h2 className="font-serif text-base font-bold text-[#1C1B18]">
+                      Daftar Template Dokumen ({filteredTemplates.length})
+                    </h2>
+                  </div>
+                  <span className="text-xs text-[#5F5B52] hidden sm:inline">
+                    Tersedia untuk diunduh pada halaman publik{" "}
+                    <span className="font-mono text-[#143A3B]">/bantuan</span>
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-[#EFECE4]/70 border-b border-[#E4DFD3] text-[11px] font-mono uppercase tracking-wider text-[#5F5B52]">
+                        <th className="py-3 px-4">Format &amp; Ukuran</th>
+                        <th className="py-3 px-4">Judul Template</th>
+                        <th className="py-3 px-4">Kategori</th>
+                        <th className="py-3 px-4">Nama Berkas</th>
+                        <th className="py-3 px-4 text-right">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody
+                      key={formatFilter}
+                      className="divide-y divide-[#E4DFD3] text-sm"
+                    >
+                      {filteredTemplates.map((doc, index) => {
+                        const isPdf = doc.format === "PDF";
+                        return (
+                          <motion.tr
+                            key={doc.id}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: 0.18,
+                              delay: Math.min(index * 0.02, 0.12),
+                              ease: EDITORIAL_EASE,
+                            }}
+                            className="hover:bg-[#F7F5F0]/70 transition-colors"
+                          >
+                            <td className="py-3.5 px-4 whitespace-nowrap align-top">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${
+                                    isPdf
+                                      ? "bg-[#F7EDE3] text-[#945421] border-[#E3C5AB]"
+                                      : "bg-[#EDF3F8] text-[#1F4769] border-[#B7CCE0]"
+                                  }`}
+                                >
+                                  {isPdf ? (
+                                    <FileText className="w-3 h-3" />
+                                  ) : (
+                                    <FileSpreadsheet className="w-3 h-3" />
+                                  )}
+                                  {doc.format}
+                                </span>
+                                <span className="font-mono text-xs text-[#5F5B52] tabular-nums">
+                                  {doc.fileSize}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4 align-top">
+                              <p className="font-semibold text-[#1C1B18] leading-snug">
+                                {doc.title}
+                              </p>
+                              <p className="text-xs text-[#5F5B52] mt-0.5 line-clamp-2">
+                                {doc.description}
+                              </p>
+                            </td>
+                            <td className="py-3.5 px-4 whitespace-nowrap align-top">
+                              <span className="inline-flex px-2.5 py-1 rounded-md bg-[#EFECE4] border border-[#E4DFD3] text-xs font-medium text-[#1C1B18]">
+                                {doc.category}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-xs text-[#5F5B52] align-top">
+                              {doc.fileName}
+                            </td>
+                            <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setConfirmDelete({
+                                    kind: "template",
+                                    item: doc,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3C5AB] bg-[#F7EDE3]/70 hover:bg-[#F7EDE3] text-[#945421] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Hapus</span>
+                              </button>
+                            </td>
+                          </motion.tr>
+                        );
+                      })}
+
+                      {filteredTemplates.length === 0 && (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            className="py-10 px-4 text-center text-sm text-[#5F5B52]"
+                          >
+                            Tidak ada templat pada filter format {formatFilter}.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Sub-Tab 2: Panduan FAQ */
+            <div className="space-y-4">
+              {/* Category Filter & Add Bar */}
+              <div className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {FAQ_FILTERS.map((cat) => {
+                    const active = faqFilter === cat;
+                    const count = faqCounts[cat] ?? 0;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setFaqFilter(cat)}
+                        className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer active:scale-[0.98] ${
+                          active
+                            ? "text-white border-[#143A3B]"
+                            : "bg-[#F7F5F0] text-[#5F5B52] border-[#E4DFD3] hover:text-[#1C1B18] hover:border-[#CFC8B8]"
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="admin-docs-faq-filter"
+                            transition={{
+                              duration: 0.2,
+                              ease: EDITORIAL_EASE,
+                            }}
+                            className="absolute inset-0 rounded-[7px] bg-[#143A3B]"
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          <span>{cat}</span>
+                          <span
+                            className={`font-mono text-[10px] tabular-nums ${
+                              active ? "text-[#E4DFD3]" : "text-[#5F5B52]/80"
+                            }`}
+                          >
+                            ({count})
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={openAddFaqModal}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah FAQ</span>
+                </button>
+              </div>
+
+              {/* FAQ List */}
+              <div key={faqFilter} className="space-y-3">
+                {filteredFaqs.map((faq, index) => (
+                  <motion.article
+                    key={faq.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.18,
+                      delay: Math.min(index * 0.025, 0.14),
+                      ease: EDITORIAL_EASE,
+                    }}
+                    className="bg-[#FFFFFF] border border-[#E4DFD3] hover:border-[#CFC8B8] rounded-xl p-5 transition-colors flex flex-col md:flex-row md:items-start justify-between gap-4"
+                  >
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <span className="inline-flex px-2.5 py-0.5 rounded-md bg-[#F7EDE3] border border-[#E3C5AB] text-[11px] font-semibold uppercase tracking-wide text-[#945421]">
+                        {faq.category}
+                      </span>
+                      <h3 className="font-serif text-base font-bold text-[#1C1B18] leading-snug">
+                        {faq.question}
+                      </h3>
+                      <p className="text-sm text-[#5F5B52] leading-relaxed line-clamp-2">
+                        {faq.answer}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openEditFaqModal(faq)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#CFC8B8] bg-[#FFFFFF] hover:bg-[#EFECE4] text-[#1C1B18] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-[#143A3B]" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDelete({ kind: "faq", item: faq })
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E3C5AB] bg-[#F7EDE3]/70 hover:bg-[#F7EDE3] text-[#945421] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Hapus</span>
+                      </button>
+                    </div>
+                  </motion.article>
+                ))}
+
+                {filteredFaqs.length === 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+                    className="bg-[#FFFFFF] border border-[#E4DFD3] rounded-xl p-8 text-center text-sm text-[#5F5B52]"
+                  >
+                    Belum ada panduan FAQ untuk kategori {faqFilter}.
+                  </motion.div>
+                )}
+              </div>
+            </div>
+          )}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Modal: Tambah Template Dokumen */}
-      {templateModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B18]/50 backdrop-blur-[2px] p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Tambah Template Dokumen"
-        >
-          <div className="w-full max-w-lg bg-[#FFFFFF] border border-[#CFC8B8] rounded-xl shadow-xl overflow-hidden">
-            <div className="px-6 py-4 bg-[#EFECE4] border-b border-[#E4DFD3] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FolderDown className="w-4 h-4 text-[#143A3B]" />
-                <h3 className="font-serif text-lg font-bold text-[#1C1B18]">
-                  Tambah Template Dokumen
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setTemplateModalOpen(false)}
-                aria-label="Tutup modal template"
-                className="p-1 rounded-md text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#E4DFD3] cursor-pointer"
+      <AdminModal
+        isOpen={templateModalOpen}
+        onClose={() => setTemplateModalOpen(false)}
+        title="Tambah Template Dokumen"
+        subtitle="Formulir siap unduh akan langsung tampil di halaman /bantuan"
+        icon={<FolderDown className="w-4 h-4 text-[#143A3B]" />}
+        maxWidthClassName="max-w-lg"
+        ariaLabel="Tambah Template Dokumen"
+      >
+        <form onSubmit={handleCreateTemplate} className="p-6 space-y-4">
+          <div>
+            <label
+              htmlFor="tpl-title-input"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Judul Template *
+            </label>
+            <input
+              id="tpl-title-input"
+              type="text"
+              required
+              value={tplTitle}
+              onChange={(e) => setTplTitle(e.target.value)}
+              placeholder="Contoh: Formulir Peminjaman Mikrofilm Arsip"
+              className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label
+                htmlFor="tpl-format-select"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
               >
-                <X className="w-4 h-4" />
-              </button>
+                Format
+              </label>
+              <select
+                id="tpl-format-select"
+                value={tplFormat}
+                onChange={(e) =>
+                  setTplFormat(e.target.value as TemplateDocument["format"])
+                }
+                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs font-semibold text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+              >
+                <option value="PDF">PDF</option>
+                <option value="DOCX">DOCX</option>
+              </select>
             </div>
 
-            <form onSubmit={handleCreateTemplate} className="p-6 space-y-4">
-              <div>
-                <label
-                  htmlFor="tpl-title-input"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Judul Template *
-                </label>
-                <input
-                  id="tpl-title-input"
-                  type="text"
-                  required
-                  value={tplTitle}
-                  onChange={(e) => setTplTitle(e.target.value)}
-                  placeholder="Contoh: Formulir Peminjaman Mikrofilm Arsip"
-                  className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF]"
-                />
-              </div>
+            <div>
+              <label
+                htmlFor="tpl-size-input"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
+                Ukuran File *
+              </label>
+              <input
+                id="tpl-size-input"
+                type="text"
+                required
+                value={tplFileSize}
+                onChange={(e) => setTplFileSize(e.target.value)}
+                placeholder="250 KB"
+                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+              />
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label
-                    htmlFor="tpl-format-select"
-                    className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                  >
-                    Format
-                  </label>
-                  <select
-                    id="tpl-format-select"
-                    value={tplFormat}
-                    onChange={(e) =>
-                      setTplFormat(
-                        e.target.value as TemplateDocument["format"]
-                      )
-                    }
-                    className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs font-semibold text-[#1C1B18] focus:outline-none focus:border-[#143A3B]"
-                  >
-                    <option value="PDF">PDF</option>
-                    <option value="DOCX">DOCX</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="tpl-size-input"
-                    className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                  >
-                    Ukuran File *
-                  </label>
-                  <input
-                    id="tpl-size-input"
-                    type="text"
-                    required
-                    value={tplFileSize}
-                    onChange={(e) => setTplFileSize(e.target.value)}
-                    placeholder="250 KB"
-                    className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="tpl-category-select"
-                    className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                  >
-                    Kategori
-                  </label>
-                  <select
-                    id="tpl-category-select"
-                    value={tplCategory}
-                    onChange={(e) => setTplCategory(e.target.value)}
-                    className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B]"
-                  >
-                    {TEMPLATE_CATEGORY_OPTIONS.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="tpl-desc-input"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Deskripsi *
-                </label>
-                <textarea
-                  id="tpl-desc-input"
-                  rows={2}
-                  required
-                  value={tplDescription}
-                  onChange={(e) => setTplDescription(e.target.value)}
-                  placeholder="Penjelasan singkat kegunaan formulir bagi pemohon..."
-                  className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="tpl-sample-input"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Isi Contoh (Untuk Unduhan Simulasi)
-                </label>
-                <textarea
-                  id="tpl-sample-input"
-                  rows={3}
-                  value={tplSampleContent}
-                  onChange={(e) => setTplSampleContent(e.target.value)}
-                  placeholder="Konten teks yang akan diunduh saat pengguna menekan tombol Unduh..."
-                  className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setTemplateModalOpen(false)}
-                  className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold cursor-pointer"
-                >
-                  Simpan Template
-                </button>
-              </div>
-            </form>
+            <div>
+              <label
+                htmlFor="tpl-category-select"
+                className="block text-xs font-semibold text-[#1C1B18] mb-1"
+              >
+                Kategori
+              </label>
+              <select
+                id="tpl-category-select"
+                value={tplCategory}
+                onChange={(e) => setTplCategory(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+              >
+                {TEMPLATE_CATEGORY_OPTIONS.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label
+              htmlFor="tpl-desc-input"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Deskripsi *
+            </label>
+            <textarea
+              id="tpl-desc-input"
+              rows={2}
+              required
+              value={tplDescription}
+              onChange={(e) => setTplDescription(e.target.value)}
+              placeholder="Penjelasan singkat kegunaan formulir bagi pemohon..."
+              className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="tpl-sample-input"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Isi Contoh (Untuk Unduhan Simulasi)
+            </label>
+            <textarea
+              id="tpl-sample-input"
+              rows={3}
+              value={tplSampleContent}
+              onChange={(e) => setTplSampleContent(e.target.value)}
+              placeholder="Konten teks yang akan diunduh saat pengguna menekan tombol Unduh..."
+              className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] font-mono text-xs text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setTemplateModalOpen(false)}
+              className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              Simpan Template
+            </button>
+          </div>
+        </form>
+      </AdminModal>
 
       {/* Modal: Tambah / Edit FAQ */}
-      {faqModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1B18]/50 backdrop-blur-[2px] p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}
-        >
-          <div className="w-full max-w-lg bg-[#FFFFFF] border border-[#CFC8B8] rounded-xl shadow-xl overflow-hidden">
-            <div className="px-6 py-4 bg-[#EFECE4] border-b border-[#E4DFD3] flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-[#B4692D]" />
-                <h3 className="font-serif text-lg font-bold text-[#1C1B18]">
-                  {editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setFaqModalOpen(false);
-                  setEditingFaq(null);
-                }}
-                aria-label="Tutup modal FAQ"
-                className="p-1 rounded-md text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#E4DFD3] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveFaq} className="p-6 space-y-4">
-              <div>
-                <label
-                  htmlFor="faq-category-select"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Kategori FAQ
-                </label>
-                <select
-                  id="faq-category-select"
-                  value={faqCategory}
-                  onChange={(e) =>
-                    setFaqCategory(e.target.value as FaqItem["category"])
-                  }
-                  className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs font-medium text-[#1C1B18] focus:outline-none focus:border-[#143A3B]"
-                >
-                  {FAQ_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="faq-question-input"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Pertanyaan *
-                </label>
-                <input
-                  id="faq-question-input"
-                  type="text"
-                  required
-                  value={faqQuestion}
-                  onChange={(e) => setFaqQuestion(e.target.value)}
-                  placeholder="Contoh: Bagaimana prosedur legalisasi arsip foto sejarah?"
-                  className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="faq-answer-input"
-                  className="block text-xs font-semibold text-[#1C1B18] mb-1"
-                >
-                  Jawaban *
-                </label>
-                <textarea
-                  id="faq-answer-input"
-                  rows={4}
-                  required
-                  value={faqAnswer}
-                  onChange={(e) => setFaqAnswer(e.target.value)}
-                  placeholder="Tuliskan penjelasan resmi yang ringkas dan mudah dipahami pemohon..."
-                  className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFaqModalOpen(false);
-                    setEditingFaq(null);
-                  }}
-                  className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold cursor-pointer"
-                >
-                  {editingFaq ? "Simpan Perubahan" : "Simpan FAQ"}
-                </button>
-              </div>
-            </form>
+      <AdminModal
+        isOpen={faqModalOpen}
+        onClose={() => {
+          setFaqModalOpen(false);
+          setEditingFaq(null);
+        }}
+        title={editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}
+        subtitle="Perubahan panduan langsung tampil pada bagian FAQ di halaman /bantuan"
+        icon={<HelpCircle className="w-4 h-4 text-[#B4692D]" />}
+        maxWidthClassName="max-w-lg"
+        ariaLabel={editingFaq ? "Edit Panduan FAQ" : "Tambah Panduan FAQ"}
+      >
+        <form onSubmit={handleSaveFaq} className="p-6 space-y-4">
+          <div>
+            <label
+              htmlFor="faq-category-select"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Kategori FAQ
+            </label>
+            <select
+              id="faq-category-select"
+              value={faqCategory}
+              onChange={(e) =>
+                setFaqCategory(e.target.value as FaqItem["category"])
+              }
+              className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-xs font-medium text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] cursor-pointer transition-colors"
+            >
+              {FAQ_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
-        </div>
-      )}
+
+          <div>
+            <label
+              htmlFor="faq-question-input"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Pertanyaan *
+            </label>
+            <input
+              id="faq-question-input"
+              type="text"
+              required
+              value={faqQuestion}
+              onChange={(e) => setFaqQuestion(e.target.value)}
+              placeholder="Contoh: Bagaimana prosedur legalisasi arsip foto sejarah?"
+              className="w-full h-10 px-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="faq-answer-input"
+              className="block text-xs font-semibold text-[#1C1B18] mb-1"
+            >
+              Jawaban *
+            </label>
+            <textarea
+              id="faq-answer-input"
+              rows={4}
+              required
+              value={faqAnswer}
+              onChange={(e) => setFaqAnswer(e.target.value)}
+              placeholder="Tuliskan penjelasan resmi yang ringkas dan mudah dipahami pemohon..."
+              className="w-full p-3 rounded-lg border border-[#CFC8B8] bg-[#F7F5F0] text-sm text-[#1C1B18] focus:outline-none focus:border-[#143A3B] focus:bg-[#FFFFFF] transition-colors"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setFaqModalOpen(false);
+                setEditingFaq(null);
+              }}
+              className="px-4 py-2 rounded-lg border border-[#CFC8B8] text-xs font-semibold text-[#5F5B52] hover:text-[#1C1B18] hover:bg-[#F7F5F0] transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-lg bg-[#143A3B] hover:bg-[#0D2829] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              {editingFaq ? "Simpan Perubahan" : "Simpan FAQ"}
+            </button>
+          </div>
+        </form>
+      </AdminModal>
+
+      {/* Delete Template / FAQ Confirmation */}
+      <AdminConfirmDialog
+        isOpen={Boolean(confirmDelete)}
+        onClose={() => setConfirmDelete(null)}
+        onConfirm={() => {
+          if (!confirmDelete) return;
+          if (confirmDelete.kind === "template") {
+            onDeleteTemplate(confirmDelete.item.id);
+          } else {
+            onDeleteFaq(confirmDelete.item.id);
+          }
+          setConfirmDelete(null);
+        }}
+        title={
+          confirmDelete?.kind === "template"
+            ? "Hapus Template Dokumen?"
+            : "Hapus Panduan FAQ?"
+        }
+        description={
+          confirmDelete?.kind === "template"
+            ? `Template "${confirmDelete.item.title}" (${confirmDelete.item.format} · ${confirmDelete.item.fileName}) akan dihapus dari daftar unduhan publik.`
+            : confirmDelete?.kind === "faq"
+              ? `Pertanyaan "${confirmDelete.item.question}" pada kategori ${confirmDelete.item.category} akan dihapus dari halaman bantuan.`
+              : ""
+        }
+        confirmLabel={
+          confirmDelete?.kind === "template" ? "Hapus Template" : "Hapus FAQ"
+        }
+        cancelLabel="Batal"
+      />
     </div>
   );
 }

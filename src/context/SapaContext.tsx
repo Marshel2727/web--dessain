@@ -5,10 +5,12 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ARCHIVES } from "@/data/archives";
 import { FAQ_ITEMS, TEMPLATE_DOCUMENTS } from "@/data/downloads-faq";
 import { SERVICES } from "@/data/services";
@@ -43,6 +45,9 @@ export interface SapaContextValue {
   trackingRecords: Record<string, TrackingRecord>;
   activeReceipt: string;
   setActiveReceipt: (receipt: string) => void;
+  highlightedServiceId: string | null;
+  focusServiceInCatalog: (serviceId: string) => void;
+  trackTrigger: number;
   archives: ArchiveItem[];
   services: ServiceItem[];
   templates: TemplateDocument[];
@@ -122,16 +127,89 @@ function formatNowWib(): string {
   return `${day} ${month} ${year}, ${hours}:${minutes} WIB`;
 }
 
+const STORAGE_KEY_RECEIPTS = "sapa-resi-v1";
+const EMPTY_SAVED_RECEIPTS: Record<string, TrackingRecord> = {};
+let cachedReceiptsRaw: string | null = null;
+let cachedReceiptsParsed: Record<string, TrackingRecord> = EMPTY_SAVED_RECEIPTS;
+
+function getSavedReceiptsSnapshot(): Record<string, TrackingRecord> {
+  if (typeof window === "undefined") return EMPTY_SAVED_RECEIPTS;
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY_RECEIPTS);
+    if (!raw) {
+      cachedReceiptsRaw = null;
+      cachedReceiptsParsed = EMPTY_SAVED_RECEIPTS;
+      return EMPTY_SAVED_RECEIPTS;
+    }
+    if (raw === cachedReceiptsRaw) {
+      return cachedReceiptsParsed;
+    }
+    const parsed = JSON.parse(raw) as Record<string, TrackingRecord>;
+    if (parsed && typeof parsed === "object") {
+      cachedReceiptsRaw = raw;
+      cachedReceiptsParsed = parsed;
+      return cachedReceiptsParsed;
+    }
+  } catch {
+    // Ignore malformed localStorage payload
+  }
+  return EMPTY_SAVED_RECEIPTS;
+}
+
+function getServerSavedReceiptsSnapshot(): Record<string, TrackingRecord> {
+  return EMPTY_SAVED_RECEIPTS;
+}
+
+function subscribeSavedReceipts(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === STORAGE_KEY_RECEIPTS) {
+      callback();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("sapa-resi-sync", callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("sapa-resi-sync", callback);
+  };
+}
+
 const SapaContext = createContext<SapaContextValue | null>(null);
 
 export function SapaProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
-  const [trackingRecords, setTrackingRecords] = useState<
+  const savedReceipts = useSyncExternalStore(
+    subscribeSavedReceipts,
+    getSavedReceiptsSnapshot,
+    getServerSavedReceiptsSnapshot
+  );
+  const [memoryTrackingRecords, setMemoryTrackingRecords] = useState<
     Record<string, TrackingRecord>
-  >(INITIAL_TRACKING_RECORDS);
+  >({});
+  const trackingRecords = useMemo<Record<string, TrackingRecord>>(
+    () => ({
+      ...INITIAL_TRACKING_RECORDS,
+      ...savedReceipts,
+      ...memoryTrackingRecords,
+    }),
+    [savedReceipts, memoryTrackingRecords]
+  );
+  const submittedCount = useMemo(
+    () =>
+      Object.keys(trackingRecords).filter(
+        (code) => !(code in INITIAL_TRACKING_RECORDS)
+      ).length,
+    [trackingRecords]
+  );
   const [activeReceipt, setActiveReceipt] = useState("LADS-2026-0891");
+  const [highlightedServiceId, setHighlightedServiceId] = useState<string | null>(
+    null
+  );
+  const [trackTrigger, setTrackTrigger] = useState(0);
   const [archives, setArchives] = useState<ArchiveItem[]>(ARCHIVES);
   const [services, setServices] = useState<ServiceItem[]>(SERVICES);
   const [templates, setTemplates] =
@@ -149,9 +227,9 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
     null
   );
   const [toast, setToast] = useState<ToastMessage | null>(null);
-  const [submittedCount, setSubmittedCount] = useState(0);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const highlightTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearToast = useCallback(() => {
     if (toastTimerRef.current) {
@@ -188,6 +266,9 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
     return () => {
       if (toastTimerRef.current) {
         clearTimeout(toastTimerRef.current);
+      }
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
       }
     };
   }, []);
@@ -294,10 +375,23 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         stages: updatedStages,
       };
 
-      setTrackingRecords((prev) => ({
+      setMemoryTrackingRecords((prev) => ({
         ...prev,
         [receiptNumber]: nextRecord,
       }));
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY_RECEIPTS);
+        const saved = raw
+          ? (JSON.parse(raw) as Record<string, TrackingRecord>)
+          : {};
+        if (receiptNumber in saved || !(receiptNumber in INITIAL_TRACKING_RECORDS)) {
+          saved[receiptNumber] = nextRecord;
+          window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
+          window.dispatchEvent(new Event("sapa-resi-sync"));
+        }
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
       setActiveReceipt(receiptNumber);
 
       notify(
@@ -496,12 +590,22 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const handleSubmitSuccess = useCallback(
     (record: TrackingRecord) => {
-      setTrackingRecords((prev) => ({
+      setMemoryTrackingRecords((prev) => ({
         ...prev,
         [record.receiptNumber]: record,
       }));
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY_RECEIPTS);
+        const saved = raw
+          ? (JSON.parse(raw) as Record<string, TrackingRecord>)
+          : {};
+        saved[record.receiptNumber] = record;
+        window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
+        window.dispatchEvent(new Event("sapa-resi-sync"));
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
       setActiveReceipt(record.receiptNumber);
-      setSubmittedCount((count) => count + 1);
       notify(
         "Permohonan berhasil dikirim",
         `Nomor resi ${record.receiptNumber} telah tercatat pada sistem pelacakan LADS.`,
@@ -511,13 +615,38 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
+  const focusServiceInCatalog = useCallback(
+    (serviceId: string) => {
+      setHighlightedServiceId(serviceId);
+      if (highlightTimerRef.current) {
+        clearTimeout(highlightTimerRef.current);
+      }
+      highlightTimerRef.current = setTimeout(() => {
+        setHighlightedServiceId(null);
+        highlightTimerRef.current = null;
+      }, 2200);
+
+      if (pathname === "/") {
+        document.getElementById("layanan")?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        router.push("/#layanan");
+      }
+    },
+    [pathname, router]
+  );
+
   const goToTracking = useCallback(
     (receiptNumber: string) => {
       setActiveReceipt(receiptNumber);
+      setTrackTrigger((prev) => prev + 1);
       setSubmissionModalOpen(false);
-      router.push("/pelacakan");
+      if (pathname === "/") {
+        document.getElementById("lacak")?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        router.push("/#lacak");
+      }
     },
-    [router]
+    [pathname, router]
   );
 
   const goToCatalog = useCallback(
@@ -525,28 +654,41 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       if (category) {
         setSelectedCategory(category);
       }
-      router.push("/layanan");
+      if (pathname === "/") {
+        document.getElementById("layanan")?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        router.push("/#layanan");
+      }
     },
-    [router]
+    [pathname, router]
   );
 
   const downloadTemplate = useCallback(
     (doc: TemplateDocument) => {
-      const mimeType =
-        doc.format === "PDF"
-          ? "application/pdf"
-          : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-      const blob = new Blob([doc.sampleContent], {
-        type: `${mimeType};charset=utf-8`,
-      });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = doc.fileName;
-      document.body.appendChild(anchor);
-      anchor.click();
-      document.body.removeChild(anchor);
-      URL.revokeObjectURL(url);
+      if (doc.staticFileUrl) {
+        const anchor = document.createElement("a");
+        anchor.href = doc.staticFileUrl;
+        anchor.download = doc.fileName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+      } else {
+        const mimeType =
+          doc.format === "PDF"
+            ? "application/pdf"
+            : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        const blob = new Blob([doc.sampleContent], {
+          type: `${mimeType};charset=utf-8`,
+        });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = doc.fileName;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        URL.revokeObjectURL(url);
+      }
 
       notify(
         "Template berhasil diunduh",
@@ -568,6 +710,9 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         trackingRecords,
         activeReceipt,
         setActiveReceipt,
+        highlightedServiceId,
+        focusServiceInCatalog,
+        trackTrigger,
         archives,
         services,
         templates,

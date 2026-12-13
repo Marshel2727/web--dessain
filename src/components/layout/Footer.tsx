@@ -1,37 +1,84 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
+import { HeritageIcon } from "@/components/ui/HeritageIcons";
+import type { ServiceItem } from "@/types/sapa";
 
-const FOOTER_LINKS = [
-  { href: "/", label: "Pencarian" },
-  { href: "/layanan", label: "Katalog Layanan" },
-  { href: "/pelacakan", label: "Lacak Resi" },
-  { href: "/unduhan", label: "Unduhan & FAQ" },
-];
+export interface FooterProps {
+  services: ServiceItem[];
+  onOpenSubmission: (serviceId?: string) => void;
+}
 
-export function Footer() {
+export function Footer({ services, onOpenSubmission }: FooterProps) {
   return (
-    <footer className="border-t border-[#E4DFD3] bg-[#F7F5F0] py-4 mt-auto">
-      <div className="w-full max-w-[1840px] mx-auto px-5 sm:px-8 lg:px-10 xl:px-12 2xl:px-16 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#5F5B52]">
-        <div className="text-center sm:text-left">
+    <footer className="site-footer">
+      <div className="container footer-grid">
+        <div className="footer-brand">
+          <a
+            href="#beranda"
+            className="brand brand-light"
+            aria-label="SAPA Digital, kembali ke beranda"
+          >
+            <img src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
+            <span className="brand-text">
+              <span className="brand-name">SAPA Digital</span>
+              <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>
+            </span>
+          </a>
           <p>
-            &copy; 2026 SAPA Digital &middot; Lembaga Arsip &amp; Dokumentasi Sejarah (LADS)
-          </p>
-          <p className="text-[11px] text-[#5F5B52]/85 mt-0.5">
-            Aset kurasi berlisensi terbuka: Wikimedia Commons (KITLV/Nationaal Archief/Leiden/BL), Unsplash &amp; Pexels.
+            Sistem Administrasi &amp; Pelayanan Arsip. Melestarikan arsip negara,
+            manuskrip, dan foto sejarah sambil membuka aksesnya untuk semua.
           </p>
         </div>
-        <nav aria-label="Navigasi Footer" className="flex items-center gap-5">
-          {FOOTER_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="hover:text-[#143A3B] transition-colors font-medium"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+
+        <div>
+          <h3>Layanan</h3>
+          <ul className="footer-links" id="footer-services">
+            {services.map((service) => (
+              <li key={service.id}>
+                <button
+                  type="button"
+                  onClick={() => onOpenSubmission(service.id)}
+                >
+                  {service.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3>Kunjungi kami</h3>
+          <ul className="footer-contact">
+            <li>
+              <HeritageIcon id="i-pin" />
+              <span>Jl. Arsip Nusantara No. 17, Makassar, Sulawesi Selatan</span>
+            </li>
+            <li>
+              <HeritageIcon id="i-clock" />
+              <span>Senin–Jumat, 08.00–16.00 WITA</span>
+            </li>
+            <li>
+              <HeritageIcon id="i-phone" />
+              <a href="tel:+624110001945">(0411) 000-1945</a>
+            </li>
+            <li>
+              <HeritageIcon id="i-mail" />
+              <a href="mailto:layanan@sapa-lads.id">layanan@sapa-lads.id</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="container footer-bottom">
+        <p>
+          &copy; 2026 Lembaga Arsip &amp; Dokumentasi Sejarah. Data pada situs ini
+          bersifat simulasi.
+        </p>
+        <p className="footer-credit">SAPA Digital &middot; Portal Resmi LADS</p>
+        <Link href="/admin">Portal Admin</Link>
+        <a href="#beranda">Kembali ke atas ↑</a>
       </div>
     </footer>
   );
