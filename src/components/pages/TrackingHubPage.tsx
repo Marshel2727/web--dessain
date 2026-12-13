@@ -57,7 +57,6 @@ export function TrackingHubPage() {
     activeReceipt,
     setActiveReceipt,
     trackTrigger,
-    openSubmission,
     notify,
   } = useSapa();
   const searchParams = useSearchParams();
@@ -95,17 +94,14 @@ export function TrackingHubPage() {
     return () => cancelPending();
   }, [cancelPending]);
 
-  const { userReceipts, seedRecords } = useMemo(() => {
+  const userReceipts = useMemo(() => {
     const user: TrackingRecord[] = [];
     for (const [key, rec] of Object.entries(trackingRecords)) {
       if (!SEED_RECEIPT_SET.has(key)) {
         user.push(rec);
       }
     }
-    const seeds = SEED_RECEIPTS.map((code) => trackingRecords[code]).filter(
-      (rec): rec is TrackingRecord => Boolean(rec)
-    );
-    return { userReceipts: user, seedRecords: seeds };
+    return user;
   }, [trackingRecords]);
 
   const runTrack = useCallback(
@@ -243,7 +239,9 @@ export function TrackingHubPage() {
             dan verifikasi TTE.
           </p>
         </header>
-          <div className="tracking-hub-grid">
+          <div
+            className={`tracking-hub-grid${userReceipts.length === 0 ? " is-single" : ""}`}
+          >
             <div className="track-card">
               <form
                 className="track-form"
@@ -288,8 +286,21 @@ export function TrackingHubPage() {
                 </p>
 
                 <p className="track-hint" id="hub-track-hint">
-                  Masukkan kode resi atau pilih langsung dari riwayat resi di
-                  samping.
+                  <span>Contoh simulasi:</span>
+                  {SEED_RECEIPTS.map((code, index) => (
+                    <span key={code}>
+                      {index > 0 && ", "}
+                      <button
+                        type="button"
+                        className="resi-link"
+                        onClick={() =>
+                          runTrack(code, { syncUrl: true, updateActive: true })
+                        }
+                      >
+                        {code}
+                      </button>
+                    </span>
+                  ))}
                 </p>
               </form>
 
@@ -298,8 +309,8 @@ export function TrackingHubPage() {
                   <div className="track-empty">
                     <HeritageIcon id="i-archive" />
                     <p>
-                      Masukkan nomor resi atau pilih salah satu nomor pada
-                      daftar riwayat untuk menampilkan lembar disposisi lengkap.
+                      Masukkan nomor resi Anda untuk menampilkan lembar
+                      disposisi, status tahapan, dan verifikasi TTE.
                     </p>
                   </div>
                 )}
@@ -321,8 +332,8 @@ export function TrackingHubPage() {
                         Nomor resi {searchedCode} tidak ditemukan.
                       </strong>
                       <br />
-                      Periksa kembali nomor pada bukti pengajuan, atau pilih
-                      nomor simulasi dari panel riwayat.
+                      Periksa kembali nomor pada bukti pengajuan, atau coba salah
+                      satu nomor simulasi di atas.
                     </p>
                   </div>
                 )}
@@ -435,6 +446,14 @@ export function TrackingHubPage() {
                               <h4>{stage.title}</h4>
                               <p>{stage.description}</p>
                               <span className="stamp-date">{dateLabel}</span>
+                              {stage.officerNote && (
+                                <p
+                                  className="stamp-note"
+                                  style={{ fontSize: "12.5px", marginTop: "6px" }}
+                                >
+                                  {stage.officerNote}
+                                </p>
+                              )}
                             </div>
                           </li>
                         );
@@ -462,77 +481,6 @@ export function TrackingHubPage() {
                         </div>
                       </div>
                     )}
-
-                    <ol
-                      className="stage-audit-list"
-                      aria-label="Log catatan dan waktu disposisi"
-                    >
-                      {foundRecord.stages.map((stage) => {
-                        const itemState =
-                          isFinished || stage.status === "completed"
-                            ? "is-done"
-                            : stage.status === "current"
-                              ? "is-active"
-                              : "";
-                        const statusText =
-                          itemState === "is-done"
-                            ? "Selesai"
-                            : itemState === "is-active"
-                              ? "Sedang diproses"
-                              : "Menunggu";
-                        return (
-                          <li
-                            key={stage.step}
-                            className={`stage-audit-item${itemState ? ` ${itemState}` : ""}`}
-                          >
-                            <span
-                              className="mono"
-                              style={{
-                                fontSize: "12.5px",
-                                fontWeight: 600,
-                                color: "var(--brass-text)",
-                                whiteSpace: "nowrap",
-                              }}
-                            >
-                              Tahap {stage.step}
-                            </span>
-                            <div style={{ display: "grid", gap: "3px" }}>
-                              <div
-                                style={{
-                                  display: "flex",
-                                  flexWrap: "wrap",
-                                  justifyContent: "space-between",
-                                  gap: "6px 12px",
-                                }}
-                              >
-                                <strong style={{ color: "var(--ink)" }}>
-                                  {stage.title}
-                                </strong>
-                                <span
-                                  className="mono"
-                                  style={{
-                                    fontSize: "12px",
-                                    color: "var(--muted)",
-                                  }}
-                                >
-                                  {stage.timestamp ?? "Menunggu antrean"} ·{" "}
-                                  {statusText}
-                                </span>
-                              </div>
-                              <p
-                                style={{
-                                  fontSize: "13.5px",
-                                  color: "var(--muted)",
-                                }}
-                              >
-                                {stage.officerNote ??
-                                  "Belum ada catatan petugas pada tahap ini."}
-                              </p>
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ol>
 
                     <div className="track-actions">
                       {!isFinished && (
@@ -596,32 +544,15 @@ export function TrackingHubPage() {
               </div>
             </div>
 
-            <aside className="tracking-history" aria-label="Riwayat nomor resi">
-              <div className="history-group">
-                <h2 className="history-group-title">
-                  Pengajuan Anda di Perangkat Ini
-                </h2>
-                {userReceipts.length === 0 ? (
-                  <div
-                    style={{
-                      display: "grid",
-                      gap: "10px",
-                      fontSize: "13.5px",
-                      color: "var(--muted)",
-                    }}
-                  >
-                    <p>
-                      Belum ada pengajuan baru yang tersimpan di perangkat ini.
-                    </p>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => openSubmission()}
-                    >
-                      Ajukan Layanan
-                    </button>
-                  </div>
-                ) : (
+            {userReceipts.length > 0 && (
+              <aside
+                className="tracking-history"
+                aria-label="Riwayat pengajuan di perangkat ini"
+              >
+                <div className="history-group">
+                  <h2 className="history-group-title">
+                    Pengajuan Anda di Perangkat Ini
+                  </h2>
                   <ul
                     style={{
                       listStyle: "none",
@@ -683,74 +614,9 @@ export function TrackingHubPage() {
                       );
                     })}
                   </ul>
-                )}
-              </div>
-
-              <div className="history-group">
-                <h2 className="history-group-title">Resi Simulasi LADS</h2>
-                <ul
-                  style={{
-                    listStyle: "none",
-                    margin: 0,
-                    padding: 0,
-                    display: "grid",
-                    gap: "8px",
-                  }}
-                >
-                  {seedRecords.map((rec) => {
-                    const isActive =
-                      searchedCode === rec.receiptNumber &&
-                      viewStatus === "found";
-                    return (
-                      <li key={rec.receiptNumber}>
-                        <button
-                          type="button"
-                          className={`history-item${isActive ? " is-active" : ""}`}
-                          onClick={() =>
-                            runTrack(rec.receiptNumber, {
-                              syncUrl: true,
-                              updateActive: true,
-                            })
-                          }
-                        >
-                          <span className="history-item-head">
-                            <span className="history-item-code">
-                              {rec.receiptNumber}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                color:
-                                  rec.currentStep >= 4
-                                    ? "var(--success)"
-                                    : "var(--brass-text)",
-                              }}
-                            >
-                              {rec.currentStep >= 4
-                                ? "Selesai"
-                                : `Tahap ${rec.currentStep}/4`}
-                            </span>
-                          </span>
-                          <span
-                            style={{
-                              fontSize: "14px",
-                              fontWeight: 600,
-                              color: "var(--ink)",
-                            }}
-                          >
-                            {rec.applicantName}
-                          </span>
-                          <span className="history-item-meta">
-                            {rec.serviceName}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </aside>
+                </div>
+              </aside>
+            )}
           </div>
         </div>
       </section>

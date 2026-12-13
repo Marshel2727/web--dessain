@@ -1254,6 +1254,9 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   gap: 28px;
   align-items: start;
 }
+.sapa-public .tracking-hub-grid.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
 .sapa-public .tracking-history {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -1341,31 +1344,6 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   font-size: 13px;
   font-weight: 600;
   color: var(--success);
-}
-.sapa-public .stage-audit-list {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 24px 0 0;
-  border-top: 1px dashed var(--line-strong);
-  display: grid;
-  gap: 12px;
-}
-.sapa-public .stage-audit-item {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--parchment);
-  border: 1px solid var(--line);
-  font-size: 14px;
-}
-.sapa-public .stage-audit-item.is-active {
-  border-color: var(--brass);
-  background: #FBF7EE;
-}
-.sapa-public .stage-audit-item.is-done {
-  border-color: rgba(63, 125, 88, .28);
 }
 
 /* ---------- Responsive ---------- */
