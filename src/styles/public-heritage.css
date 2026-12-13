@@ -264,8 +264,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
     url("/assets/heritage/hero-bg.jpg") center 35% / cover no-repeat;
 }
 .sapa-public .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 56px; align-items: center; }
-.sapa-public .hero-kicker { font-size: 14px; font-weight: 600; color: var(--brass-text); margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
-.sapa-public .hero-kicker::before { content: ""; width: 28px; height: 2px; background: var(--brass); flex-shrink: 0; }
+.sapa-public .hero-kicker { font-size: 14px; font-weight: 600; color: var(--brass-text); margin-bottom: 18px; }
 .sapa-public .hero h1 { font-size: clamp(40px, 5.2vw, 64px); font-weight: 600; line-height: 1.04; letter-spacing: -.025em; }
 .sapa-public .hero h1 em { font-style: italic; font-weight: 500; color: var(--ink-soft); }
 .sapa-public .lead { margin-top: 20px; font-size: 18px; color: var(--muted); max-width: 52ch; }
@@ -1186,58 +1185,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
-  margin-bottom: 48px;
 }
-.sapa-public .svc-meta-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.sapa-public .svc-meta-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: var(--parchment);
-  border: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--ink-soft);
-}
-.sapa-public .svc-meta-pill strong { color: var(--ink); font-weight: 600; }
-.sapa-public .sla-table-wrap {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  overflow-x: auto;
-}
-.sapa-public .sla-table {
-  width: 100%;
-  min-width: 680px;
-  border-collapse: collapse;
-  text-align: left;
-  font-size: 14.5px;
-}
-.sapa-public .sla-table th {
-  padding: 14px 18px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--brass-text);
-  background: #FBF7EE;
-  border-bottom: 1px solid var(--line-strong);
-}
-.sapa-public .sla-table td {
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--line);
-  color: var(--text);
-  vertical-align: middle;
-}
-.sapa-public .sla-table tbody tr:last-child td { border-bottom: 0; }
-.sapa-public .sla-table tbody tr:hover td { background: rgba(246, 241, 231, .55); }
 
 /* Tracking Hub (/pelacakan) */
 .sapa-public .tracking-hub-grid {

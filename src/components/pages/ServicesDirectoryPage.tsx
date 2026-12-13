@@ -102,8 +102,8 @@ export function ServicesDirectoryPage() {
           </nav>
           <h1 id="layanan-page-title">Layanan Administrasi &amp; Kearsipan</h1>
           <p className="subpage-desc">
-            Daftar layanan kearsipan LADS lengkap dengan persyaratan, estimasi
-            waktu, biaya, dan format keluaran digital.
+            Daftar layanan kearsipan LADS beserta persyaratan dan estimasi
+            waktunya.
           </p>
         </header>
 
@@ -226,18 +226,6 @@ export function ServicesDirectoryPage() {
                       ))}
                     </ul>
 
-                    <div className="svc-meta-pills">
-                      <span className="svc-meta-pill">
-                        SLA: <strong>{service.estimatedTime}</strong>
-                      </span>
-                      <span className="svc-meta-pill">
-                        Biaya: <strong>{service.fee}</strong>
-                      </span>
-                      <span className="svc-meta-pill">
-                        Keluaran: <strong>{service.outputFormat}</strong>
-                      </span>
-                    </div>
-
                     <div className="card-foot">
                       <span className="card-time">
                         <HeritageIcon id="i-clock" className="icon" />
@@ -256,55 +244,6 @@ export function ServicesDirectoryPage() {
               ))}
             </div>
           )}
-
-          <div style={{ marginTop: 12 }} aria-labelledby="sla-table-title">
-            <div style={{ marginBottom: 16 }}>
-              <h3 id="sla-table-title" style={{ fontSize: 24 }}>
-                Matriks Perbandingan SLA, Biaya &amp; Keluaran Layanan
-              </h3>
-              <p style={{ color: "var(--muted)", marginTop: 4, fontSize: 15 }}>
-                Acuan standar pelayanan publik LADS untuk seluruh jalur
-                pengajuan daring.
-              </p>
-            </div>
-            <div className="sla-table-wrap">
-              <table className="sla-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Kode</th>
-                    <th scope="col">Layanan</th>
-                    <th scope="col">Kategori</th>
-                    <th scope="col">Estimasi</th>
-                    <th scope="col">Biaya</th>
-                    <th scope="col">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {services.map((service) => (
-                    <tr key={service.id}>
-                      <td className="mono">{service.code}</td>
-                      <td>
-                        <strong>{service.name}</strong>
-                      </td>
-                      <td>{service.category}</td>
-                      <td className="mono">{service.estimatedTime}</td>
-                      <td>{service.fee}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-ghost"
-                          style={{ minHeight: 36, padding: "0 14px", fontSize: 13.5 }}
-                          onClick={() => openSubmission(service.id)}
-                        >
-                          Ajukan
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
         </div>
       </section>
   );
