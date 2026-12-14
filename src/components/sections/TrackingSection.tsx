@@ -30,11 +30,6 @@ const SAMPLE_RECEIPTS = [
   "LADS-2026-0745",
 ] as const;
 
-const KNOWN_SEED_RECEIPTS = new Set<string>([
-  ...SAMPLE_RECEIPTS,
-  "LADS-2026-0914",
-]);
-
 const STEP_ICON_MAP: Record<1 | 2 | 3 | 4, HeritageIconId> = {
   1: "i-inbox",
   2: "i-clipboard",
@@ -81,12 +76,10 @@ export function TrackingSection({
     recordsRef.current = records;
   }, [records]);
 
-  const sampleButtons = useMemo(() => {
-    const keys = Object.keys(records);
-    const orderedSamples = SAMPLE_RECEIPTS.filter((code) => Boolean(records[code]));
-    const customReceipts = keys.filter((code) => !KNOWN_SEED_RECEIPTS.has(code));
-    return [...orderedSamples, ...customReceipts];
-  }, [records]);
+  const sampleButtons = useMemo(
+    () => SAMPLE_RECEIPTS.filter((code) => Boolean(records[code])),
+    [records]
+  );
 
   const cancelPending = useCallback(() => {
     if (timerRef.current) {
@@ -471,7 +464,7 @@ export function TrackingSection({
             }
             className="btn btn-primary"
           >
-            Buka Pusat Pelacakan &amp; Riwayat{" "}
+            Buka Pusat Pelacakan{" "}
             <HeritageIcon id="i-arrow" className="icon" />
           </Link>
         </div>

@@ -212,73 +212,12 @@
 }
 
 /* Tracking Hub (/pelacakan) */
-.sapa-public .tracking-hub-grid {
+.sapa-public .tracking-hub-grid,
+.sapa-public .tracking-hub-grid.is-single {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   align-items: start;
-}
-.sapa-public .tracking-hub-grid.is-single {
-  grid-template-columns: minmax(0, 1fr);
-}
-.sapa-public .tracking-history {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: var(--shadow-sm);
-  display: grid;
-  gap: 20px;
-}
-.sapa-public .history-group {
-  display: grid;
-  gap: 10px;
-}
-.sapa-public .history-group-title {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--brass-text);
-  font-weight: 600;
-}
-.sapa-public .history-item {
-  width: 100%;
-  display: grid;
-  gap: 4px;
-  text-align: left;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--parchment);
-  transition: border-color .2s, background-color .2s, transform .2s var(--ease);
-}
-.sapa-public .history-item:hover {
-  border-color: var(--line-strong);
-  background: #FBF7EE;
-  transform: translateY(-1px);
-}
-.sapa-public .history-item.is-active {
-  border-color: var(--ink);
-  background: var(--paper);
-  box-shadow: 0 0 0 1px var(--ink), var(--shadow-sm);
-}
-.sapa-public .history-item-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.sapa-public .history-item-code {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-}
-.sapa-public .history-item-meta {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.4;
 }
 .sapa-public .tte-verify-box {
   display: flex;
@@ -328,11 +267,9 @@
   .sapa-public .explorer-toolbar { padding: 16px; }
   .sapa-public .explorer-controls { flex-direction: column; align-items: stretch; }
   .sapa-public .explorer-selects select { width: 100%; }
-  .sapa-public .tracking-history { padding: 18px; }
 }
 
 @media print {
-  .sapa-public .tracking-history,
   .sapa-public .subpage-header {
     display: none !important;
   }

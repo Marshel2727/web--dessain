@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -25,8 +24,6 @@ const SEED_RECEIPTS = [
   "LADS-2026-0745",
   "LADS-2026-0914",
 ] as const;
-
-const SEED_RECEIPT_SET = new Set<string>(SEED_RECEIPTS);
 
 const STEP_ICON_MAP: Record<1 | 2 | 3 | 4, HeritageIconId> = {
   1: "i-inbox",
@@ -94,16 +91,6 @@ export function TrackingHubPage() {
   useEffect(() => {
     return () => cancelPending();
   }, [cancelPending]);
-
-  const userReceipts = useMemo(() => {
-    const user: TrackingRecord[] = [];
-    for (const [key, rec] of Object.entries(trackingRecords)) {
-      if (!SEED_RECEIPT_SET.has(key)) {
-        user.push(rec);
-      }
-    }
-    return user;
-  }, [trackingRecords]);
 
   const runTrack = useCallback(
     (
@@ -237,15 +224,13 @@ export function TrackingHubPage() {
             <span aria-hidden="true">/</span>
             <span>Lacak Status</span>
           </nav>
-          <h1 id="pelacakan-page-title">Pusat Pelacakan &amp; Riwayat Resi</h1>
+          <h1 id="pelacakan-page-title">Pusat Pelacakan Permohonan</h1>
           <p className="subpage-desc">
             Masukkan nomor resi untuk memantau tahap proses, catatan arsiparis,
             dan verifikasi TTE.
           </p>
         </header>
-          <div
-            className={`tracking-hub-grid${userReceipts.length === 0 ? " is-single" : ""}`}
-          >
+          <div className="tracking-hub-grid is-single">
             <div className="track-card">
               <form
                 className="track-form"
@@ -563,84 +548,6 @@ export function TrackingHubPage() {
                 )}
               </div>
             </div>
-
-            {userReceipts.length > 0 && (
-              <aside
-                className="tracking-history"
-                aria-label="Riwayat pengajuan di perangkat ini"
-              >
-                <div className="history-group">
-                  <h2 className="history-group-title">
-                    Pengajuan Anda di Perangkat Ini
-                  </h2>
-                  <ul
-                    style={{
-                      listStyle: "none",
-                      margin: 0,
-                      padding: 0,
-                      display: "grid",
-                      gap: "8px",
-                    }}
-                  >
-                    {userReceipts.map((rec) => {
-                      const isActive =
-                        searchedCode === rec.receiptNumber &&
-                        viewStatus === "found";
-                      return (
-                        <li key={rec.receiptNumber}>
-                          <button
-                            type="button"
-                            className={`history-item${isActive ? " is-active" : ""}`}
-                            onClick={() =>
-                              runTrack(rec.receiptNumber, {
-                                syncUrl: true,
-                                updateActive: true,
-                              })
-                            }
-                          >
-                            <span className="history-item-head">
-                              <span className="history-item-code">
-                                {rec.receiptNumber}
-                              </span>
-                              <span
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: 600,
-                                  color:
-                                    rec.status === "rejected"
-                                      ? "var(--error)"
-                                      : rec.currentStep >= 4
-                                        ? "var(--success)"
-                                        : "var(--brass-text)",
-                                }}
-                              >
-                                {rec.status === "rejected"
-                                  ? "Ditolak"
-                                  : rec.currentStep >= 4
-                                    ? "Selesai"
-                                    : `Tahap ${rec.currentStep}/4`}
-                              </span>
-                            </span>
-                            <span
-                              style={{
-                                fontSize: "14px",
-                                fontWeight: 600,
-                                color: "var(--ink)",
-                              }}
-                            >
-                              {rec.applicantName}
-                            </span>
-                            <span className="history-item-meta">
-                              {rec.serviceName}
-                            </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </aside>
-            )}
           </div>
         </div>
       </section>
