@@ -57,6 +57,7 @@ export interface TrackingStage {
 export interface TrackingRecord {
   receiptNumber: string;
   applicantName: string;
+  applicantEmail?: string;
   institution: string;
   serviceId: string;
   serviceName: string;
@@ -96,6 +97,7 @@ export interface FaqItem {
 
 export interface SubmissionFormData {
   applicantName: string;
+  applicantEmail?: string;
   institution: string;
   serviceId: string;
   serviceName: string;

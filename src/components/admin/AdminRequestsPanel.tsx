@@ -190,6 +190,7 @@ export function AdminRequestsPanel({
       return (
         rec.receiptNumber.toLowerCase().includes(q) ||
         rec.applicantName.toLowerCase().includes(q) ||
+        (rec.applicantEmail ?? "").toLowerCase().includes(q) ||
         rec.institution.toLowerCase().includes(q) ||
         rec.serviceName.toLowerCase().includes(q) ||
         (rec.documentFileName ?? "").toLowerCase().includes(q) ||
@@ -865,6 +866,11 @@ export function AdminRequestsPanel({
                         <p className="text-[11px] text-[#6B675E] truncate">
                           {activeRecord.institution}
                         </p>
+                        {activeRecord.applicantEmail && (
+                          <p className="text-[11px] font-mono text-[#1F3A34] truncate mt-0.5">
+                            {activeRecord.applicantEmail}
+                          </p>
+                        )}
                       </div>
                       <div className="min-w-0">
                         <p className="text-[11px] text-[#6B675E]">

@@ -274,6 +274,7 @@ export function createNewTrackingRecord(
   return {
     receiptNumber,
     applicantName: data.applicantName.trim(),
+    applicantEmail: data.applicantEmail?.trim() || undefined,
     institution: data.institution.trim(),
     serviceId: data.serviceId,
     serviceName: data.serviceName,

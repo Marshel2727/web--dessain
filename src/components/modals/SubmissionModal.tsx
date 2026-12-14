@@ -26,7 +26,7 @@ interface SelectedFileMeta {
   isReading?: boolean;
 }
 
-type FieldKey = "layanan" | "nama" | "instansi" | "file";
+type FieldKey = "layanan" | "nama" | "instansi" | "email" | "file";
 
 const STEP_TITLES = [
   "Layanan apa yang Anda ajukan?",
@@ -36,9 +36,11 @@ const STEP_TITLES = [
 
 const STEP_KEYS: Record<1 | 2 | 3, FieldKey[]> = {
   1: ["layanan"],
-  2: ["nama", "instansi"],
+  2: ["nama", "instansi", "email"],
   3: ["file"],
 };
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_EXT_RE = /\.(pdf|jpe?g|png|docx)$/i;
@@ -179,6 +181,7 @@ function SubmissionModalBody({
   const svcOptionsRef = useRef<HTMLDivElement | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const instInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const successTitleRef = useRef<HTMLHeadingElement | null>(null);
   const submitTimerRef = useRef<number | null>(null);
@@ -190,6 +193,7 @@ function SubmissionModalBody({
   const [serviceId, setServiceId] = useState(matchedServiceId);
   const [applicantName, setApplicantName] = useState("");
   const [institution, setInstitution] = useState("");
+  const [applicantEmail, setApplicantEmail] = useState("");
   const notes = prefilledNote ?? "";
   const [selectedFile, setSelectedFile] = useState<SelectedFileMeta | null>(
     null
@@ -204,6 +208,7 @@ function SubmissionModalBody({
     layanan: "",
     nama: "",
     instansi: "",
+    email: "",
     file: "",
   });
 
@@ -256,6 +261,7 @@ function SubmissionModalBody({
       layanan?: string;
       nama?: string;
       instansi?: string;
+      email?: string;
       file?: SelectedFileMeta | null;
     }
   ): boolean => {
@@ -270,6 +276,13 @@ function SubmissionModalBody({
     } else if (key === "instansi") {
       const val = (override?.instansi ?? institution).trim();
       if (!val) msg = "Isi instansi atau asal Anda, mis. nama kampus.";
+    } else if (key === "email") {
+      const val = (override?.email ?? applicantEmail).trim();
+      if (!val) {
+        msg = "Alamat email wajib diisi agar salinan nomor resi bisa dikirim.";
+      } else if (!EMAIL_RE.test(val)) {
+        msg = "Format email tidak valid, mis. nama@gmail.com.";
+      }
     } else if (key === "file") {
       const val = override && "file" in override ? override.file : selectedFile;
       if (!val) {
@@ -368,6 +381,8 @@ function SubmissionModalBody({
         nameInputRef.current?.focus();
       } else if (firstBad === "instansi") {
         instInputRef.current?.focus();
+      } else if (firstBad === "email") {
+        emailInputRef.current?.focus();
       } else {
         fileInputRef.current?.focus();
       }
@@ -386,6 +401,7 @@ function SubmissionModalBody({
 
     const payload: SubmissionFormData = {
       applicantName: applicantName.trim(),
+      applicantEmail: applicantEmail.trim(),
       institution: institution.trim(),
       serviceId: chosenService.id,
       serviceName: chosenService.name,
@@ -601,6 +617,43 @@ function SubmissionModalBody({
                 ) : null}
               </p>
             </div>
+
+            <div className="field">
+              <label htmlFor="f-email">Email aktif</label>
+              <input
+                ref={emailInputRef}
+                id="f-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                aria-describedby="email-hint e-email"
+                aria-invalid={errors.email ? "true" : "false"}
+                placeholder="nama@gmail.com"
+                value={applicantEmail}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setApplicantEmail(val);
+                  if (errors.email) {
+                    validateField("email", { email: val });
+                  }
+                }}
+                onBlur={() => {
+                  if (applicantEmail) validateField("email");
+                }}
+              />
+              <small id="email-hint" className="field-hint">
+                Salinan nomor resi dikirim ke email ini agar kode pelacakan tidak hilang.
+              </small>
+              <p className="field-error" id="e-email">
+                {errors.email ? (
+                  <>
+                    <HeritageIcon id="i-alert" />
+                    <span>{errors.email}</span>
+                  </>
+                ) : null}
+              </p>
+            </div>
           </div>
 
           <div className="step-pane" data-step="3" hidden={step !== 3}>
@@ -744,6 +797,20 @@ function SubmissionModalBody({
               <HeritageIcon id="i-copy" />
             </button>
           </div>
+          {createdRecord?.applicantEmail ? (
+            <div className="success-email-note" role="note">
+              <HeritageIcon id="i-mail" />
+              <div>
+                <strong>
+                  Cek email Anda ({createdRecord.applicantEmail})
+                </strong>
+                <span>
+                  Salinan nomor resi telah dikirim (simulasi) agar kode
+                  pelacakan tidak hilang. Anda juga dapat menyalin resi di atas.
+                </span>
+              </div>
+            </div>
+          ) : null}
           <p className="success-note" id="copy-note" aria-live="polite">
             {copyNote}
           </p>
