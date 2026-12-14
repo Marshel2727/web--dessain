@@ -175,7 +175,7 @@ export function AdminSidebar({
         {/* Brand Header */}
         <div
           className={`h-16 flex items-center border-b border-white/10 shrink-0 ${
-            collapsed ? "justify-center px-3" : "justify-between px-4 gap-2"
+            collapsed ? "justify-center px-3" : "justify-start px-4"
           }`}
         >
           <Link
@@ -201,18 +201,6 @@ export function AdminSidebar({
               </div>
             )}
           </Link>
-
-          {!collapsed && onToggleCollapse && (
-            <button
-              type="button"
-              onClick={onToggleCollapse}
-              title="Ciutkan sidebar"
-              aria-label="Ciutkan sidebar"
-              className="p-1.5 rounded-lg text-[#A8BEB7] hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-[0.98] shrink-0"
-            >
-              <PanelLeftClose className="w-4 h-4" />
-            </button>
-          )}
         </div>
 
         {/* Navigation Sections */}
@@ -221,15 +209,24 @@ export function AdminSidebar({
             collapsed ? "px-2.5" : "px-3.5"
           }`}
         >
-          {collapsed && onToggleCollapse && (
+          {onToggleCollapse && (
             <button
               type="button"
               onClick={onToggleCollapse}
-              title="Perluas sidebar"
-              aria-label="Perluas sidebar"
-              className="w-full flex items-center justify-center py-2 rounded-lg border border-white/10 bg-[#132622]/60 text-[#DCE5DF] hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-[0.98]"
+              title={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+              aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+              className={`w-full flex items-center py-2 rounded-lg border border-white/10 bg-[#132622]/60 text-[13px] font-medium text-[#DCE5DF] hover:text-white hover:bg-white/10 transition-colors cursor-pointer active:scale-[0.98] ${
+                collapsed ? "justify-center" : "justify-start gap-2.5 px-4"
+              }`}
             >
-              <PanelLeftOpen className="w-4 h-4" />
+              {collapsed ? (
+                <PanelLeftOpen className="w-4 h-4 shrink-0" />
+              ) : (
+                <>
+                  <PanelLeftClose className="w-4 h-4 shrink-0" />
+                  <span className="truncate">Ciutkan sidebar</span>
+                </>
+              )}
             </button>
           )}
 

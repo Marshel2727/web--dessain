@@ -864,12 +864,16 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 }
 :is(.sapa-lightbox.lightbox::backdrop, .sapa-lightbox .lightbox::backdrop) { background: rgba(19, 38, 34, .82); }
 .sapa-lightbox .lb-figure {
-  margin: 0; height: 100%; min-height: 0;
-  display: grid; place-items: center; padding: 28px; overflow: hidden;
+  margin: 0; width: 100%; height: 100%; min-width: 0; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px; overflow: hidden;
 }
-.sapa-lightbox .lb-figure img {
-  width: auto; height: auto; max-width: 100%; max-height: 100%;
-  object-fit: contain; box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+.sapa-lightbox .lb-media {
+  position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0;
+}
+.sapa-lightbox .lb-media img {
+  object-fit: contain; object-position: center;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .42));
 }
 .sapa-lightbox .lb-panel {
   position: relative; display: flex; flex-direction: column;
@@ -918,7 +922,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .gallery { columns: 2; }
   :is(.sapa-lightbox.lightbox, .sapa-lightbox .lightbox) { height: auto; max-height: calc(100dvh - 32px); }
   :is(.sapa-lightbox.lightbox[open], .sapa-lightbox .lightbox[open]) { grid-template-columns: 1fr; grid-template-rows: auto auto; overflow-y: auto; }
-  .sapa-lightbox .lb-figure { height: 38dvh; padding: 20px; }
+  .sapa-lightbox .lb-figure { height: 40dvh; padding: 20px; }
   .sapa-lightbox .lb-panel { height: auto; overflow: visible; }
   .sapa-lightbox .lb-scroll { overflow-y: visible; padding: 24px 24px 16px; }
   .sapa-lightbox .lb-footer { padding: 14px 24px 18px; }
@@ -1057,7 +1061,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-modal .modal-actions .btn { width: 100%; }
 
   :is(.sapa-lightbox.lightbox, .sapa-lightbox .lightbox) { width: calc(100% - 24px); max-height: calc(100dvh - 24px); }
-  .sapa-lightbox .lb-figure { height: 34dvh; padding: 16px; }
+  .sapa-lightbox .lb-figure { height: 36dvh; padding: 16px; }
 }
 
 @media (max-width: 420px) {

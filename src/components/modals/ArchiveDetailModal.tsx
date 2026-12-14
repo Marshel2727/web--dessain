@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { HeritageIcon } from "@/components/ui/HeritageIcons";
-import { getArchiveImageDimensions } from "@/data/archives";
 import type { ArchiveItem } from "@/types/sapa";
 
 export interface ArchiveDetailModalProps {
@@ -42,9 +41,6 @@ export function ArchiveDetailModal({
   const currentIndex = archive
     ? archives.findIndex((item) => item.id === archive.id)
     : -1;
-  const archiveDims = archive
-    ? getArchiveImageDimensions(archive.imageUrl)
-    : null;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -138,16 +134,17 @@ export function ArchiveDetailModal({
       }}
     >
       <figure className="lb-figure">
-        {archive && archiveDims ? (
-          <Image
-            id="lb-img"
-            src={archive.imageUrl}
-            alt={archive.imageAlt || archive.title}
-            width={archiveDims.width}
-            height={archiveDims.height}
-            sizes="(max-width: 900px) 92vw, 60vw"
-            style={{ width: "auto", height: "auto" }}
-          />
+        {archive ? (
+          <div className="lb-media">
+            <Image
+              id="lb-img"
+              src={archive.imageUrl}
+              alt={archive.imageAlt || archive.title}
+              fill
+              sizes="(max-width: 1080px) 92vw, 60vw"
+              style={{ objectFit: "contain", objectPosition: "center" }}
+            />
+          </div>
         ) : null}
       </figure>
 
