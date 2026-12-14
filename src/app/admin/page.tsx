@@ -81,13 +81,13 @@ export default function AdminPage() {
     logoutAdmin,
     updateAdminProfile,
     advanceTrackingStage,
-    goToTracking,
     addService,
     updateService,
     deleteService,
     updateArchiveStatus,
     addArchiveItem,
     addTemplate,
+    updateTemplate,
     deleteTemplate,
     addFaq,
     updateFaq,
@@ -218,7 +218,6 @@ export default function AdminPage() {
                   selectedReceipt={selectedReceipt}
                   onSelectReceipt={setSelectedReceipt}
                   onAdvanceStage={advanceTrackingStage}
-                  onViewPublicTracking={goToTracking}
                   stageFilter={requestStageFilter}
                   onStageFilterChange={setRequestStageFilter}
                 />
@@ -247,6 +246,7 @@ export default function AdminPage() {
                   templates={templates}
                   faqs={faqs}
                   onAddTemplate={addTemplate}
+                  onUpdateTemplate={updateTemplate}
                   onDeleteTemplate={deleteTemplate}
                   onAddFaq={addFaq}
                   onUpdateFaq={updateFaq}

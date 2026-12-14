@@ -11,7 +11,6 @@ import {
   ChevronRight,
   Clock,
   Copy,
-  ExternalLink,
   Paperclip,
   RotateCcw,
   Search,
@@ -28,7 +27,6 @@ export interface AdminRequestsPanelProps {
   selectedReceipt: string;
   onSelectReceipt: (receiptNumber: string) => void;
   onAdvanceStage: (receiptNumber: string, officerNote?: string) => void;
-  onViewPublicTracking: (receiptNumber: string) => void;
   stageFilter?: AdminStageFilter;
   onStageFilterChange?: (stage: AdminStageFilter) => void;
 }
@@ -64,7 +62,6 @@ export function AdminRequestsPanel({
   selectedReceipt,
   onSelectReceipt,
   onAdvanceStage,
-  onViewPublicTracking,
   stageFilter: controlledStageFilter,
   onStageFilterChange,
 }: AdminRequestsPanelProps) {
@@ -859,18 +856,6 @@ export function AdminRequestsPanel({
                       )}
                     </div>
                   )}
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onViewPublicTracking(activeRecord.receiptNumber)
-                    }
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#F6F1E7] active:scale-[0.98] text-xs font-semibold text-[#2A2A28] transition-all cursor-pointer"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#1F3A34]" />
-                    <span>Lihat di Pelacakan Publik</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#6B675E]" />
-                  </button>
 
                   <button
                     type="button"

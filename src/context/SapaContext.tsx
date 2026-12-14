@@ -81,6 +81,7 @@ export interface SapaActionsContextValue {
   updateService: (id: string, updates: Partial<ServiceItem>) => void;
   deleteService: (id: string) => void;
   addTemplate: (item: Omit<TemplateDocument, "id">) => void;
+  updateTemplate: (id: string, updates: Partial<TemplateDocument>) => void;
   deleteTemplate: (id: string) => void;
   addFaq: (item: Omit<FaqItem, "id">) => void;
   updateFaq: (id: string, updates: Partial<FaqItem>) => void;
@@ -757,6 +758,24 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
+  const updateTemplate = useCallback(
+    (id: string, updates: Partial<TemplateDocument>) => {
+      const target = templatesStore
+        .getSnapshot()
+        .find((item) => item.id === id);
+      templatesStore.write((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
+      );
+      const nextTitle = updates.title ?? target?.title ?? "Template";
+      notify(
+        "Template diperbarui",
+        `${nextTitle} berhasil disinkronkan ke Pusat Unduhan.`,
+        "success"
+      );
+    },
+    [notify]
+  );
+
   const deleteTemplate = useCallback(
     (id: string) => {
       const target = templatesStore.getSnapshot().find((item) => item.id === id);
@@ -1028,6 +1047,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       updateService,
       deleteService,
       addTemplate,
+      updateTemplate,
       deleteTemplate,
       addFaq,
       updateFaq,
@@ -1057,6 +1077,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       updateService,
       deleteService,
       addTemplate,
+      updateTemplate,
       deleteTemplate,
       addFaq,
       updateFaq,

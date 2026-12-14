@@ -28,6 +28,7 @@ export interface AdminDocsFaqPanelProps {
   templates: TemplateDocument[];
   faqs: FaqItem[];
   onAddTemplate: (item: Omit<TemplateDocument, "id">) => void;
+  onUpdateTemplate: (id: string, updates: Partial<TemplateDocument>) => void;
   onDeleteTemplate: (id: string) => void;
   onAddFaq: (item: Omit<FaqItem, "id">) => void;
   onUpdateFaq: (id: string, updates: Partial<FaqItem>) => void;
@@ -95,6 +96,7 @@ export function AdminDocsFaqPanel({
   templates,
   faqs,
   onAddTemplate,
+  onUpdateTemplate,
   onDeleteTemplate,
   onAddFaq,
   onUpdateFaq,
@@ -107,11 +109,14 @@ export function AdminDocsFaqPanel({
   // Template filters & modal state
   const [formatFilter, setFormatFilter] = useState<FormatFilter>("Semua");
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
+  const [editingTemplate, setEditingTemplate] =
+    useState<TemplateDocument | null>(null);
   const [tplTitle, setTplTitle] = useState("");
   const [tplFormat, setTplFormat] =
     useState<TemplateDocument["format"]>("PDF");
   const [tplFileSize, setTplFileSize] = useState("");
   const [tplCategory, setTplCategory] = useState("Akses Publik");
+  const [tplFileName, setTplFileName] = useState("");
   const [tplDescription, setTplDescription] = useState("");
   const [tplSampleContent, setTplSampleContent] = useState("");
 
@@ -161,17 +166,38 @@ export function AdminDocsFaqPanel({
     return faqs.filter((item) => item.category === faqFilter);
   }, [faqs, faqFilter]);
 
+  const templateCategoryOptions = useMemo(() => {
+    if (!tplCategory || TEMPLATE_CATEGORY_OPTIONS.includes(tplCategory)) {
+      return TEMPLATE_CATEGORY_OPTIONS;
+    }
+    return [...TEMPLATE_CATEGORY_OPTIONS, tplCategory];
+  }, [tplCategory]);
+
   const openAddTemplateModal = () => {
+    setEditingTemplate(null);
     setTplTitle("");
     setTplFormat("PDF");
     setTplFileSize("250 KB");
     setTplCategory("Akses Publik");
+    setTplFileName("");
     setTplDescription("");
     setTplSampleContent("");
     setTemplateModalOpen(true);
   };
 
-  const handleCreateTemplate = (event: FormEvent<HTMLFormElement>) => {
+  const openEditTemplateModal = (doc: TemplateDocument) => {
+    setEditingTemplate(doc);
+    setTplTitle(doc.title);
+    setTplFormat(doc.format);
+    setTplFileSize(doc.fileSize);
+    setTplCategory(doc.category);
+    setTplFileName(doc.fileName);
+    setTplDescription(doc.description);
+    setTplSampleContent(doc.sampleContent);
+    setTemplateModalOpen(true);
+  };
+
+  const handleSaveTemplate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const cleanTitle = tplTitle.trim();
     const cleanSize = tplFileSize.trim();
@@ -185,21 +211,57 @@ export function AdminDocsFaqPanel({
       return;
     }
 
-    const generatedFileName = buildTemplateFileName(cleanTitle, tplFormat);
-    onAddTemplate({
-      title: cleanTitle,
-      format: tplFormat,
-      fileSize: cleanSize,
-      category: tplCategory.trim() || "Akses Publik",
-      updatedAt: getCurrentMonthYearLabel(),
-      fileName: generatedFileName,
-      description: cleanDesc,
-      sampleContent:
-        tplSampleContent.trim() ||
-        `LEMBAGA ARSIP & DOKUMENTASI SEJARAH (LADS)\nPORTAL SAPA DIGITAL — ${cleanTitle.toUpperCase()}\n\nDokumen contoh resmi siap isi untuk pengajuan layanan LADS.`,
-    });
+    const cleanFileName = tplFileName.trim();
+    let resolvedFileName = cleanFileName
+      ? cleanFileName
+      : buildTemplateFileName(cleanTitle, tplFormat);
+
+    if (
+      editingTemplate &&
+      cleanFileName === editingTemplate.fileName &&
+      tplFormat !== editingTemplate.format
+    ) {
+      resolvedFileName = /\.(pdf|docx)$/i.test(cleanFileName)
+        ? cleanFileName.replace(/\.(pdf|docx)$/i, `.${tplFormat.toLowerCase()}`)
+        : `${cleanFileName}.${tplFormat.toLowerCase()}`;
+    }
+
+    const cleanSample =
+      tplSampleContent.trim() ||
+      `LEMBAGA ARSIP & DOKUMENTASI SEJARAH (LADS)\nPORTAL SAPA DIGITAL — ${cleanTitle.toUpperCase()}\n\nDokumen contoh resmi siap isi untuk pengajuan layanan LADS.`;
+
+    if (editingTemplate) {
+      const contentOrFormatChanged =
+        tplFormat !== editingTemplate.format ||
+        cleanSample !== editingTemplate.sampleContent.trim();
+      onUpdateTemplate(editingTemplate.id, {
+        title: cleanTitle,
+        format: tplFormat,
+        fileSize: cleanSize,
+        category: tplCategory.trim() || "Akses Publik",
+        updatedAt: getCurrentMonthYearLabel(),
+        fileName: resolvedFileName,
+        description: cleanDesc,
+        sampleContent: cleanSample,
+        staticFileUrl: contentOrFormatChanged
+          ? undefined
+          : editingTemplate.staticFileUrl,
+      });
+    } else {
+      onAddTemplate({
+        title: cleanTitle,
+        format: tplFormat,
+        fileSize: cleanSize,
+        category: tplCategory.trim() || "Akses Publik",
+        updatedAt: getCurrentMonthYearLabel(),
+        fileName: resolvedFileName,
+        description: cleanDesc,
+        sampleContent: cleanSample,
+      });
+    }
 
     setTemplateModalOpen(false);
+    setEditingTemplate(null);
   };
 
   const openAddFaqModal = () => {
@@ -452,19 +514,29 @@ export function AdminDocsFaqPanel({
                               {doc.fileName}
                             </td>
                             <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setConfirmDelete({
-                                    kind: "template",
-                                    item: doc,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                                <span>Hapus</span>
-                              </button>
+                              <div className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditTemplateModal(doc)}
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                  <span>Edit</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setConfirmDelete({
+                                      kind: "template",
+                                      item: doc,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Hapus</span>
+                                </button>
+                              </div>
                             </td>
                           </motion.tr>
                         );
@@ -605,17 +677,28 @@ export function AdminDocsFaqPanel({
         </motion.div>
       </AnimatePresence>
 
-      {/* Modal: Tambah Template Dokumen */}
+      {/* Modal: Tambah / Edit Template Dokumen */}
       <AdminModal
         isOpen={templateModalOpen}
-        onClose={() => setTemplateModalOpen(false)}
-        title="Tambah Template Dokumen"
-        subtitle="Formulir siap unduh akan langsung tampil di halaman /unduhan"
+        onClose={() => {
+          setTemplateModalOpen(false);
+          setEditingTemplate(null);
+        }}
+        title={
+          editingTemplate ? "Edit Template Dokumen" : "Tambah Template Dokumen"
+        }
+        subtitle={
+          editingTemplate
+            ? "Perubahan template langsung tersinkron ke Pusat Unduhan publik"
+            : "Formulir siap unduh akan langsung tampil di halaman /unduhan"
+        }
         icon={<FolderDown className="w-4 h-4 text-[#1F3A34]" />}
         maxWidthClassName="max-w-lg"
-        ariaLabel="Tambah Template Dokumen"
+        ariaLabel={
+          editingTemplate ? "Edit Template Dokumen" : "Tambah Template Dokumen"
+        }
       >
-        <form onSubmit={handleCreateTemplate} className="p-6 space-y-4">
+        <form onSubmit={handleSaveTemplate} className="p-6 space-y-4">
           <div>
             <label
               htmlFor="tpl-title-input"
@@ -686,13 +769,30 @@ export function AdminDocsFaqPanel({
                 onChange={(e) => setTplCategory(e.target.value)}
                 className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
               >
-                {TEMPLATE_CATEGORY_OPTIONS.map((cat) => (
+                {templateCategoryOptions.map((cat) => (
                   <option key={cat} value={cat}>
                     {cat}
                   </option>
                 ))}
               </select>
             </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="tpl-filename-input"
+              className="block text-xs font-semibold text-[#2A2A28] mb-1"
+            >
+              Nama Berkas
+            </label>
+            <input
+              id="tpl-filename-input"
+              type="text"
+              value={tplFileName}
+              onChange={(e) => setTplFileName(e.target.value)}
+              placeholder="Otomatis dari judul jika dikosongkan"
+              className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] font-mono text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+            />
           </div>
 
           <div>
@@ -733,7 +833,10 @@ export function AdminDocsFaqPanel({
           <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
-              onClick={() => setTemplateModalOpen(false)}
+              onClick={() => {
+                setTemplateModalOpen(false);
+                setEditingTemplate(null);
+              }}
               className="px-4 py-2 rounded-lg border border-[#D3C6AE] text-xs font-semibold text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#F6F1E7] transition-colors cursor-pointer active:scale-[0.98]"
             >
               Batal
@@ -742,7 +845,7 @@ export function AdminDocsFaqPanel({
               type="submit"
               className="px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
             >
-              Simpan Template
+              {editingTemplate ? "Simpan Perubahan" : "Simpan Template"}
             </button>
           </div>
         </form>
