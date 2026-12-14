@@ -144,8 +144,14 @@ export default function AdminPage() {
     setActiveTab("requests");
   };
 
+  const isFixedViewportTab = activeTab === "requests";
+
   return (
-    <div className="min-h-screen flex bg-[#F6F1E7] text-[#2A2A28]">
+    <div
+      className={`min-h-screen flex bg-[#F6F1E7] text-[#2A2A28] ${
+        isFixedViewportTab ? "lg:h-screen lg:overflow-hidden" : ""
+      }`}
+    >
       <AdminSidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -158,7 +164,11 @@ export default function AdminPage() {
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div
+        className={`flex-1 min-w-0 flex flex-col ${
+          isFixedViewportTab ? "lg:h-screen lg:overflow-hidden" : ""
+        }`}
+      >
         <AdminTopbar
           activeTab={activeTab}
           adminUser={adminUser}
@@ -169,7 +179,13 @@ export default function AdminPage() {
           onLogout={handleLogout}
         />
 
-        <div className="flex-1 px-5 sm:px-6 lg:px-8 xl:px-10 py-6 max-w-[1680px] w-full mx-auto">
+        <div
+          className={`flex-1 px-5 sm:px-6 lg:px-8 xl:px-10 max-w-[1680px] w-full mx-auto ${
+            isFixedViewportTab
+              ? "py-3.5 lg:py-4 lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden"
+              : "py-6"
+          }`}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -177,6 +193,11 @@ export default function AdminPage() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className={
+                isFixedViewportTab
+                  ? "lg:flex-1 lg:min-h-0 lg:flex lg:flex-col"
+                  : undefined
+              }
             >
               {activeTab === "overview" && (
                 <AdminOverviewPanel

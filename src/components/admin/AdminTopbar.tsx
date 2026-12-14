@@ -111,7 +111,7 @@ export function AdminTopbar({
   const shortRole = adminUser.role.split("·")[0]?.trim() || adminUser.role;
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FFFDF8] border-b border-[#E3DACA]">
+    <header className="shrink-0 sticky top-0 z-30 bg-[#FFFDF8] border-b border-[#E3DACA]">
       <div className="h-16 px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Left: Breadcrumb & Section Title */}
         <div className="min-w-0">
