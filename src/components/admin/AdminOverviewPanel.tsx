@@ -242,7 +242,7 @@ export function AdminOverviewPanel({
   return (
     <div className="space-y-5">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         {kpiCards.map((card, index) => {
           const Icon = card.icon;
           return (
@@ -259,23 +259,23 @@ export function AdminOverviewPanel({
               <button
                 type="button"
                 onClick={card.onClick}
-                className="w-full h-full text-left bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D3C6AE] hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A34]/20 cursor-pointer flex flex-col justify-between"
+                className="w-full h-full text-left bg-[#FFFDF8] border border-[#E3DACA] rounded-xl p-3 sm:p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D3C6AE] hover:shadow-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1F3A34]/20 cursor-pointer flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#6B675E]">
+                    <span className="text-[11px] sm:text-xs font-medium text-[#6B675E] leading-snug">
                       {card.label}
                     </span>
                     <span
-                      className={`inline-flex items-center justify-center rounded-lg p-2 shrink-0 ${card.iconBg}`}
+                      className={`inline-flex items-center justify-center rounded-lg p-1.5 sm:p-2 shrink-0 ${card.iconBg}`}
                     >
-                      <Icon className={`w-4 h-4 ${card.iconColor}`} />
+                      <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${card.iconColor}`} />
                     </span>
                   </div>
 
                   <div className="mt-2 flex items-baseline justify-between gap-2">
                     <p
-                      className={`font-serif text-3xl font-bold tabular-nums ${card.valueColor}`}
+                      className={`font-serif text-2xl sm:text-3xl font-bold tabular-nums ${card.valueColor}`}
                     >
                       {card.value}
                     </p>
@@ -284,7 +284,7 @@ export function AdminOverviewPanel({
                     </span>
                   </div>
 
-                  <p className="mt-1 text-[11px] text-[#6B675E]">
+                  <p className="mt-1 text-[10.5px] sm:text-[11px] leading-snug text-[#6B675E]">
                     {card.subtitle}
                   </p>
                 </div>
