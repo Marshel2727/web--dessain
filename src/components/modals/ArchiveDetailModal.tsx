@@ -33,6 +33,7 @@ export function ArchiveDetailModal({
   onRequestCopy,
 }: ArchiveDetailModalProps) {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const handoffRef = useRef(false);
   const isUnmountingRef = useRef(false);
@@ -61,6 +62,12 @@ export function ArchiveDetailModal({
       dialog.close();
     }
   }, [archive]);
+
+  useEffect(() => {
+    if (scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTop = 0;
+    }
+  }, [archive?.id]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -154,39 +161,75 @@ export function ArchiveDetailModal({
           <HeritageIcon id="i-x" />
         </button>
 
-        <span className="lb-code mono" id="lb-code">
-          {archive?.catalogCode ?? ""}
-        </span>
-        <h3 id="lb-title">{archive?.title ?? ""}</h3>
+        <div ref={scrollBodyRef} className="lb-scroll">
+          <div className="lb-head">
+            <span className="lb-code mono" id="lb-code">
+              {archive?.catalogCode ?? ""}
+            </span>
+            <h3 id="lb-title">{archive?.title ?? ""}</h3>
+          </div>
 
-        <dl className="lb-meta" id="lb-meta">
-          {archive ? (
-            <>
-              <div>
-                <dt>Jenis</dt>
-                <dd>{archive.category}</dd>
-              </div>
-              <div>
-                <dt>Tahun</dt>
-                <dd>{archive.era}</dd>
-              </div>
-              <div>
-                <dt>Akses</dt>
-                <dd>{archive.digitizedStatus}</dd>
-              </div>
-              <div>
-                <dt>Lokasi</dt>
-                <dd>{archive.originLocation ?? "Koleksi LADS"}</dd>
-              </div>
-            </>
+          {archive?.summary ? (
+            <p className="lb-summary" id="lb-summary">
+              {archive.summary}
+            </p>
           ) : null}
-        </dl>
 
-        {archive ? (
-          <>
+          <dl className="lb-meta" id="lb-meta">
+            {archive ? (
+              <>
+                <div>
+                  <dt>Jenis</dt>
+                  <dd>{archive.category}</dd>
+                </div>
+                <div>
+                  <dt>Tahun</dt>
+                  <dd>{archive.era}</dd>
+                </div>
+                <div>
+                  <dt>Akses</dt>
+                  <dd>{archive.digitizedStatus}</dd>
+                </div>
+                <div>
+                  <dt>Lokasi</dt>
+                  <dd>{archive.originLocation ?? "Koleksi LADS"}</dd>
+                </div>
+                {archive.condition ? (
+                  <div>
+                    <dt>Kondisi</dt>
+                    <dd>{archive.condition}</dd>
+                  </div>
+                ) : null}
+                {archive.resolution ? (
+                  <div>
+                    <dt>Resolusi</dt>
+                    <dd className="mono">{archive.resolution}</dd>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+          </dl>
+
+          {archive ? (
+            <p className="lb-credit" id="lb-credit">
+              Sumber:{" "}
+              <a
+                href={archive.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {archive.sourceCredit}
+              </a>
+              , {archive.license}.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="lb-footer">
+          {archive ? (
             <button
               type="button"
-              className="btn btn-brass"
+              className="btn btn-brass lb-request-btn"
               id="lb-request"
               onClick={() => {
                 handoffRef.current = true;
@@ -205,64 +248,33 @@ export function ArchiveDetailModal({
             >
               {getRequestCtaLabel(archive.digitizedStatus)}
             </button>
-            <p className="lb-credit" id="lb-credit">
-              Sumber:{" "}
-              <a
-                href={archive.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {archive.sourceCredit}
-              </a>
-              , {archive.license}.
-            </p>
-            {archive.summary ? (
-              <div className="lb-summary-box" id="lb-summary">
-                <span className="lb-summary-label mono">Gambaran Awal</span>
-                <p className="lb-summary-text">{archive.summary}</p>
-                {archive.condition || archive.resolution ? (
-                  <div className="lb-summary-foot">
-                    {archive.condition ? (
-                      <span>
-                        <strong>Kondisi:</strong> {archive.condition}
-                      </span>
-                    ) : null}
-                    {archive.resolution ? (
-                      <span className="mono">
-                        Resolusi: {archive.resolution}
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </>
-        ) : null}
+          ) : null}
 
-        <div className="lb-nav">
-          <button
-            type="button"
-            className="icon-btn"
-            id="lb-prev"
-            aria-label="Arsip sebelumnya"
-            onClick={handlePrev}
-            disabled={archives.length <= 1}
-          >
-            <HeritageIcon id="i-arrow" style={{ transform: "rotate(180deg)" }} />
-          </button>
-          <span className="mono" id="lb-count">
-            {currentIndex >= 0 ? `${currentIndex + 1} / ${archives.length}` : ""}
-          </span>
-          <button
-            type="button"
-            className="icon-btn"
-            id="lb-next"
-            aria-label="Arsip berikutnya"
-            onClick={handleNext}
-            disabled={archives.length <= 1}
-          >
-            <HeritageIcon id="i-arrow" />
-          </button>
+          <div className="lb-nav">
+            <button
+              type="button"
+              className="icon-btn"
+              id="lb-prev"
+              aria-label="Arsip sebelumnya"
+              onClick={handlePrev}
+              disabled={archives.length <= 1}
+            >
+              <HeritageIcon id="i-arrow" style={{ transform: "rotate(180deg)" }} />
+            </button>
+            <span className="mono" id="lb-count">
+              {currentIndex >= 0 ? `${currentIndex + 1} / ${archives.length}` : ""}
+            </span>
+            <button
+              type="button"
+              className="icon-btn"
+              id="lb-next"
+              aria-label="Arsip berikutnya"
+              onClick={handleNext}
+              disabled={archives.length <= 1}
+            >
+              <HeritageIcon id="i-arrow" />
+            </button>
+          </div>
         </div>
       </div>
     </dialog>
