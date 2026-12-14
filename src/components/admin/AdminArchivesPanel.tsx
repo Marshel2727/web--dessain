@@ -370,11 +370,11 @@ export function AdminArchivesPanel({
             <table className="w-full text-left border-separate border-spacing-0">
               <thead>
                 <tr className="bg-[#EFE6D3]/70 [&_th]:border-b [&_th]:border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
-                  <th className="py-3 px-4">Kode Katalog</th>
-                  <th className="py-3 px-4">Judul Khazanah &amp; Era</th>
-                  <th className="py-3 px-4">Kategori</th>
-                  <th className="py-3 px-4">Status Alih Media</th>
-                  <th className="py-3 px-4 text-right">Aksi</th>
+                  <th className="py-3 px-3 xl:px-4">Kode Katalog</th>
+                  <th className="py-3 px-3 xl:px-4">Judul Khazanah &amp; Era</th>
+                  <th className="py-3 px-3 xl:px-4">Kategori</th>
+                  <th className="py-3 px-3 xl:px-4">Status Alih Media</th>
+                  <th className="py-3 px-3 xl:px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody
@@ -401,10 +401,10 @@ export function AdminArchivesPanel({
                     }
                     className="admin-table-row [&_td]:border-b [&_td]:border-[#E3DACA] last:[&_td]:border-b-0 [&_td]:transition-colors"
                   >
-                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#2A2A28] whitespace-nowrap align-top">
+                    <td className="py-3.5 px-3 xl:px-4 font-mono text-xs font-semibold text-[#2A2A28] whitespace-nowrap align-top">
                       {item.catalogCode}
                     </td>
-                    <td className="py-3.5 px-4 align-top">
+                    <td className="py-3.5 px-3 xl:px-4 align-top">
                       <div className="flex items-start gap-3">
                         <div className="relative w-16 aspect-[4/3] shrink-0 overflow-hidden rounded-sm border border-[#E3DACA] bg-[#EFE6D3]">
                           <Image
@@ -425,10 +425,10 @@ export function AdminArchivesPanel({
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-xs text-[#6B675E] whitespace-nowrap align-top">
+                    <td className="py-3.5 px-3 xl:px-4 text-xs text-[#6B675E] whitespace-nowrap align-top">
                       {item.category}
                     </td>
-                    <td className="py-3.5 px-4 align-top">
+                    <td className="py-3.5 px-3 xl:px-4 align-top">
                       <select
                         aria-label={`Ubah status ${item.catalogCode}`}
                         value={item.digitizedStatus}
@@ -438,7 +438,7 @@ export function AdminArchivesPanel({
                             e.target.value as ArchiveItem["digitizedStatus"]
                           )
                         }
-                        className={`px-2.5 py-1.5 rounded-md border text-xs font-semibold cursor-pointer focus:outline-none whitespace-nowrap min-w-[180px] transition-colors ${
+                        className={`px-2.5 py-1.5 rounded-md border text-xs font-semibold cursor-pointer focus:outline-none whitespace-nowrap min-w-[155px] xl:min-w-[180px] transition-colors ${
                           STATUS_STYLES[item.digitizedStatus]
                         }`}
                       >
@@ -449,12 +449,12 @@ export function AdminArchivesPanel({
                         ))}
                       </select>
                     </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
+                    <td className="py-3.5 px-3 xl:px-4 text-right whitespace-nowrap align-top">
                       <button
                         type="button"
                         onClick={() => openEditModal(item)}
                         aria-label={`Edit arsip ${item.catalogCode}`}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
+                        className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-2.5 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         Edit
@@ -689,7 +689,7 @@ export function AdminArchivesPanel({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E3DACA]">
             <button
               type="button"
               onClick={handleCloseModal}

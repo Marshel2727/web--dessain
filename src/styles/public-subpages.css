@@ -6,7 +6,7 @@
 /* ---------- Filter Chips ---------- */
 .sapa-public .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .sapa-public .chip {
-  border: 1px solid var(--line-strong); background: var(--paper); border-radius: 6px; padding: 8px 14px; min-height: 40px;
+  border: 1px solid var(--line-strong); background: var(--paper); border-radius: 6px; padding: 8px 14px; min-height: 44px;
   font-size: 14px; font-weight: 500; color: var(--ink-soft); transition: background .2s, color .2s, border-color .2s;
 }
 .sapa-public .chip:hover { border-color: var(--ink); color: var(--ink); }
@@ -32,7 +32,7 @@
 .sapa-public .service-card h3 { font-size: 22px; line-height: 1.2; }
 .sapa-public .service-card p { color: var(--muted); font-size: 15px; }
 .sapa-public .card-foot { margin-top: auto; padding-top: 16px; border-top: 1px dashed var(--line-strong); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.sapa-public .card-foot .btn { min-height: 40px; padding: 0 18px; font-size: 14.5px; }
+.sapa-public .card-foot .btn { min-height: 44px; padding: 0 18px; font-size: 14.5px; }
 
 /* ---------- Subpages (/arsip, /layanan, /pelacakan) ---------- */
 .sapa-public .site-header:has(+ main .subpage) {
@@ -148,7 +148,7 @@
   gap: 10px;
 }
 .sapa-public .explorer-controls select {
-  height: 40px;
+  height: 44px;
   padding: 0 34px 0 12px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
@@ -169,6 +169,9 @@
   color: var(--muted);
 }
 .sapa-public .explorer-reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   border: 0;
   background: none;
   padding: 0;

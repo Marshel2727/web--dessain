@@ -153,7 +153,7 @@ export default function AdminPage() {
   return (
     <div
       className={`min-h-screen flex bg-[#F6F1E7] text-[#2A2A28] ${
-        isFixedViewportTab ? "lg:h-screen lg:overflow-hidden" : ""
+        isFixedViewportTab ? "xl:h-screen xl:overflow-hidden" : ""
       }`}
     >
       <AdminSidebar
@@ -170,7 +170,7 @@ export default function AdminPage() {
 
       <div
         className={`flex-1 min-w-0 flex flex-col ${
-          isFixedViewportTab ? "lg:h-screen lg:overflow-hidden" : ""
+          isFixedViewportTab ? "xl:h-screen xl:overflow-hidden" : ""
         }`}
       >
         <AdminTopbar
@@ -186,7 +186,7 @@ export default function AdminPage() {
         <div
           className={`flex-1 px-5 sm:px-6 lg:px-8 xl:px-10 max-w-[1680px] w-full mx-auto ${
             isFixedViewportTab
-              ? "py-3.5 lg:py-4 lg:flex lg:flex-col lg:min-h-0 lg:overflow-hidden"
+              ? "py-3.5 xl:py-4 xl:flex xl:flex-col xl:min-h-0 xl:overflow-hidden"
               : "py-6"
           }`}
         >
@@ -199,7 +199,7 @@ export default function AdminPage() {
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className={
                 isFixedViewportTab
-                  ? "lg:flex-1 lg:min-h-0 lg:flex lg:flex-col"
+                  ? "xl:flex-1 xl:min-h-0 xl:flex xl:flex-col"
                   : undefined
               }
             >

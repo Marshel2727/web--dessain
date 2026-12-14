@@ -487,10 +487,10 @@ export function AdminRequestsPanel({
   };
 
   return (
-    <div className="flex flex-col gap-3 lg:h-full lg:min-h-0">
+    <div className="flex flex-col gap-3 xl:h-full xl:min-h-0">
       {/* Filter & Search Bar */}
       <div className="shrink-0 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl px-3.5 py-2.5 space-y-2">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Filter tahap permohonan"
@@ -534,7 +534,7 @@ export function AdminRequestsPanel({
             })}
           </div>
 
-          <div className="relative w-full lg:w-72">
+          <div className="relative w-full xl:w-72">
             <Search className="w-4 h-4 text-[#6B675E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -576,11 +576,11 @@ export function AdminRequestsPanel({
       </div>
 
       {/* Desktop Split-View */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:flex-1 lg:min-h-0 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 xl:flex-1 xl:min-h-0 items-stretch">
         {/* Left Cols: Queue List */}
         <div
           ref={queueTopRef}
-          className="lg:col-span-6 xl:col-span-7 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden flex flex-col lg:h-full lg:min-h-0 scroll-mt-24"
+          className="lg:col-span-6 xl:col-span-7 bg-[#FFFDF8] border border-[#E3DACA] rounded-xl overflow-hidden flex flex-col xl:h-full xl:min-h-0 scroll-mt-24"
         >
           <div className="shrink-0 px-4 py-2.5 bg-[#EFE6D3]/70 border-b border-[#E3DACA] flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1F3A34]">
@@ -614,7 +614,7 @@ export function AdminRequestsPanel({
             </div>
           </div>
 
-          <div className="flex-1 lg:overflow-y-auto overscroll-contain relative">
+          <div className="flex-1 xl:overflow-y-auto overscroll-contain relative">
             {filteredRecords.length === 0 ? (
               <motion.div
                 key="queue-empty"
@@ -690,7 +690,7 @@ export function AdminRequestsPanel({
                               {rec.submittedAt}
                             </span>
                           </div>
-                          <p className="text-sm font-semibold text-[#2A2A28] mt-1">
+                          <p className="text-sm font-semibold text-[#2A2A28] mt-1 truncate">
                             {rec.applicantName}
                           </p>
                           <p className="text-xs text-[#6B675E] truncate">
@@ -735,7 +735,7 @@ export function AdminRequestsPanel({
                         </div>
 
                         <span
-                          className={`relative z-10 shrink-0 px-2.5 py-1 rounded-md border text-[11px] font-semibold ${
+                          className={`relative z-10 shrink-0 max-w-[165px] sm:max-w-none truncate px-2.5 py-1 rounded-md border text-[11px] font-semibold ${
                             isRecRejected
                               ? "bg-[#F8E7E3] text-[#B3402E] border-[#E5B4AC]"
                               : STAGE_BADGE_MAP[rec.currentStep]
@@ -758,7 +758,7 @@ export function AdminRequestsPanel({
         <aside
           id="archivist-action-panel"
           ref={actionPanelRef}
-          className="lg:col-span-6 xl:col-span-5 bg-[#FFFDF8] border border-[#D3C6AE] rounded-xl overflow-hidden flex flex-col lg:h-full lg:min-h-0 scroll-mt-24"
+          className="lg:col-span-6 xl:col-span-5 bg-[#FFFDF8] border border-[#D3C6AE] rounded-xl overflow-hidden flex flex-col xl:h-full xl:min-h-0 scroll-mt-24"
         >
           <AnimatePresence mode="wait" initial={false}>
             {activeRecord ? (
@@ -802,7 +802,7 @@ export function AdminRequestsPanel({
                             prevRecord && selectRecord(prevRecord.receiptNumber)
                           }
                           aria-label="Permohonan sebelumnya"
-                          className="p-1 rounded border border-[#D3C6AE] bg-[#FFFDF8] text-[#1F3A34] hover:bg-[#F6F1E7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                          className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 sm:p-1 inline-flex items-center justify-center rounded border border-[#D3C6AE] bg-[#FFFDF8] text-[#1F3A34] hover:bg-[#F6F1E7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
                         >
                           <ChevronLeft className="w-3.5 h-3.5" />
                         </button>
@@ -813,7 +813,7 @@ export function AdminRequestsPanel({
                             nextRecord && selectRecord(nextRecord.receiptNumber)
                           }
                           aria-label="Permohonan berikutnya"
-                          className="p-1 rounded border border-[#D3C6AE] bg-[#FFFDF8] text-[#1F3A34] hover:bg-[#F6F1E7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                          className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 sm:p-1 inline-flex items-center justify-center rounded border border-[#D3C6AE] bg-[#FFFDF8] text-[#1F3A34] hover:bg-[#F6F1E7] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
                         >
                           <ChevronRight className="w-3.5 h-3.5" />
                         </button>
@@ -831,7 +831,7 @@ export function AdminRequestsPanel({
                         handleCopyReceipt(activeRecord.receiptNumber)
                       }
                       aria-label={`Salin nomor resi ${activeRecord.receiptNumber}`}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#D3C6AE] bg-[#F6F1E7] hover:bg-[#EFE6D3] text-[11px] font-medium text-[#1F3A34] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-2 py-0.5 rounded border border-[#D3C6AE] bg-[#F6F1E7] hover:bg-[#EFE6D3] text-[11px] font-medium text-[#1F3A34] transition-colors cursor-pointer"
                     >
                       {copiedReceipt === activeRecord.receiptNumber ? (
                         <>
@@ -849,7 +849,7 @@ export function AdminRequestsPanel({
                 </div>
 
                 {/* Zone 2: Scrollable Info & Compact Horizontal Stepper */}
-                <div className="flex-1 lg:overflow-y-auto overscroll-contain px-4 py-3 space-y-3 min-h-0">
+                <div className="flex-1 xl:overflow-y-auto overscroll-contain px-4 py-3 space-y-3 min-h-0">
                   {/* Compact Info Berkas Card */}
                   <div className="bg-[#F6F1E7] border border-[#E3DACA] rounded-lg p-2.5 space-y-2 text-xs">
                     <p className="font-semibold text-[13px] text-[#1F3A34] leading-snug">
@@ -901,7 +901,7 @@ export function AdminRequestsPanel({
                       <button
                         type="button"
                         onClick={() => setPreviewOpen(true)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#E6EFEA] border border-[#1F3A34]/25 text-[#1F3A34] hover:bg-[#1F3A34] hover:text-white transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                        className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#E6EFEA] border border-[#1F3A34]/25 text-[#1F3A34] hover:bg-[#1F3A34] hover:text-white transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
                       >
                         <Eye className="w-3 h-3" />
                         <span>Lihat Berkas</span>
@@ -945,7 +945,7 @@ export function AdminRequestsPanel({
                               type="button"
                               aria-pressed={isInspected}
                               onClick={() => setInspectedStep(stage.step)}
-                              className="group flex flex-col items-center gap-1 text-center cursor-pointer focus:outline-none"
+                              className="group flex flex-col items-center gap-1 text-center cursor-pointer focus:outline-none py-1.5 sm:py-0"
                             >
                               <span
                                 className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold transition-all ring-2 ring-[#FFFDF8] ${

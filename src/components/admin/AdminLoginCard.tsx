@@ -84,7 +84,7 @@ export function AdminLoginCard({
   };
 
   return (
-    <section className="min-h-[calc(100vh-132px)] bg-[#F6F1E7] flex items-center justify-center px-4 sm:px-6 py-10">
+    <section className="min-h-[calc(100svh-72px)] bg-[#F6F1E7] flex items-center justify-center px-4 sm:px-6 py-6 sm:py-10">
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -92,7 +92,7 @@ export function AdminLoginCard({
         className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-[#D3C6AE] overflow-hidden shadow-[0_18px_48px_rgba(31,58,52,0.10)] bg-[#FFFDF8]"
       >
         {/* Left Editorial Panel */}
-        <div className="lg:col-span-5 bg-[#1F3A34] text-[#F6F1E7] p-8 flex flex-col justify-between relative overflow-hidden">
+        <div className="order-2 lg:order-1 lg:col-span-5 bg-[#1F3A34] text-[#F6F1E7] p-5 sm:p-8 flex flex-col justify-between relative overflow-hidden">
           {/* Subtle architectural framing accent */}
           <div
             aria-hidden="true"
@@ -164,7 +164,7 @@ export function AdminLoginCard({
         </div>
 
         {/* Right Login Form Column */}
-        <div className="lg:col-span-7 bg-[#FFFDF8] p-8 sm:p-10 flex flex-col justify-center">
+        <div className="order-1 lg:order-2 lg:col-span-7 bg-[#FFFDF8] p-6 sm:p-10 flex flex-col justify-center">
           <div className="mb-6">
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7A5E33]">
               OTENTIKASI PETUGAS

@@ -112,7 +112,7 @@ export function AdminTopbar({
 
   return (
     <header className="shrink-0 sticky top-0 z-30 bg-[#FFFDF8] border-b border-[#E3DACA]">
-      <div className="h-16 px-6 lg:px-8 flex items-center justify-between gap-4">
+      <div className="h-16 max-w-[1680px] w-full mx-auto px-5 sm:px-6 lg:px-8 xl:px-10 flex items-center justify-between gap-4">
         {/* Left: Breadcrumb & Section Title */}
         <div className="min-w-0">
           <AnimatePresence mode="wait" initial={false}>
@@ -266,38 +266,40 @@ export function AdminTopbar({
       </div>
 
       {/* Compact Mobile Tab Row (< lg) */}
-      <div className="lg:hidden border-t border-[#E3DACA] bg-[#F6F1E7]/70 px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
-        {(Object.keys(TAB_META) as AdminTab[]).map((tabKey) => {
-          const isActive = activeTab === tabKey;
-          return (
-            <button
-              key={tabKey}
-              type="button"
-              onClick={() => onSelectTab(tabKey)}
-              aria-current={isActive ? "page" : undefined}
-              className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer active:scale-[0.98] ${
-                isActive
-                  ? "text-white border-transparent"
-                  : "bg-[#FFFDF8] text-[#6B675E] border-[#E3DACA] hover:text-[#2A2A28]"
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="admin-mobile-tab-active"
-                  transition={{ duration: 0.2, ease: TOPBAR_EASE }}
-                  aria-hidden="true"
-                  className="absolute inset-0 rounded-lg bg-[#1F3A34]"
-                />
-              )}
-              <span className="relative z-10">
-                {TAB_META[tabKey].mobileLabel}
-                {tabKey === "requests" && pendingCount > 0
-                  ? ` (${pendingCount})`
-                  : ""}
-              </span>
-            </button>
-          );
-        })}
+      <div className="lg:hidden border-t border-[#E3DACA] bg-[#F6F1E7]/70">
+        <div className="max-w-[1680px] w-full mx-auto px-5 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto">
+          {(Object.keys(TAB_META) as AdminTab[]).map((tabKey) => {
+            const isActive = activeTab === tabKey;
+            return (
+              <button
+                key={tabKey}
+                type="button"
+                onClick={() => onSelectTab(tabKey)}
+                aria-current={isActive ? "page" : undefined}
+                className={`relative px-3 py-1.5 min-h-[44px] rounded-lg text-xs font-semibold whitespace-nowrap border transition-colors cursor-pointer active:scale-[0.98] ${
+                  isActive
+                    ? "text-white border-transparent"
+                    : "bg-[#FFFDF8] text-[#6B675E] border-[#E3DACA] hover:text-[#2A2A28]"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="admin-mobile-tab-active"
+                    transition={{ duration: 0.2, ease: TOPBAR_EASE }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-[#1F3A34]"
+                  />
+                )}
+                <span className="relative z-10">
+                  {TAB_META[tabKey].mobileLabel}
+                  {tabKey === "requests" && pendingCount > 0
+                    ? ` (${pendingCount})`
+                    : ""}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </header>
   );

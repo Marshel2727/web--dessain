@@ -292,7 +292,7 @@ export function AdminServicesPanel({
         <button
           type="button"
           onClick={openAddModal}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+          className="inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
         >
           <Plus className="w-4 h-4" />
           <span>Tambah Layanan</span>
@@ -330,12 +330,12 @@ export function AdminServicesPanel({
             <table className="w-full text-left border-separate border-spacing-0">
               <thead>
                 <tr className="bg-[#EFE6D3]/70 [&_th]:border-b [&_th]:border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
-                  <th className="py-3 px-4">Kode</th>
-                  <th className="py-3 px-4">Layanan &amp; Deskripsi</th>
-                  <th className="py-3 px-4">Kategori</th>
-                  <th className="py-3 px-4">Estimasi SLA</th>
-                  <th className="py-3 px-4">Biaya &amp; Syarat</th>
-                  <th className="py-3 px-4 text-right">Aksi</th>
+                  <th className="py-3 px-3 xl:px-4">Kode</th>
+                  <th className="py-3 px-3 xl:px-4">Layanan &amp; Deskripsi</th>
+                  <th className="py-3 px-3 xl:px-4">Kategori</th>
+                  <th className="py-3 px-3 xl:px-4">Estimasi SLA</th>
+                  <th className="py-3 px-3 xl:px-4">Biaya &amp; Syarat</th>
+                  <th className="py-3 px-3 xl:px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody
@@ -362,12 +362,12 @@ export function AdminServicesPanel({
                     }}
                     className="admin-table-row [&_td]:border-b [&_td]:border-[#E3DACA] last:[&_td]:border-b-0 [&_td]:transition-colors"
                   >
-                    <td className="py-3.5 px-4 font-mono text-xs font-bold text-[#2A2A28] whitespace-nowrap align-top">
+                    <td className="py-3.5 px-3 xl:px-4 font-mono text-xs font-bold text-[#2A2A28] whitespace-nowrap align-top">
                       {service.code}
                     </td>
-                    <td className="py-3.5 px-4 max-w-md align-top">
+                    <td className="py-3.5 px-3 xl:px-4 max-w-md align-top">
                       <div className="flex items-start gap-3">
-                        <div className="relative w-20 aspect-[16/9] shrink-0 overflow-hidden rounded-sm border border-[#E3DACA] bg-[#EFE6D3]">
+                        <div className="hidden xl:block relative w-20 aspect-[16/9] shrink-0 overflow-hidden rounded-sm border border-[#E3DACA] bg-[#EFE6D3]">
                           <Image
                             src={service.imageUrl}
                             alt={service.imageAlt}
@@ -386,18 +386,18 @@ export function AdminServicesPanel({
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap align-top">
+                    <td className="py-3.5 px-3 xl:px-4 whitespace-nowrap align-top">
                       <span className="inline-block px-2.5 py-0.5 rounded-sm bg-[#E6EFEA] text-[#1F3A34] text-xs font-semibold">
                         {service.category}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap align-top">
+                    <td className="py-3.5 px-3 xl:px-4 whitespace-nowrap align-top">
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#F3EBD9] border border-[#B08D57]/25 text-[#7A5E33] text-xs font-semibold">
                         <Clock className="w-3.5 h-3.5" />
                         {service.estimatedTime}
                       </span>
                     </td>
-                    <td className="py-3.5 px-4 align-top">
+                    <td className="py-3.5 px-3 xl:px-4 align-top">
                       <p className="text-xs font-medium text-[#2A2A28]">
                         {service.fee}
                       </p>
@@ -405,12 +405,12 @@ export function AdminServicesPanel({
                         {service.requirements.length} syarat berkas
                       </p>
                     </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
+                    <td className="py-3.5 px-3 xl:px-4 text-right whitespace-nowrap align-top">
                       <div className="inline-flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => openEditModal(service)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
+                          className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-2.5 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                           Edit
@@ -418,7 +418,7 @@ export function AdminServicesPanel({
                         <button
                           type="button"
                           onClick={() => setDeletingService(service)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E3DACA] bg-[#F6F1E7] hover:bg-[#F8E7E3] hover:border-[#E5B4AC] hover:text-[#B3402E] text-xs font-semibold text-[#6B675E] transition-colors cursor-pointer active:scale-[0.98]"
+                          className="inline-flex items-center gap-1 min-h-[36px] sm:min-h-0 px-2.5 py-1.5 rounded-lg border border-[#E3DACA] bg-[#F6F1E7] hover:bg-[#F8E7E3] hover:border-[#E5B4AC] hover:text-[#B3402E] text-xs font-semibold text-[#6B675E] transition-colors cursor-pointer active:scale-[0.98]"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           Hapus
@@ -451,7 +451,7 @@ export function AdminServicesPanel({
             : "Tambah Layanan Baru"
         }
       >
-        <form onSubmit={handleSubmit} className="p-5 space-y-3.5">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label
@@ -467,7 +467,7 @@ export function AdminServicesPanel({
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="LAY-07"
-                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm font-mono focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm font-mono focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
             <div className="sm:col-span-2">
@@ -483,7 +483,7 @@ export function AdminServicesPanel({
                 onChange={(e) =>
                   setCategory(e.target.value as ServiceCategory)
                 }
-                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
               >
                 {SERVICE_CATEGORY_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -508,7 +508,7 @@ export function AdminServicesPanel({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Legalisasi Salinan Peta Historis"
-              className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -527,7 +527,7 @@ export function AdminServicesPanel({
                 value={estimatedTime}
                 onChange={(e) => setEstimatedTime(e.target.value)}
                 placeholder="Contoh: 2 Hari Kerja"
-                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
             <div>
@@ -543,7 +543,7 @@ export function AdminServicesPanel({
                 value={fee}
                 onChange={(e) => setFee(e.target.value)}
                 placeholder="Contoh: Gratis (Non-komersial)"
-                className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
               />
             </div>
           </div>
@@ -561,7 +561,7 @@ export function AdminServicesPanel({
               value={outputFormat}
               onChange={(e) => setOutputFormat(e.target.value)}
               placeholder="Dokumen Digital PDF bertanda TTE BSrE"
-              className="w-full px-3 py-2 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+              className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-sm focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
             />
           </div>
 
@@ -599,7 +599,7 @@ export function AdminServicesPanel({
             />
           </div>
 
-          <div className="pt-2 flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-[#E3DACA] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setModalOpen(false)}

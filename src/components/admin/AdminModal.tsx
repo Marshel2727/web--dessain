@@ -175,7 +175,7 @@ export function AdminModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup dialog"
-                className="p-1.5 rounded-lg text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#EFE6D3] transition-colors cursor-pointer active:scale-[0.98] shrink-0"
+                className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:p-1.5 inline-flex items-center justify-center rounded-lg text-[#6B675E] hover:text-[#2A2A28] hover:bg-[#EFE6D3] transition-colors cursor-pointer active:scale-[0.98] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

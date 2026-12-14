@@ -417,7 +417,7 @@ export function AdminDocsFaqPanel({
                 <button
                   type="button"
                   onClick={openAddTemplateModal}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Tambah Template</span>
@@ -518,7 +518,7 @@ export function AdminDocsFaqPanel({
                                 <button
                                   type="button"
                                   onClick={() => openEditTemplateModal(doc)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
+                                  className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
                                   <span>Edit</span>
@@ -531,7 +531,7 @@ export function AdminDocsFaqPanel({
                                       item: doc,
                                     })
                                   }
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                                  className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   <span>Hapus</span>
@@ -605,7 +605,7 @@ export function AdminDocsFaqPanel({
                 <button
                   type="button"
                   onClick={openAddFaqModal}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Tambah FAQ</span>
@@ -642,7 +642,7 @@ export function AdminDocsFaqPanel({
                       <button
                         type="button"
                         onClick={() => openEditFaqModal(faq)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#EFE6D3] text-[#2A2A28] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                        className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#EFE6D3] text-[#2A2A28] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                       >
                         <Pencil className="w-3.5 h-3.5 text-[#1F3A34]" />
                         <span>Edit</span>
@@ -652,7 +652,7 @@ export function AdminDocsFaqPanel({
                         onClick={() =>
                           setConfirmDelete({ kind: "faq", item: faq })
                         }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
+                        className="inline-flex items-center gap-1.5 min-h-[36px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-[#D9BF8E] bg-[#F3EBD9]/70 hover:bg-[#F3EBD9] text-[#7A5E33] text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Hapus</span>
@@ -830,7 +830,7 @@ export function AdminDocsFaqPanel({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E3DACA]">
             <button
               type="button"
               onClick={() => {
@@ -924,7 +924,7 @@ export function AdminDocsFaqPanel({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-2 pt-2">
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E3DACA]">
             <button
               type="button"
               onClick={() => {
