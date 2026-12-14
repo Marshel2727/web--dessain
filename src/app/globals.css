@@ -72,3 +72,22 @@ body {
   background-color: #FFFDF8;
   border: 1px solid #E3DACA;
 }
+
+.admin-table-row {
+  position: relative;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .admin-table-row:hover {
+    z-index: 10;
+    background-color: #FFFDF8;
+    box-shadow:
+      0 8px 20px -10px rgba(31, 58, 52, 0.22),
+      0 0 0 1px rgba(176, 141, 87, 0.28);
+  }
+
+  .admin-table-row:hover > td {
+    background-color: #FFFDF8;
+  }
+}

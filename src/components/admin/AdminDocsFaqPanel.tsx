@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useSapa } from "@/context/SapaContext";
 import {
   FileSpreadsheet,
@@ -101,6 +101,7 @@ export function AdminDocsFaqPanel({
   onDeleteFaq,
 }: AdminDocsFaqPanelProps) {
   const { notify } = useSapa();
+  const prefersReducedMotion = useReducedMotion();
   const [activeSubTab, setActiveSubTab] = useState<SubTab>("templates");
 
   // Template filters & modal state
@@ -376,10 +377,10 @@ export function AdminDocsFaqPanel({
                   </span>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+                <div className="overflow-x-auto pb-1">
+                  <table className="w-full text-left border-separate border-spacing-0">
                     <thead>
-                      <tr className="bg-[#EFE6D3]/70 border-b border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
+                      <tr className="bg-[#EFE6D3]/70 [&_th]:border-b [&_th]:border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
                         <th className="py-3 px-4">Format &amp; Ukuran</th>
                         <th className="py-3 px-4">Judul Template</th>
                         <th className="py-3 px-4">Kategori</th>
@@ -389,7 +390,7 @@ export function AdminDocsFaqPanel({
                     </thead>
                     <tbody
                       key={formatFilter}
-                      className="divide-y divide-[#E3DACA] text-sm"
+                      className="text-sm"
                     >
                       {filteredTemplates.map((doc, index) => {
                         const isPdf = doc.format === "PDF";
@@ -403,7 +404,15 @@ export function AdminDocsFaqPanel({
                               delay: Math.min(index * 0.02, 0.12),
                               ease: EDITORIAL_EASE,
                             }}
-                            className="hover:bg-[#F6F1E7]/70 transition-colors"
+                            whileHover={
+                              prefersReducedMotion
+                                ? undefined
+                                : {
+                                    y: -3,
+                                    transition: { duration: 0.18, ease: EDITORIAL_EASE },
+                                  }
+                            }
+                            className="admin-table-row [&_td]:border-b [&_td]:border-[#E3DACA] last:[&_td]:border-b-0 [&_td]:transition-colors"
                           >
                             <td className="py-3.5 px-4 whitespace-nowrap align-top">
                               <div className="flex items-center gap-2">

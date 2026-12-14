@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Archive, Plus, Search, X } from "lucide-react";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { useSapa } from "@/context/SapaContext";
@@ -80,6 +80,7 @@ export function AdminArchivesPanel({
   onAddArchive,
 }: AdminArchivesPanelProps) {
   const { services: contextServices, notify } = useSapa();
+  const prefersReducedMotion = useReducedMotion();
   const activeServices = servicesProp ?? contextServices;
 
   const [statusFilter, setStatusFilter] = useState<string>("Semua");
@@ -281,10 +282,10 @@ export function AdminArchivesPanel({
             )}
           </motion.div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="overflow-x-auto pb-1">
+            <table className="w-full text-left border-separate border-spacing-0">
               <thead>
-                <tr className="bg-[#EFE6D3]/70 border-b border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
+                <tr className="bg-[#EFE6D3]/70 [&_th]:border-b [&_th]:border-[#E3DACA] text-[11px] font-mono uppercase tracking-wider text-[#6B675E]">
                   <th className="py-3 px-4">Kode Katalog</th>
                   <th className="py-3 px-4">Judul Khazanah &amp; Era</th>
                   <th className="py-3 px-4">Kategori</th>
@@ -293,7 +294,7 @@ export function AdminArchivesPanel({
               </thead>
               <tbody
                 key={statusFilter}
-                className="divide-y divide-[#E3DACA] text-sm"
+                className="text-sm"
               >
                 {filteredArchives.map((item, index) => (
                   <motion.tr
@@ -305,7 +306,15 @@ export function AdminArchivesPanel({
                       delay: Math.min(index * 0.02, 0.12),
                       ease: EDITORIAL_EASE,
                     }}
-                    className="hover:bg-[#F6F1E7]/70 transition-colors"
+                    whileHover={
+                      prefersReducedMotion
+                        ? undefined
+                        : {
+                            y: -3,
+                            transition: { duration: 0.18, ease: EDITORIAL_EASE },
+                          }
+                    }
+                    className="admin-table-row [&_td]:border-b [&_td]:border-[#E3DACA] last:[&_td]:border-b-0 [&_td]:transition-colors"
                   >
                     <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#2A2A28] whitespace-nowrap align-top">
                       {item.catalogCode}
