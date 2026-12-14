@@ -414,7 +414,7 @@ export function AdminRequestsPanel({
                 )}
               </motion.div>
             ) : (
-              <div className="relative">
+              <div className="relative p-2 space-y-1.5">
                 <AnimatePresence mode="popLayout" initial={false}>
                   {filteredRecords.map((rec) => {
                     const isSelected =
@@ -435,13 +435,23 @@ export function AdminRequestsPanel({
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => selectRecord(rec.receiptNumber, true)}
-                        className={`w-full text-left px-4 py-3 border-l-4 border-b border-b-[#E3DACA] last:border-b-0 transition-colors cursor-pointer flex items-start justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B08D57] ${
+                        className={`relative w-full text-left px-4 py-3 rounded-lg border transition-colors cursor-pointer flex items-start justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B08D57] ${
                           isSelected
-                            ? "bg-[#E6EFEA]/70 border-l-[#1F3A34]"
-                            : "border-l-transparent hover:bg-[#F6F1E7]"
+                            ? "border-[#D3C6AE]"
+                            : "border-transparent hover:bg-[#F6F1E7]/80 hover:border-[#E3DACA]"
                         }`}
                       >
-                        <div className="min-w-0 flex-1">
+                        {isSelected && (
+                          <motion.span
+                            layoutId="admin-request-active"
+                            transition={{ duration: 0.22, ease: ARCHIVAL_EASE }}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-lg bg-[#F6F1E7] shadow-xs overflow-hidden"
+                          >
+                            <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r bg-[#B08D57]" />
+                          </motion.span>
+                        )}
+                        <div className="relative z-10 min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-xs font-bold text-[#2A2A28]">
                               {rec.receiptNumber}
@@ -495,7 +505,7 @@ export function AdminRequestsPanel({
                         </div>
 
                         <span
-                          className={`shrink-0 px-2.5 py-1 rounded-md border text-[11px] font-semibold ${
+                          className={`relative z-10 shrink-0 px-2.5 py-1 rounded-md border text-[11px] font-semibold ${
                             STAGE_BADGE_MAP[rec.currentStep]
                           }`}
                         >
