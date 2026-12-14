@@ -179,7 +179,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .nav-menu { display: flex; align-items: center; gap: 24px; align-self: stretch; }
 .sapa-public .nav-menu ul { display: flex; gap: 0; list-style: none; margin: 0 0 -1px; padding: 0; align-self: flex-end; align-items: flex-end; }
 .sapa-public .nav-menu a {
-  position: relative; display: flex; align-items: center; height: 56px; padding: 0 22px 8px; white-space: nowrap; text-decoration: none; font-weight: 500; font-size: 15px;
+  position: relative; display: flex; align-items: center; height: 50px; padding: 0 22px 2px; white-space: nowrap; text-decoration: none; font-weight: 500; font-size: 15px;
   color: var(--ink-soft); background: transparent;
   -webkit-mask: var(--tab-mask); mask: var(--tab-mask);
   transition: background-color .35s var(--ease), color .35s var(--ease);
@@ -191,7 +191,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   position: absolute;
   left: 20px;
   right: 20px;
-  bottom: 6px;
+  bottom: 5px;
   height: 2.5px;
   border-radius: 2px;
   background: var(--brass);
@@ -206,7 +206,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 
 .sapa-public .nav-cta-li { margin-left: 12px; display: flex; align-items: flex-end; gap: 10px; }
 .sapa-public .nav-cta {
-  display: flex; align-items: center; height: 56px; padding: 0 24px 8px; border: 0; font-size: 15px; font-weight: 600; white-space: nowrap;
+  display: flex; align-items: center; height: 50px; padding: 0 24px 2px; border: 0; font-size: 15px; font-weight: 600; white-space: nowrap;
   background: var(--ink); color: var(--parchment); -webkit-mask: var(--tab-mask); mask: var(--tab-mask); transition: background-color .25s;
 }
 .sapa-public .nav-cta:hover { background: var(--ink-deep); }
@@ -219,7 +219,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   gap: 6px;
   height: 36px;
   padding: 0 12px;
-  margin-bottom: 14px;
+  margin-bottom: 7px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--paper);
@@ -439,7 +439,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .cta-slip strong { font-family: var(--font-mono); font-size: 19px; }
 
 /* ---------- Sections ---------- */
-.sapa-public .section { padding: 96px 0; }
+.sapa-public .section { padding: 64px 0 104px; }
 .sapa-public .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; margin-bottom: 40px; }
 .sapa-public .section-head h2 { font-size: clamp(30px, 3.6vw, 44px); max-width: 18ch; }
 .sapa-public .section-desc { color: var(--muted); max-width: 44ch; font-size: 16.5px; }
@@ -663,7 +663,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .cta { padding: 80px 0; }
 .sapa-public .cta h2 { color: var(--paper); font-size: clamp(28px, 3.2vw, 38px); margin-bottom: 8px; }
 .sapa-public .cta-actions { display: flex; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
-.sapa-public .cta.folder { padding: 88px 0 96px; color: rgba(246, 241, 231, .8); }
+.sapa-public .cta.folder { padding: 64px 0 80px; color: rgba(246, 241, 231, .8); }
 
 /* ---------- Footer ---------- */
 :is(.sapa-public.site-footer, .sapa-public .site-footer) {
@@ -950,9 +950,9 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
   .sapa-public .brand-name { font-size: 17px; }
   .sapa-public .brand-sub { display: none; }
   .sapa-public .nav-menu { gap: 10px; }
-  .sapa-public .nav-menu a { padding: 0 18px 8px; font-size: 14px; }
+  .sapa-public .nav-menu a { padding: 0 18px 2px; font-size: 14px; }
   .sapa-public .nav-cta-li { margin-left: 4px; gap: 6px; }
-  .sapa-public .nav-cta { padding: 0 18px 8px; font-size: 14px; }
+  .sapa-public .nav-cta { padding: 0 18px 2px; font-size: 14px; }
 }
 
 @media (max-width: 960px) {
@@ -993,7 +993,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 
 @media (max-width: 720px) {
   :is(.sapa-public, .sapa-modal, .sapa-lightbox) .container { padding: 0 20px; }
-  .sapa-public .section { padding: 72px 0; }
+  .sapa-public .section { padding: 48px 0 84px; }
   .sapa-public .hero { padding-top: 36px; padding-bottom: 56px; }
   .sapa-public .lead { font-size: 16.5px; }
   .sapa-public .desk-pile { height: 350px; margin-top: 72px; }
