@@ -7,7 +7,6 @@ import {
   ArrowUp,
   Check,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -60,24 +59,6 @@ const STEP_SHORT_LABELS: Record<1 | 2 | 3 | 4, string> = {
   4: "Selesai",
 };
 
-const QUICK_NOTE_PRESETS: Record<2 | 3 | 4, readonly string[]> = {
-  2: [
-    "Berkas & surat pengantar lengkap",
-    "Identitas dan persyaratan terverifikasi",
-    "Masuk jadwal penelusuran arsip",
-  ],
-  3: [
-    "Pemindaian resolusi tinggi selesai",
-    "Masuk antrean pengesahan TTE BSrE",
-    "Konservasi & alih media tervalidasi",
-  ],
-  4: [
-    "Dokumen digital tervalidasi TTE BSrE",
-    "Salinan arsip siap diunduh pemohon",
-    "Surat persetujuan peminjaman aula & jadwal telah diterbitkan",
-  ],
-};
-
 export function AdminRequestsPanel({
   records,
   selectedReceipt,
@@ -93,7 +74,6 @@ export function AdminRequestsPanel({
   const [query, setQuery] = useState("");
   const [officerNote, setOfficerNote] = useState("");
   const [copiedReceipt, setCopiedReceipt] = useState<string | null>(null);
-  const [showFullHistory, setShowFullHistory] = useState(false);
 
   const queueTopRef = useRef<HTMLDivElement | null>(null);
   const actionPanelRef = useRef<HTMLDivElement | null>(null);
@@ -210,7 +190,6 @@ export function AdminRequestsPanel({
     if (activeReceiptNumber !== prevReceiptNumber) {
       setPrevReceiptNumber(activeReceiptNumber);
       setOfficerNote("");
-      setShowFullHistory(false);
     }
     if (activeCurrentStep !== prevCurrentStep) {
       setPrevCurrentStep(activeCurrentStep);
@@ -222,23 +201,10 @@ export function AdminRequestsPanel({
     activeRecord?.stages.find((s) => s.step === inspectedStep) ??
     activeRecord?.stages[0];
 
-  const recordedStageCount = activeRecord
-    ? activeRecord.stages.filter(
-        (s) => s.status !== "pending" || Boolean(s.officerNote || s.timestamp)
-      ).length
-    : 0;
-
-  const nextStageNum =
-    activeRecord && activeRecord.currentStep < 4
-      ? ((activeRecord.currentStep + 1) as 2 | 3 | 4)
-      : null;
-
   const nextStageTitle = activeRecord
     ? activeRecord.stages.find((s) => s.step === activeRecord.currentStep + 1)
         ?.title
     : undefined;
-
-  const quickPresets = nextStageNum ? QUICK_NOTE_PRESETS[nextStageNum] : [];
 
   const stepperProgress = activeRecord
     ? Math.max(
@@ -781,79 +747,6 @@ export function AdminRequestsPanel({
                         </p>
                       </div>
                     )}
-
-                    {/* Collapsible Full History Toggle */}
-                    <div>
-                      <button
-                        type="button"
-                        aria-expanded={showFullHistory}
-                        onClick={() => setShowFullHistory((prev) => !prev)}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A5E33] hover:text-[#1F3A34] transition-colors cursor-pointer"
-                      >
-                        <ChevronDown
-                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                            showFullHistory ? "rotate-180" : ""
-                          }`}
-                        />
-                        <span>
-                          {showFullHistory
-                            ? "Sembunyikan riwayat"
-                            : `Lihat riwayat lengkap (${recordedStageCount}/4)`}
-                        </span>
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {showFullHistory && (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.18, ease: ARCHIVAL_EASE }}
-                            className="overflow-hidden"
-                          >
-                            <div className="mt-2 space-y-1.5 pt-2 border-t border-[#E3DACA]">
-                              {activeRecord.stages.map((stage) => {
-                                const stageDone =
-                                  stage.status === "completed" ||
-                                  (activeRecord.currentStep === 4 &&
-                                    stage.step === 4);
-                                const stageCurrent =
-                                  !stageDone && stage.status === "current";
-                                return (
-                                  <div
-                                    key={stage.step}
-                                    className={`px-2.5 py-2 rounded-lg border text-[11px] ${
-                                      stageCurrent
-                                        ? "bg-[#E6EFEA]/55 border-[#1F3A34]/35"
-                                        : stageDone
-                                          ? "bg-[#F6F1E7] border-[#E3DACA]"
-                                          : "bg-[#FFFDF8] border-dashed border-[#E3DACA] opacity-70"
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="font-semibold text-[#2A2A28]">
-                                        {stage.step}. {stage.title}
-                                      </span>
-                                      {stage.timestamp && (
-                                        <span className="font-mono text-[10px] text-[#6B675E] shrink-0">
-                                          {stage.timestamp}
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="text-[#6B675E] mt-0.5 leading-snug">
-                                      {stage.officerNote ??
-                                        (stage.status === "pending"
-                                          ? "Menunggu proses tahap sebelumnya selesai."
-                                          : stage.description)}
-                                    </p>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
                   </div>
                 </div>
 
@@ -872,27 +765,6 @@ export function AdminRequestsPanel({
                           <span className="font-mono">Ctrl + Enter</span> proses
                         </span>
                       </div>
-                      {quickPresets.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {quickPresets.map((preset) => {
-                            const selected = officerNote.trim() === preset;
-                            return (
-                              <button
-                                key={preset}
-                                type="button"
-                                onClick={() => setOfficerNote(preset)}
-                                className={`px-2 py-0.5 rounded border text-[11px] transition-colors cursor-pointer ${
-                                  selected
-                                    ? "bg-[#E6EFEA] border-[#1F3A34] text-[#1F3A34] font-semibold"
-                                    : "bg-[#FFFDF8] border-[#D3C6AE] text-[#6B675E] hover:text-[#1F3A34] hover:border-[#1F3A34]/50"
-                                }`}
-                              >
-                                {preset}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
                       <textarea
                         id="officer-note-input"
                         rows={2}
