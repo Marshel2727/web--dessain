@@ -11,22 +11,36 @@ import {
   ChevronRight,
   Clock,
   Copy,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
   Paperclip,
   RotateCcw,
   Search,
   ShieldCheck,
   X,
+  XCircle,
 } from "lucide-react";
+import { AdminModal } from "@/components/admin/AdminModal";
 import { INITIAL_TRACKING_RECORDS } from "@/data/tracking";
 import type { TrackingRecord } from "@/types/sapa";
 
-export type AdminStageFilter = "all" | 1 | 2 | 3 | 4 | "processing";
+export type AdminStageFilter =
+  | "all"
+  | 1
+  | 2
+  | 3
+  | 4
+  | "processing"
+  | "rejected";
 
 export interface AdminRequestsPanelProps {
   records: Record<string, TrackingRecord>;
   selectedReceipt: string;
   onSelectReceipt: (receiptNumber: string) => void;
   onAdvanceStage: (receiptNumber: string, officerNote?: string) => void;
+  onRejectRequest: (receiptNumber: string, reason?: string) => void;
   stageFilter?: AdminStageFilter;
   onStageFilterChange?: (stage: AdminStageFilter) => void;
 }
@@ -41,6 +55,7 @@ const STAGE_FILTERS: Array<{ label: string; value: AdminStageFilter }> = [
   { label: "Tahap 2", value: 2 },
   { label: "Tahap 3", value: 3 },
   { label: "Tahap 4", value: 4 },
+  { label: "Ditolak", value: "rejected" },
 ];
 
 const STAGE_BADGE_MAP: Record<1 | 2 | 3 | 4, string> = {
@@ -57,11 +72,37 @@ const STEP_SHORT_LABELS: Record<1 | 2 | 3 | 4, string> = {
   4: "Selesai",
 };
 
+function dataUrlToBlob(dataUrl: string, fallbackMime?: string): Blob | null {
+  const commaIdx = dataUrl.indexOf(",");
+  if (!dataUrl.startsWith("data:") || commaIdx === -1) return null;
+  const meta = dataUrl.slice(5, commaIdx);
+  const payload = dataUrl.slice(commaIdx + 1);
+  const isBase64 = meta.includes(";base64");
+  const mime =
+    meta.split(";")[0]?.trim() || fallbackMime || "application/octet-stream";
+
+  try {
+    if (isBase64) {
+      const binary = window.atob(payload);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+    const decoded = decodeURIComponent(payload);
+    return new Blob([decoded], { type: mime });
+  } catch {
+    return null;
+  }
+}
+
 export function AdminRequestsPanel({
   records,
   selectedReceipt,
   onSelectReceipt,
   onAdvanceStage,
+  onRejectRequest,
   stageFilter: controlledStageFilter,
   onStageFilterChange,
 }: AdminRequestsPanelProps) {
@@ -70,6 +111,13 @@ export function AdminRequestsPanel({
   const [sortMode, setSortMode] = useState<"priority" | "latest">("priority");
   const [query, setQuery] = useState("");
   const [officerNote, setOfficerNote] = useState("");
+  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
+  const [rejectReason, setRejectReason] = useState("");
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [blobState, setBlobState] = useState<{
+    source: string;
+    url: string;
+  } | null>(null);
   const [copiedReceipt, setCopiedReceipt] = useState<string | null>(null);
 
   const queueTopRef = useRef<HTMLDivElement | null>(null);
@@ -104,8 +152,13 @@ export function AdminRequestsPanel({
       3: 0,
       4: 0,
       processing: 0,
+      rejected: 0,
     };
     for (const rec of recordList) {
+      if (rec.status === "rejected") {
+        counts.rejected += 1;
+        continue;
+      }
       counts[rec.currentStep] += 1;
       if (rec.currentStep === 2 || rec.currentStep === 3) {
         counts.processing += 1;
@@ -117,12 +170,21 @@ export function AdminRequestsPanel({
   const filteredRecords = useMemo(() => {
     const q = query.trim().toLowerCase();
     const filtered = recordList.filter((rec) => {
-      if (stageFilter === "processing") {
-        if (rec.currentStep !== 2 && rec.currentStep !== 3) {
+      if (stageFilter === "rejected") {
+        if (rec.status !== "rejected") {
           return false;
         }
-      } else if (stageFilter !== "all" && rec.currentStep !== stageFilter) {
-        return false;
+      } else if (stageFilter === "processing") {
+        if (
+          rec.status === "rejected" ||
+          (rec.currentStep !== 2 && rec.currentStep !== 3)
+        ) {
+          return false;
+        }
+      } else if (stageFilter !== "all") {
+        if (rec.status === "rejected" || rec.currentStep !== stageFilter) {
+          return false;
+        }
       }
       if (!q) return true;
       return (
@@ -131,6 +193,7 @@ export function AdminRequestsPanel({
         rec.institution.toLowerCase().includes(q) ||
         rec.serviceName.toLowerCase().includes(q) ||
         (rec.documentFileName ?? "").toLowerCase().includes(q) ||
+        (rec.rejectionReason ?? "").toLowerCase().includes(q) ||
         rec.stages.some((stage) =>
           (stage.officerNote ?? "").toLowerCase().includes(q)
         )
@@ -141,8 +204,8 @@ export function AdminRequestsPanel({
     if (sortMode === "latest") return latestFirst;
 
     return latestFirst.sort((a, b) => {
-      const aDone = a.currentStep === 4 ? 1 : 0;
-      const bDone = b.currentStep === 4 ? 1 : 0;
+      const aDone = a.currentStep === 4 || a.status === "rejected" ? 1 : 0;
+      const bDone = b.currentStep === 4 || b.status === "rejected" ? 1 : 0;
       return aDone - bDone;
     });
   }, [recordList, stageFilter, query, sortMode]);
@@ -168,12 +231,14 @@ export function AdminRequestsPanel({
       .find(
         (r) =>
           r.currentStep < 4 &&
+          r.status !== "rejected" &&
           r.receiptNumber !== activeRecord?.receiptNumber
       );
   }, [recordList, activeRecord?.receiptNumber]);
 
   const activeReceiptNumber = activeRecord?.receiptNumber;
   const activeCurrentStep = activeRecord?.currentStep ?? 1;
+  const isActiveRejected = activeRecord?.status === "rejected";
   const [inspectedStep, setInspectedStep] = useState<1 | 2 | 3 | 4>(
     activeCurrentStep
   );
@@ -187,6 +252,9 @@ export function AdminRequestsPanel({
     if (activeReceiptNumber !== prevReceiptNumber) {
       setPrevReceiptNumber(activeReceiptNumber);
       setOfficerNote("");
+      setIsRejectModalOpen(false);
+      setRejectReason("");
+      setPreviewOpen(false);
     }
     if (activeCurrentStep !== prevCurrentStep) {
       setPrevCurrentStep(activeCurrentStep);
@@ -197,11 +265,6 @@ export function AdminRequestsPanel({
   const inspectedStage =
     activeRecord?.stages.find((s) => s.step === inspectedStep) ??
     activeRecord?.stages[0];
-
-  const nextStageTitle = activeRecord
-    ? activeRecord.stages.find((s) => s.step === activeRecord.currentStep + 1)
-        ?.title
-    : undefined;
 
   const stepperProgress = activeRecord
     ? Math.max(
@@ -217,6 +280,9 @@ export function AdminRequestsPanel({
   const selectRecord = (receiptNumber: string, scrollMobile = false) => {
     if (receiptNumber !== activeRecord?.receiptNumber) {
       setOfficerNote("");
+      setIsRejectModalOpen(false);
+      setRejectReason("");
+      setPreviewOpen(false);
     }
     onSelectReceipt(receiptNumber);
     if (
@@ -254,9 +320,169 @@ export function AdminRequestsPanel({
   };
 
   const handleAdvance = () => {
-    if (!activeRecord || activeRecord.currentStep >= 4) return;
+    if (
+      !activeRecord ||
+      activeRecord.status === "rejected" ||
+      activeRecord.currentStep >= 4
+    ) {
+      return;
+    }
     onAdvanceStage(activeRecord.receiptNumber, officerNote);
     setOfficerNote("");
+  };
+
+  const handleOpenRejectModal = () => {
+    if (
+      !activeRecord ||
+      activeRecord.status === "rejected" ||
+      activeRecord.currentStep >= 4
+    ) {
+      return;
+    }
+    setRejectReason(officerNote);
+    setIsRejectModalOpen(true);
+  };
+
+  const handleConfirmReject = () => {
+    if (
+      !activeRecord ||
+      activeRecord.status === "rejected" ||
+      activeRecord.currentStep >= 4
+    ) {
+      setIsRejectModalOpen(false);
+      return;
+    }
+    onRejectRequest(activeRecord.receiptNumber, rejectReason);
+    setOfficerNote("");
+    setRejectReason("");
+    setIsRejectModalOpen(false);
+  };
+
+  const handleJumpToNextPending = () => {
+    if (!nextPendingRecord) return;
+    const matchesCurrent =
+      stageFilter === "all" ||
+      (stageFilter === "processing"
+        ? nextPendingRecord.currentStep === 2 ||
+          nextPendingRecord.currentStep === 3
+        : nextPendingRecord.currentStep === stageFilter);
+    if (!matchesCurrent) {
+      handleStageFilterChange("all");
+    }
+    selectRecord(nextPendingRecord.receiptNumber);
+  };
+
+  const activeDocumentDataUrl = activeRecord?.documentDataUrl;
+  const activeDocumentMimeType = activeRecord?.documentMimeType;
+
+  useEffect(() => {
+    if (!previewOpen || !activeDocumentDataUrl) {
+      return;
+    }
+
+    const blob = dataUrlToBlob(activeDocumentDataUrl, activeDocumentMimeType);
+    if (!blob) {
+      return;
+    }
+
+    const nextUrl = URL.createObjectURL(blob);
+    let cancelled = false;
+    const rafId = window.requestAnimationFrame(() => {
+      if (!cancelled) {
+        setBlobState({ source: activeDocumentDataUrl, url: nextUrl });
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      URL.revokeObjectURL(nextUrl);
+    };
+  }, [previewOpen, activeDocumentDataUrl, activeDocumentMimeType]);
+
+  const blobUrl =
+    previewOpen &&
+    activeDocumentDataUrl &&
+    blobState?.source === activeDocumentDataUrl
+      ? blobState.url
+      : null;
+
+  const previewFileName =
+    activeRecord?.documentFileName ?? "Surat_Pengantar.pdf";
+  const lowerPreviewName = previewFileName.toLowerCase();
+  const lowerPreviewMime = (activeRecord?.documentMimeType ?? "").toLowerCase();
+  const hasUploadedData = Boolean(activeRecord?.documentDataUrl);
+  const isImageFile =
+    hasUploadedData &&
+    (lowerPreviewMime.startsWith("image/") ||
+      /\.(png|jpe?g|webp|gif)$/i.test(lowerPreviewName));
+  const isPdfFile =
+    hasUploadedData &&
+    !isImageFile &&
+    (lowerPreviewMime === "application/pdf" ||
+      lowerPreviewName.endsWith(".pdf"));
+  const isPreviewableInTab = Boolean(blobUrl && (isImageFile || isPdfFile));
+
+  const triggerBlobDownload = (blob: Blob, fileName: string) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleDownloadAttachment = async () => {
+    if (!activeRecord) return;
+    const fileName = activeRecord.documentFileName ?? "Surat_Pengantar.pdf";
+
+    if (activeRecord.documentDataUrl) {
+      const blob = dataUrlToBlob(
+        activeRecord.documentDataUrl,
+        activeRecord.documentMimeType
+      );
+      if (blob) {
+        triggerBlobDownload(blob, fileName);
+        return;
+      }
+      const link = document.createElement("a");
+      link.href = activeRecord.documentDataUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
+    const { buildValidDocxBlob, buildValidPdfBlob } = await import(
+      "@/lib/documentGenerator"
+    );
+    const stage1Note =
+      activeRecord.stages[0]?.officerNote ??
+      activeRecord.stages[0]?.description ??
+      "-";
+    const title = `Surat Pengantar Permohonan - ${activeRecord.receiptNumber}`;
+    const content = [
+      `Nomor Resi: ${activeRecord.receiptNumber}`,
+      `Tanggal Masuk: ${activeRecord.submittedAt}`,
+      `Pemohon: ${activeRecord.applicantName}`,
+      `Instansi: ${activeRecord.institution}`,
+      `Layanan: ${activeRecord.serviceName}`,
+      `Nama Berkas: ${fileName}`,
+      "",
+      "Catatan Awal / Uraian:",
+      stage1Note,
+      "",
+      "Dokumen simulasi arsip SAPA Digital (LADS).",
+    ].join("\n");
+
+    const isDocx = fileName.toLowerCase().endsWith(".docx");
+    const blob = isDocx
+      ? buildValidDocxBlob(title, content)
+      : buildValidPdfBlob(title, content);
+    triggerBlobDownload(blob, fileName);
   };
 
   return (
@@ -417,6 +643,7 @@ export function AdminRequestsPanel({
                     const isSelected =
                       activeRecord?.receiptNumber === rec.receiptNumber;
                     const isNew = !DEFAULT_RECEIPTS.has(rec.receiptNumber);
+                    const isRecRejected = rec.status === "rejected";
                     const stageTitle =
                       rec.stages.find((s) => s.step === rec.currentStep)?.title ??
                       "";
@@ -475,10 +702,13 @@ export function AdminRequestsPanel({
                             >
                               {[1, 2, 3, 4].map((stepNum) => {
                                 const done =
-                                  rec.currentStep === 4
+                                  !isRecRejected && rec.currentStep === 4
                                     ? true
                                     : stepNum < rec.currentStep;
+                                const rejectedAtStep =
+                                  isRecRejected && stepNum === rec.currentStep;
                                 const curr =
+                                  !isRecRejected &&
                                   rec.currentStep < 4 &&
                                   stepNum === rec.currentStep;
                                 return (
@@ -487,9 +717,11 @@ export function AdminRequestsPanel({
                                     className={`rounded-full ${
                                       done
                                         ? "bg-[#3F7D58]"
-                                        : curr
-                                          ? "bg-[#1F3A34]"
-                                          : "bg-[#E3DACA]"
+                                        : rejectedAtStep
+                                          ? "bg-[#B3402E]"
+                                          : curr
+                                            ? "bg-[#1F3A34]"
+                                            : "bg-[#E3DACA]"
                                     }`}
                                   />
                                 );
@@ -503,10 +735,14 @@ export function AdminRequestsPanel({
 
                         <span
                           className={`relative z-10 shrink-0 px-2.5 py-1 rounded-md border text-[11px] font-semibold ${
-                            STAGE_BADGE_MAP[rec.currentStep]
+                            isRecRejected
+                              ? "bg-[#F8E7E3] text-[#B3402E] border-[#E5B4AC]"
+                              : STAGE_BADGE_MAP[rec.currentStep]
                           }`}
                         >
-                          Tahap {rec.currentStep} · {stageTitle}
+                          {isRecRejected
+                            ? `Ditolak · Tahap ${rec.currentStep}`
+                            : `Tahap ${rec.currentStep} · ${stageTitle}`}
                         </span>
                       </motion.button>
                     );
@@ -548,10 +784,14 @@ export function AdminRequestsPanel({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span
                         className={`px-2 py-0.5 rounded-md border text-[11px] font-semibold ${
-                          STAGE_BADGE_MAP[activeRecord.currentStep]
+                          isActiveRejected
+                            ? "bg-[#F8E7E3] text-[#B3402E] border-[#E5B4AC]"
+                            : STAGE_BADGE_MAP[activeRecord.currentStep]
                         }`}
                       >
-                        Tahap {activeRecord.currentStep}/4
+                        {isActiveRejected
+                          ? `Ditolak · Tahap ${activeRecord.currentStep}/4`
+                          : `Tahap ${activeRecord.currentStep}/4`}
                       </span>
                       <div className="inline-flex items-center gap-1">
                         <button
@@ -639,15 +879,27 @@ export function AdminRequestsPanel({
                       </div>
                     </div>
                     <div className="pt-1.5 border-t border-[#E3DACA] flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#1F3A34] bg-[#FFFDF8] border border-[#D3C6AE] px-2 py-0.5 rounded max-w-full truncate">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewOpen(true)}
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#1F3A34] bg-[#FFFDF8] hover:bg-[#EFE6D3] border border-[#D3C6AE] px-2 py-0.5 rounded max-w-full truncate transition-colors cursor-pointer"
+                      >
                         <Paperclip className="w-3 h-3 shrink-0" />
-                        <span className="truncate">
-                          {activeRecord.documentFileName ?? "Surat_Pengantar.pdf"}
-                        </span>
-                      </span>
-                      <span className="text-[11px] font-semibold text-[#285A3D] shrink-0">
-                        Berkas terlampir
-                      </span>
+                        <span className="truncate">{previewFileName}</span>
+                        {activeRecord.documentFileSize && (
+                          <span className="text-[10px] text-[#6B675E] shrink-0">
+                            ({activeRecord.documentFileSize})
+                          </span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewOpen(true)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#E6EFEA] border border-[#1F3A34]/25 text-[#1F3A34] hover:bg-[#1F3A34] hover:text-white transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>Lihat Berkas</span>
+                      </button>
                     </div>
                   </div>
 
@@ -668,10 +920,17 @@ export function AdminRequestsPanel({
 
                       <div className="relative z-10 grid grid-cols-4 gap-1">
                         {activeRecord.stages.map((stage) => {
+                          const isRejectedStage = stage.status === "rejected";
                           const isDone =
-                            stage.status === "completed" ||
-                            (activeRecord.currentStep === 4 && stage.step === 4);
-                          const isCurrent = !isDone && stage.status === "current";
+                            !isRejectedStage &&
+                            (stage.status === "completed" ||
+                              (!isActiveRejected &&
+                                activeRecord.currentStep === 4 &&
+                                stage.step === 4));
+                          const isCurrent =
+                            !isDone &&
+                            !isRejectedStage &&
+                            stage.status === "current";
                           const isInspected = inspectedStep === stage.step;
 
                           return (
@@ -686,9 +945,11 @@ export function AdminRequestsPanel({
                                 className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-mono font-bold transition-all ring-2 ring-[#FFFDF8] ${
                                   isDone
                                     ? "bg-[#3F7D58] text-white"
-                                    : isCurrent
-                                      ? "bg-[#1F3A34] text-white"
-                                      : "bg-[#EFE6D3] text-[#6B675E] group-hover:bg-[#E3DACA]"
+                                    : isRejectedStage
+                                      ? "bg-[#B3402E] text-white"
+                                      : isCurrent
+                                        ? "bg-[#1F3A34] text-white"
+                                        : "bg-[#EFE6D3] text-[#6B675E] group-hover:bg-[#E3DACA]"
                                 } ${
                                   isInspected
                                     ? "outline-2 outline-offset-2 outline-[#B08D57]"
@@ -697,17 +958,21 @@ export function AdminRequestsPanel({
                               >
                                 {isDone ? (
                                   <Check className="w-3 h-3" />
+                                ) : isRejectedStage ? (
+                                  <X className="w-3 h-3" />
                                 ) : (
                                   stage.step
                                 )}
                               </span>
                               <span
                                 className={`text-[10px] leading-tight transition-colors ${
-                                  isInspected || isCurrent
-                                    ? "font-semibold text-[#1F3A34]"
-                                    : isDone
-                                      ? "font-medium text-[#2A2A28]"
-                                      : "text-[#6B675E]"
+                                  isRejectedStage
+                                    ? "font-semibold text-[#B3402E]"
+                                    : isInspected || isCurrent
+                                      ? "font-semibold text-[#1F3A34]"
+                                      : isDone
+                                        ? "font-medium text-[#2A2A28]"
+                                        : "text-[#6B675E]"
                                 }`}
                               >
                                 {STEP_SHORT_LABELS[stage.step]}
@@ -722,18 +987,27 @@ export function AdminRequestsPanel({
                     {inspectedStage && (
                       <div
                         className={`p-2.5 rounded-lg border text-xs transition-colors ${
-                          inspectedStage.status === "current"
-                            ? "bg-[#E6EFEA]/60 border-[#1F3A34]/35"
-                            : inspectedStage.status === "completed" ||
-                                (activeRecord.currentStep === 4 &&
-                                  inspectedStage.step === 4)
-                              ? "bg-[#F6F1E7] border-[#E3DACA]"
-                              : "bg-[#FFFDF8] border-dashed border-[#D3C6AE]"
+                          inspectedStage.status === "rejected"
+                            ? "bg-[#F8E7E3]/70 border-[#E5B4AC]"
+                            : inspectedStage.status === "current"
+                              ? "bg-[#E6EFEA]/60 border-[#1F3A34]/35"
+                              : inspectedStage.status === "completed" ||
+                                  (!isActiveRejected &&
+                                    activeRecord.currentStep === 4 &&
+                                    inspectedStage.step === 4)
+                                ? "bg-[#F6F1E7] border-[#E3DACA]"
+                                : "bg-[#FFFDF8] border-dashed border-[#D3C6AE]"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-1.5">
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#FFFDF8] border border-[#D3C6AE] text-[#1F3A34]">
+                            <span
+                              className={`font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#FFFDF8] border ${
+                                inspectedStage.status === "rejected"
+                                  ? "border-[#E5B4AC] text-[#B3402E]"
+                                  : "border-[#D3C6AE] text-[#1F3A34]"
+                              }`}
+                            >
                               Tahap {inspectedStage.step}
                             </span>
                             <span className="font-semibold text-[#2A2A28] truncate">
@@ -759,7 +1033,51 @@ export function AdminRequestsPanel({
 
                 {/* Zone 3: Sticky Action Dock */}
                 <div className="shrink-0 px-4 py-3 border-t border-[#E3DACA] bg-[#FAF8F4] space-y-2.5">
-                  {activeRecord.currentStep < 4 ? (
+                  {isActiveRejected ? (
+                    <div className="space-y-2">
+                      <motion.div
+                        key={`rejected-${activeRecord.receiptNumber}`}
+                        initial={{ opacity: 0, scale: 1.02 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.24, ease: ARCHIVAL_EASE }}
+                        className="p-2.5 rounded-lg bg-[#F8E7E3] border border-[#E5B4AC] flex items-start gap-2.5 text-xs text-[#B3402E]"
+                      >
+                        <XCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <p className="font-semibold">
+                              Permohonan Ditolak pada Tahap{" "}
+                              {activeRecord.currentStep}
+                            </p>
+                            {activeRecord.rejectedAt && (
+                              <span className="font-mono text-[10px] text-[#993424]">
+                                {activeRecord.rejectedAt}
+                              </span>
+                            )}
+                          </div>
+                          {activeRecord.rejectionReason && (
+                            <p className="text-[11px] text-[#7D2B1F] leading-snug">
+                              {activeRecord.rejectionReason}
+                            </p>
+                          )}
+                        </div>
+                      </motion.div>
+
+                      {nextPendingRecord && (
+                        <button
+                          type="button"
+                          onClick={handleJumpToNextPending}
+                          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
+                        >
+                          <span className="truncate">
+                            Proses Antrean Aktif Berikutnya (
+                            {nextPendingRecord.receiptNumber})
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                      )}
+                    </div>
+                  ) : activeRecord.currentStep < 4 ? (
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <label
@@ -783,31 +1101,51 @@ export function AdminRequestsPanel({
                             handleAdvance();
                           }
                         }}
-                        placeholder={`Catatan untuk Tahap ${activeRecord.currentStep + 1} (${nextStageTitle ?? ""})...`}
+                        placeholder="Catatan arsiparis atau alasan penolakan..."
                         className="w-full resize-none rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] px-3 py-1.5 text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] transition-colors"
                       />
 
-                      <button
-                        type="button"
-                        onClick={handleAdvance}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#1F3A34] hover:bg-[#132622] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
-                      >
-                        {activeRecord.currentStep === 3 ? (
-                          <>
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>Sahkan TTE &amp; Selesaikan Permohonan</span>
-                          </>
-                        ) : (
-                          <>
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>
-                              Naikkan ke Tahap {activeRecord.currentStep + 1}:{" "}
-                              {nextStageTitle}
-                            </span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </>
-                        )}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleOpenRejectModal}
+                          className="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-[#E5B4AC] bg-[#F8E7E3] hover:bg-[#B3402E] hover:border-[#B3402E] hover:text-white active:scale-[0.98] text-[#B3402E] text-xs font-semibold transition-all cursor-pointer"
+                        >
+                          <XCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>Tolak</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={handleAdvance}
+                          className="flex-1 min-w-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-lg bg-[#1F3A34] hover:bg-[#132622] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
+                        >
+                          {activeRecord.currentStep === 1 ? (
+                            <>
+                              <Clock className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">
+                                Verifikasi (Tahap 2)
+                              </span>
+                              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                            </>
+                          ) : activeRecord.currentStep === 2 ? (
+                            <>
+                              <Clock className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">
+                                Alih Media (Tahap 3)
+                              </span>
+                              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                            </>
+                          ) : (
+                            <>
+                              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">
+                                Sahkan TTE &amp; Selesai
+                              </span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -833,18 +1171,7 @@ export function AdminRequestsPanel({
                       {nextPendingRecord && (
                         <button
                           type="button"
-                          onClick={() => {
-                            const matchesCurrent =
-                              stageFilter === "all" ||
-                              (stageFilter === "processing"
-                                ? nextPendingRecord.currentStep === 2 ||
-                                  nextPendingRecord.currentStep === 3
-                                : nextPendingRecord.currentStep === stageFilter);
-                            if (!matchesCurrent) {
-                              handleStageFilterChange("all");
-                            }
-                            selectRecord(nextPendingRecord.receiptNumber);
-                          }}
+                          onClick={handleJumpToNextPending}
                           className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] active:scale-[0.98] text-white text-xs font-semibold transition-all cursor-pointer"
                         >
                           <span className="truncate">
@@ -889,6 +1216,246 @@ export function AdminRequestsPanel({
           </AnimatePresence>
         </aside>
       </div>
+
+      <AdminModal
+        isOpen={isRejectModalOpen && Boolean(activeRecord)}
+        onClose={() => setIsRejectModalOpen(false)}
+        title="Konfirmasi Penolakan Permohonan"
+        subtitle={
+          activeRecord
+            ? `${activeRecord.receiptNumber} · ${activeRecord.applicantName}`
+            : undefined
+        }
+        icon={<XCircle className="w-4 h-4 text-[#B3402E]" />}
+        maxWidthClassName="max-w-md"
+      >
+        {activeRecord && (
+          <div className="p-6 space-y-4">
+            <div className="rounded-lg bg-[#F8E7E3]/70 border border-[#E5B4AC] p-3 text-xs space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono font-bold text-[#B3402E]">
+                  {activeRecord.receiptNumber}
+                </span>
+                <span className="font-semibold text-[#B3402E]">
+                  Tahap {activeRecord.currentStep}/4
+                </span>
+              </div>
+              <p className="font-semibold text-[#2A2A28]">
+                {activeRecord.applicantName}
+              </p>
+              <p className="text-[11px] text-[#6B675E]">
+                {activeRecord.serviceName} · {activeRecord.institution}
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="reject-reason-input"
+                className="block text-xs font-semibold text-[#2A2A28]"
+              >
+                Alasan Penolakan
+              </label>
+              <textarea
+                id="reject-reason-input"
+                rows={3}
+                value={rejectReason}
+                onChange={(e) => setRejectReason(e.target.value)}
+                placeholder="Tuliskan alasan penolakan atau kekurangan berkas untuk pemohon..."
+                className="w-full resize-none rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] px-3 py-2 text-xs text-[#2A2A28] focus:outline-none focus:border-[#B3402E] transition-colors"
+              />
+              <p className="text-[11px] text-[#6B675E]">
+                Alasan ini akan tampil pada pelacakan resi publik. Jika
+                dikosongkan, sistem menggunakan pesan standar penolakan berkas.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E3DACA]">
+              <button
+                type="button"
+                onClick={() => setIsRejectModalOpen(false)}
+                className="px-4 py-2 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#EFE6D3] text-xs font-semibold text-[#2A2A28] transition-all cursor-pointer active:scale-[0.98]"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmReject}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#B3402E] hover:bg-[#993424] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+              >
+                <XCircle className="w-3.5 h-3.5" />
+                <span>Tolak Permohonan</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </AdminModal>
+
+      <AdminModal
+        isOpen={previewOpen && Boolean(activeRecord)}
+        onClose={() => setPreviewOpen(false)}
+        title="Pratinjau Berkas Lampiran"
+        subtitle={
+          activeRecord
+            ? `${previewFileName}${activeRecord.documentFileSize ? ` · ${activeRecord.documentFileSize}` : ""} · ${activeRecord.receiptNumber}`
+            : undefined
+        }
+        icon={<FileText className="w-4 h-4 text-[#1F3A34]" />}
+        maxWidthClassName="max-w-3xl"
+      >
+        {activeRecord && (
+          <div className="p-5 sm:p-6 space-y-4">
+            {isImageFile ? (
+              <div className="rounded-xl bg-[#EFE6D3] border border-[#D3C6AE] p-3 flex items-center justify-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={blobUrl ?? activeRecord.documentDataUrl}
+                  alt={previewFileName}
+                  className="max-h-[60vh] w-auto mx-auto object-contain rounded"
+                />
+              </div>
+            ) : isPdfFile ? (
+              blobUrl ? (
+                <iframe
+                  src={blobUrl}
+                  title={`Pratinjau ${previewFileName}`}
+                  className="w-full h-[60vh] rounded-lg border border-[#D3C6AE] bg-white"
+                />
+              ) : (
+                <div className="h-[60vh] rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] flex items-center justify-center text-xs text-[#6B675E]">
+                  Memuat pratinjau dokumen PDF…
+                </div>
+              )
+            ) : hasUploadedData ? (
+              <div className="rounded-xl bg-[#F6F1E7] border border-[#D3C6AE] p-6 text-center space-y-3">
+                <div className="w-12 h-12 rounded-xl bg-[#EFE6D3] border border-[#D3C6AE] text-[#1F3A34] flex items-center justify-center mx-auto">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <div className="space-y-1 max-w-md mx-auto">
+                  <p className="font-mono text-xs font-bold text-[#1F3A34] break-all">
+                    {previewFileName}
+                  </p>
+                  <p className="text-xs text-[#6B675E]">
+                    {activeRecord.documentFileSize
+                      ? `Ukuran: ${activeRecord.documentFileSize}`
+                      : "Berkas dokumen terlampir"}
+                    {activeRecord.documentMimeType
+                      ? ` · ${activeRecord.documentMimeType}`
+                      : ""}
+                  </p>
+                  <p className="text-xs text-[#6B675E] leading-relaxed pt-1">
+                    Format berkas ini (seperti DOCX) dibuka melalui aplikasi
+                    dokumen setelah diunduh.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadAttachment}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Unduh Berkas Asli</span>
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-[#FFFDF8] border border-[#D3C6AE] p-5 space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#E3DACA]">
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#7A5E33]">
+                      Lembar Pratinjau Surat Pengantar (Simulasi)
+                    </p>
+                    <h4 className="font-serif text-base font-bold text-[#1F3A34] mt-0.5">
+                      {activeRecord.institution}
+                    </h4>
+                  </div>
+                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-[#EFE6D3] border border-[#D3C6AE] text-[#1F3A34]">
+                    {activeRecord.receiptNumber}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <p className="text-[11px] text-[#6B675E]">Nama Pemohon</p>
+                    <p className="font-semibold text-[#2A2A28]">
+                      {activeRecord.applicantName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-[#6B675E]">Layanan</p>
+                    <p className="font-semibold text-[#2A2A28]">
+                      {activeRecord.serviceName}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-[#6B675E]">Nama Berkas</p>
+                    <p className="font-mono font-semibold text-[#1F3A34] break-all">
+                      {previewFileName}
+                      {activeRecord.documentFileSize
+                        ? ` (${activeRecord.documentFileSize})`
+                        : ""}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] text-[#6B675E]">Tanggal Masuk</p>
+                    <p className="font-medium text-[#2A2A28]">
+                      {activeRecord.submittedAt}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-lg bg-[#F6F1E7] border border-[#E3DACA] p-3 text-xs space-y-1">
+                  <p className="text-[11px] font-semibold text-[#1F3A34]">
+                    Catatan Tahap 1
+                  </p>
+                  <p className="text-[#2A2A28] leading-relaxed">
+                    {activeRecord.stages[0]?.officerNote ??
+                      activeRecord.stages[0]?.description}
+                  </p>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleDownloadAttachment}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Unduh Berkas Simulasi</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[#E3DACA]">
+              {isPreviewableInTab && blobUrl && (
+                <a
+                  href={blobUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#EFE6D3] text-xs font-semibold text-[#1F3A34] transition-all active:scale-[0.98]"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Buka di Tab Baru</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleDownloadAttachment}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Unduh Berkas</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(false)}
+                className="px-4 py-2 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:bg-[#EFE6D3] text-xs font-semibold text-[#2A2A28] transition-all cursor-pointer active:scale-[0.98]"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        )}
+      </AdminModal>
     </div>
   );
 }

@@ -51,7 +51,7 @@ export interface TrackingStage {
   description: string;
   timestamp?: string;
   officerNote?: string;
-  status: "completed" | "current" | "pending";
+  status: "completed" | "current" | "pending" | "rejected";
 }
 
 export interface TrackingRecord {
@@ -63,7 +63,13 @@ export interface TrackingRecord {
   submittedAt: string;
   estimatedCompletion: string;
   currentStep: 1 | 2 | 3 | 4;
+  status?: "active" | "completed" | "rejected";
+  rejectionReason?: string;
+  rejectedAt?: string;
   documentFileName?: string;
+  documentFileSize?: string;
+  documentMimeType?: string;
+  documentDataUrl?: string;
   tteVerificationCode?: string;
   stages: TrackingStage[];
 }
@@ -96,4 +102,6 @@ export interface SubmissionFormData {
   notes?: string;
   fileName: string;
   fileSizeLabel: string;
+  fileMimeType?: string;
+  fileDataUrl?: string;
 }

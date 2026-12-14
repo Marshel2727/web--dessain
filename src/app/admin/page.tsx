@@ -81,11 +81,13 @@ export default function AdminPage() {
     logoutAdmin,
     updateAdminProfile,
     advanceTrackingStage,
+    rejectTrackingRecord,
     addService,
     updateService,
     deleteService,
     updateArchiveStatus,
     addArchiveItem,
+    updateArchiveItem,
     addTemplate,
     updateTemplate,
     deleteTemplate,
@@ -104,15 +106,17 @@ export default function AdminPage() {
 
   const pendingCount = useMemo(
     () =>
-      Object.values(trackingRecords).filter((rec) => rec.currentStep < 4)
-        .length,
+      Object.values(trackingRecords).filter(
+        (rec) => rec.currentStep < 4 && rec.status !== "rejected"
+      ).length,
     [trackingRecords]
   );
 
   const totalProcessed = useMemo(
     () =>
-      Object.values(trackingRecords).filter((rec) => rec.currentStep === 4)
-        .length,
+      Object.values(trackingRecords).filter(
+        (rec) => rec.currentStep === 4 && rec.status !== "rejected"
+      ).length,
     [trackingRecords]
   );
 
@@ -218,6 +222,7 @@ export default function AdminPage() {
                   selectedReceipt={selectedReceipt}
                   onSelectReceipt={setSelectedReceipt}
                   onAdvanceStage={advanceTrackingStage}
+                  onRejectRequest={rejectTrackingRecord}
                   stageFilter={requestStageFilter}
                   onStageFilterChange={setRequestStageFilter}
                 />
@@ -238,6 +243,7 @@ export default function AdminPage() {
                   services={services}
                   onUpdateStatus={updateArchiveStatus}
                   onAddArchive={addArchiveItem}
+                  onUpdateArchive={updateArchiveItem}
                 />
               )}
 

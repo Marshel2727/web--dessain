@@ -22,7 +22,7 @@ import {
   TemplateDocument,
   TrackingRecord,
 } from "@/types/sapa";
-import { ToastMessage } from "@/components/ui/Toast";
+import { TOAST_DURATION_MS, ToastMessage } from "@/components/ui/Toast";
 
 export interface AdminUser {
   name: string;
@@ -72,11 +72,13 @@ export interface SapaActionsContextValue {
   logoutAdmin: () => void;
   updateAdminProfile: (updates: Partial<AdminUser>) => void;
   advanceTrackingStage: (receiptNumber: string, officerNote?: string) => void;
+  rejectTrackingRecord: (receiptNumber: string, reason?: string) => void;
   updateArchiveStatus: (
     archiveId: string,
     nextStatus: ArchiveItem["digitizedStatus"]
   ) => void;
   addArchiveItem: (item: Omit<ArchiveItem, "id">) => void;
+  updateArchiveItem: (id: string, updates: Partial<ArchiveItem>) => void;
   addService: (item: Omit<ServiceItem, "id">) => void;
   updateService: (id: string, updates: Partial<ServiceItem>) => void;
   deleteService: (id: string) => void;
@@ -179,6 +181,53 @@ function getSavedReceiptsSnapshot(): Record<string, TrackingRecord> {
     // Ignore malformed localStorage payload
   }
   return EMPTY_SAVED_RECEIPTS;
+}
+
+function stripDocumentDataUrl(record: TrackingRecord): TrackingRecord {
+  if (!record.documentDataUrl) return record;
+  const copy = { ...record };
+  delete copy.documentDataUrl;
+  return copy;
+}
+
+function writeSavedReceiptsSafe(nextRecord: TrackingRecord): void {
+  if (typeof window === "undefined") return;
+  const saved = {
+    ...getSavedReceiptsSnapshot(),
+    [nextRecord.receiptNumber]: nextRecord,
+  };
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
+    window.dispatchEvent(new Event("sapa-resi-sync"));
+    return;
+  } catch {
+    // Retry stripping documentDataUrl from older records while keeping the newly written receipt's data URL
+  }
+
+  try {
+    const compacted: Record<string, TrackingRecord> = {};
+    for (const [key, rec] of Object.entries(saved)) {
+      compacted[key] =
+        key === nextRecord.receiptNumber ? nextRecord : stripDocumentDataUrl(rec);
+    }
+    window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(compacted));
+    window.dispatchEvent(new Event("sapa-resi-sync"));
+    return;
+  } catch {
+    // Still exceeded quota; strip documentDataUrl from all records so receipt & status persist
+  }
+
+  try {
+    const minimal: Record<string, TrackingRecord> = {};
+    for (const [key, rec] of Object.entries(saved)) {
+      minimal[key] = stripDocumentDataUrl(rec);
+    }
+    window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(minimal));
+    window.dispatchEvent(new Event("sapa-resi-sync"));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
 }
 
 function getServerSavedReceiptsSnapshot(): Record<string, TrackingRecord> {
@@ -494,7 +543,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       toastTimerRef.current = setTimeout(() => {
         setToast(null);
         toastTimerRef.current = null;
-      }, 4000);
+      }, TOAST_DURATION_MS);
     },
     []
   );
@@ -568,6 +617,17 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
+  const persistTrackingRecord = useCallback((nextRecord: TrackingRecord) => {
+    const nextMemory = {
+      ...memoryTrackingRecordsRef.current,
+      [nextRecord.receiptNumber]: nextRecord,
+    };
+    memoryTrackingRecordsRef.current = nextMemory;
+    setMemoryTrackingRecords(nextMemory);
+    writeSavedReceiptsSafe(nextRecord);
+    setActiveReceipt(nextRecord.receiptNumber);
+  }, []);
+
   const advanceTrackingStage = useCallback(
     (receiptNumber: string, officerNote?: string) => {
       const latestMerged: Record<string, TrackingRecord> = {
@@ -576,7 +636,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         ...memoryTrackingRecordsRef.current,
       };
       const record = latestMerged[receiptNumber];
-      if (!record || record.currentStep >= 4) {
+      if (!record || record.status === "rejected" || record.currentStep >= 4) {
         return;
       }
 
@@ -610,6 +670,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       const nextRecord: TrackingRecord = {
         ...record,
         currentStep: nextStep,
+        status: nextStep === 4 ? "completed" : "active",
         tteVerificationCode:
           nextStep === 4
             ? record.tteVerificationCode ??
@@ -618,21 +679,7 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         stages: updatedStages,
       };
 
-      const nextMemory = {
-        ...memoryTrackingRecordsRef.current,
-        [receiptNumber]: nextRecord,
-      };
-      memoryTrackingRecordsRef.current = nextMemory;
-      setMemoryTrackingRecords(nextMemory);
-      try {
-        const saved = { ...getSavedReceiptsSnapshot() };
-        saved[receiptNumber] = nextRecord;
-        window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
-        window.dispatchEvent(new Event("sapa-resi-sync"));
-      } catch {
-        // Ignore storage quota / privacy mode errors
-      }
-      setActiveReceipt(receiptNumber);
+      persistTrackingRecord(nextRecord);
 
       notify(
         `Status ${receiptNumber} diperbarui`,
@@ -640,7 +687,65 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
         "success"
       );
     },
-    [notify]
+    [notify, persistTrackingRecord]
+  );
+
+  const rejectTrackingRecord = useCallback(
+    (receiptNumber: string, reason?: string) => {
+      const latestMerged: Record<string, TrackingRecord> = {
+        ...INITIAL_TRACKING_RECORDS,
+        ...getSavedReceiptsSnapshot(),
+        ...memoryTrackingRecordsRef.current,
+      };
+      const record = latestMerged[receiptNumber];
+      if (!record || record.currentStep >= 4 || record.status === "rejected") {
+        return;
+      }
+
+      const cleanReason =
+        reason?.trim() ||
+        "Berkas belum memenuhi syarat administratif. Silakan lengkapi dan ajukan ulang.";
+      const nowWib = formatNowWib();
+
+      const updatedStages = record.stages.map((stage) => {
+        if (stage.step < record.currentStep) {
+          return {
+            ...stage,
+            status: "completed" as const,
+            timestamp: stage.timestamp ?? nowWib,
+          };
+        }
+        if (stage.step === record.currentStep) {
+          return {
+            ...stage,
+            status: "rejected" as const,
+            timestamp: nowWib,
+            officerNote: cleanReason,
+          };
+        }
+        return {
+          ...stage,
+          status: "pending" as const,
+        };
+      });
+
+      const nextRecord: TrackingRecord = {
+        ...record,
+        status: "rejected",
+        rejectionReason: cleanReason,
+        rejectedAt: nowWib,
+        stages: updatedStages,
+      };
+
+      persistTrackingRecord(nextRecord);
+
+      notify(
+        `Permohonan ${receiptNumber} ditolak`,
+        `Ditolak pada Tahap ${record.currentStep} (sinkron ke pelacakan publik).`,
+        "info"
+      );
+    },
+    [notify, persistTrackingRecord]
   );
 
   const updateArchiveStatus = useCallback(
@@ -674,6 +779,30 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       notify(
         "Khazanah arsip ditambahkan",
         `${newArchive.catalogCode} — ${newArchive.title} kini dapat dicari di Beranda.`,
+        "success"
+      );
+    },
+    [notify]
+  );
+
+  const updateArchiveItem = useCallback(
+    (id: string, updates: Partial<ArchiveItem>) => {
+      const target = archivesStore
+        .getSnapshot()
+        .find((item) => item.id === id);
+      archivesStore.write((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, ...updates } : item))
+      );
+      setInspectedArchive((prev) =>
+        prev && prev.id === id ? { ...prev, ...updates } : prev
+      );
+      const nextCode = updates.catalogCode ?? target?.catalogCode ?? "Arsip";
+      const nextTitle = updates.title ?? target?.title ?? "";
+      notify(
+        "Khazanah arsip diperbarui",
+        nextTitle
+          ? `${nextCode} — ${nextTitle} berhasil disinkronkan ke katalog publik.`
+          : `${nextCode} berhasil disinkronkan ke katalog publik.`,
         "success"
       );
     },
@@ -873,28 +1002,14 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
 
   const handleSubmitSuccess = useCallback(
     (record: TrackingRecord) => {
-      const nextMemory = {
-        ...memoryTrackingRecordsRef.current,
-        [record.receiptNumber]: record,
-      };
-      memoryTrackingRecordsRef.current = nextMemory;
-      setMemoryTrackingRecords(nextMemory);
-      try {
-        const saved = { ...getSavedReceiptsSnapshot() };
-        saved[record.receiptNumber] = record;
-        window.localStorage.setItem(STORAGE_KEY_RECEIPTS, JSON.stringify(saved));
-        window.dispatchEvent(new Event("sapa-resi-sync"));
-      } catch {
-        // Ignore storage quota / privacy mode errors
-      }
-      setActiveReceipt(record.receiptNumber);
+      persistTrackingRecord(record);
       notify(
         "Permohonan berhasil dikirim",
         `Nomor resi ${record.receiptNumber} telah tercatat pada sistem pelacakan LADS.`,
         "success"
       );
     },
-    [notify]
+    [notify, persistTrackingRecord]
   );
 
   const focusServiceInCatalog = useCallback(
@@ -1041,8 +1156,10 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       logoutAdmin,
       updateAdminProfile,
       advanceTrackingStage,
+      rejectTrackingRecord,
       updateArchiveStatus,
       addArchiveItem,
+      updateArchiveItem,
       addService,
       updateService,
       deleteService,
@@ -1071,8 +1188,10 @@ export function SapaProvider({ children }: { children: React.ReactNode }) {
       logoutAdmin,
       updateAdminProfile,
       advanceTrackingStage,
+      rejectTrackingRecord,
       updateArchiveStatus,
       addArchiveItem,
+      updateArchiveItem,
       addService,
       updateService,
       deleteService,

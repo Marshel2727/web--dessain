@@ -251,7 +251,13 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
           aria-label="SAPA Digital, kembali ke beranda"
           onClick={handleBrandClick}
         >
-          <Image src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
+          <Image
+            src="/assets/heritage/logo-sapa.webp"
+            alt=""
+            width={40}
+            height={40}
+            className="object-contain"
+          />
           <span className="brand-text">
             <span className="brand-name">SAPA Digital</span>
             <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>

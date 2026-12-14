@@ -281,6 +281,9 @@ export function createNewTrackingRecord(
     estimatedCompletion,
     currentStep: 1,
     documentFileName: data.fileName,
+    documentFileSize: data.fileSizeLabel,
+    documentMimeType: data.fileMimeType,
+    documentDataUrl: data.fileDataUrl,
     stages: buildStages(1, {
       1: {
         timestamp: submittedAt,

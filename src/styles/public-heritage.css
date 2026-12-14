@@ -577,6 +577,7 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .slip-label { display: block; font-size: 13px; color: var(--muted); }
 .sapa-public .slip-head strong { font-size: 26px; color: var(--ink); letter-spacing: .02em; }
 .sapa-public .slip-status { font-weight: 600; color: var(--brass-text); }
+.sapa-public .slip-status.is-rejected { color: var(--error); }
 .sapa-public .slip-meta { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 16px 0 36px; }
 .sapa-public .slip-meta div { display: flex; gap: 8px; font-size: 14.5px; }
 .sapa-public .slip-meta dt { color: var(--muted); }
@@ -595,6 +596,8 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .stamp b { font: 600 22px var(--font-serif); color: var(--line-strong); }
 .sapa-public .is-done .stamp { color: var(--success); border: 4px double var(--success); transform: rotate(calc(-10deg + var(--i) * 7deg)); opacity: .9; }
 .sapa-public .is-done .stamp .icon { stroke-width: 2.6; }
+.sapa-public .is-rejected .stamp { color: var(--error); border: 4px double var(--error); background: var(--error-bg); transform: rotate(calc(-8deg + var(--i) * 5deg)); opacity: .95; }
+.sapa-public .is-rejected .stamp .icon { stroke-width: 2.6; }
 .sapa-public .is-active .stamp { position: relative; color: var(--brass-text); background: rgba(176, 141, 87, .1); }
 .sapa-public .is-active .stamp::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2.5px dashed var(--brass); animation: stamp-spin 9s linear infinite; }
 @keyframes stamp-spin { to { transform: rotate(360deg); } }
@@ -604,12 +607,15 @@ html:has(.sapa-modal[open], .sapa-lightbox[open]) {
 .sapa-public .stamp-cell p { font-size: 14px; color: var(--muted); max-width: 24ch; }
 .sapa-public .stamp-date { margin-top: 10px; font: 500 13px var(--font-mono); color: var(--ink-soft); }
 .sapa-public .is-active .stamp-date { font-family: var(--font-sans); font-style: italic; color: var(--brass-text); }
+.sapa-public .is-rejected .stamp-date { font-family: var(--font-sans); font-weight: 600; color: var(--error); }
 .sapa-public .is-pending .stamp-date { font-family: var(--font-sans); color: var(--muted); }
 .sapa-public .is-pending h4 { color: var(--muted); }
 :is(.js .sapa-public, .sapa-public.js) .stamps .is-done .stamp,
-:is(.js .sapa-public, .sapa-public.js) .stamps .is-active .stamp { opacity: 0; }
+:is(.js .sapa-public, .sapa-public.js) .stamps .is-active .stamp,
+:is(.js .sapa-public, .sapa-public.js) .stamps .is-rejected .stamp { opacity: 0; }
 .sapa-public .stamps.is-in .is-done .stamp { animation: stamp-press .45s var(--ease) both; animation-delay: calc(var(--i) * 180ms + .15s); }
 .sapa-public .stamps.is-in .is-active .stamp { animation: stamp-fade .5s var(--ease) both; animation-delay: calc(var(--i) * 180ms + .15s); }
+.sapa-public .stamps.is-in .is-rejected .stamp { animation: stamp-press .45s var(--ease) both; animation-delay: calc(var(--i) * 180ms + .15s); }
 @keyframes stamp-press { from { opacity: 0; transform: scale(1.7) rotate(-20deg); } 70% { opacity: .95; } to { opacity: .9; } }
 @keyframes stamp-fade { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
 

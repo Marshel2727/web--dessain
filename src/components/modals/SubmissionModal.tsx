@@ -21,6 +21,9 @@ export interface SubmissionModalProps {
 interface SelectedFileMeta {
   name: string;
   sizeLabel: string;
+  mimeType?: string;
+  dataUrl?: string;
+  isReading?: boolean;
 }
 
 type FieldKey = "layanan" | "nama" | "instansi" | "file";
@@ -179,6 +182,7 @@ function SubmissionModalBody({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const successTitleRef = useRef<HTMLHeadingElement | null>(null);
   const submitTimerRef = useRef<number | null>(null);
+  const fileReadSeqRef = useRef(0);
 
   const [step, setStep] = useState<1 | 2 | 3>(() =>
     matchedServiceId ? 2 : 1
@@ -217,6 +221,7 @@ function SubmissionModalBody({
 
     return () => {
       cancelAnimationFrame(frameId);
+      fileReadSeqRef.current += 1;
       if (submitTimerRef.current !== null) {
         window.clearTimeout(submitTimerRef.current);
       }
@@ -278,6 +283,8 @@ function SubmissionModalBody({
 
   const acceptFile = (file: File | undefined) => {
     if (!file) return;
+    const readSeq = ++fileReadSeqRef.current;
+
     if (!ACCEPTED_EXT_RE.test(file.name)) {
       setSelectedFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -297,15 +304,48 @@ function SubmissionModalBody({
       return;
     }
 
+    const mimeType = file.type || undefined;
     const nextFile: SelectedFileMeta = {
       name: file.name,
       sizeLabel: formatFileSize(file.size),
+      mimeType,
+      isReading: true,
     };
     setSelectedFile(nextFile);
     setErrors((prev) => ({ ...prev, file: "" }));
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (fileReadSeqRef.current !== readSeq) return;
+      const dataUrl =
+        typeof reader.result === "string" ? reader.result : undefined;
+      setSelectedFile((prev) =>
+        prev
+          ? {
+              ...prev,
+              dataUrl,
+              isReading: false,
+            }
+          : prev
+      );
+    };
+    reader.onerror = () => {
+      if (fileReadSeqRef.current !== readSeq) return;
+      setSelectedFile((prev) =>
+        prev
+          ? {
+              ...prev,
+              dataUrl: undefined,
+              isReading: false,
+            }
+          : prev
+      );
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleRemoveFile = () => {
+    fileReadSeqRef.current += 1;
     setSelectedFile(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -315,7 +355,7 @@ function SubmissionModalBody({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    if (isSubmitting || (step === 3 && selectedFile?.isReading)) return;
 
     const keys = STEP_KEYS[step];
     const results = keys.map((k) => validateField(k));
@@ -352,6 +392,8 @@ function SubmissionModalBody({
       notes: notes.trim() || undefined,
       fileName: selectedFile.name,
       fileSizeLabel: selectedFile.sizeLabel,
+      fileMimeType: selectedFile.mimeType,
+      fileDataUrl: selectedFile.dataUrl,
     };
 
     const reduceMotion =
@@ -648,11 +690,15 @@ function SubmissionModalBody({
               type="submit"
               className="btn btn-primary"
               id="apply-submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (step === 3 && Boolean(selectedFile?.isReading))}
             >
               {isSubmitting ? (
                 <>
                   <span className="spinner" aria-hidden="true" /> Mengirim…
+                </>
+              ) : step === 3 && selectedFile?.isReading ? (
+                <>
+                  <span className="spinner" aria-hidden="true" /> Membaca berkas…
                 </>
               ) : step === 3 ? (
                 "Kirim Permohonan"

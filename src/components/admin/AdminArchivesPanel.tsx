@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { Archive, Plus, Search, X } from "lucide-react";
+import { Archive, Pencil, Plus, Search, X } from "lucide-react";
 import { AdminModal } from "@/components/admin/AdminModal";
 import { useSapa } from "@/context/SapaContext";
 import type { ArchiveItem, ServiceItem } from "@/types/sapa";
@@ -18,6 +18,7 @@ export interface AdminArchivesPanelProps {
     nextStatus: ArchiveItem["digitizedStatus"]
   ) => void;
   onAddArchive: (item: Omit<ArchiveItem, "id">) => void;
+  onUpdateArchive: (archiveId: string, updates: Partial<ArchiveItem>) => void;
 }
 
 const STATUS_OPTIONS: ArchiveItem["digitizedStatus"][] = [
@@ -78,6 +79,7 @@ export function AdminArchivesPanel({
   services: servicesProp,
   onUpdateStatus,
   onAddArchive,
+  onUpdateArchive,
 }: AdminArchivesPanelProps) {
   const { services: contextServices, notify } = useSapa();
   const prefersReducedMotion = useReducedMotion();
@@ -86,6 +88,9 @@ export function AdminArchivesPanel({
   const [statusFilter, setStatusFilter] = useState<string>("Semua");
   const [searchQuery, setSearchQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingArchive, setEditingArchive] = useState<ArchiveItem | null>(
+    null
+  );
 
   const [catalogCode, setCatalogCode] = useState("");
   const [title, setTitle] = useState("");
@@ -94,6 +99,10 @@ export function AdminArchivesPanel({
     useState<ArchiveItem["category"]>("Manuskrip Kuno");
   const [digitizedStatus, setDigitizedStatus] =
     useState<ArchiveItem["digitizedStatus"]>("Tersedia Digital");
+  const [originLocation, setOriginLocation] = useState("");
+  const [resolution, setResolution] = useState("");
+  const [condition, setCondition] = useState("");
+  const [relatedServiceId, setRelatedServiceId] = useState("");
   const [summary, setSummary] = useState("");
 
   const resetForm = () => {
@@ -102,11 +111,37 @@ export function AdminArchivesPanel({
     setEra("");
     setCategory("Manuskrip Kuno");
     setDigitizedStatus("Tersedia Digital");
+    setOriginLocation("");
+    setResolution("");
+    setCondition("");
+    setRelatedServiceId(activeServices[0]?.id ?? "");
     setSummary("");
+  };
+
+  const openAddModal = () => {
+    resetForm();
+    setEditingArchive(null);
+    setModalOpen(true);
+  };
+
+  const openEditModal = (item: ArchiveItem) => {
+    setEditingArchive(item);
+    setCatalogCode(item.catalogCode);
+    setTitle(item.title);
+    setEra(item.era);
+    setCategory(item.category);
+    setDigitizedStatus(item.digitizedStatus);
+    setOriginLocation(item.originLocation ?? "");
+    setResolution(item.resolution ?? "");
+    setCondition(item.condition);
+    setRelatedServiceId(item.relatedServiceId || activeServices[0]?.id || "");
+    setSummary(item.summary);
+    setModalOpen(true);
   };
 
   const handleCloseModal = () => {
     resetForm();
+    setEditingArchive(null);
     setModalOpen(false);
   };
 
@@ -137,9 +172,11 @@ export function AdminArchivesPanel({
     });
   }, [archives, statusFilter, searchQuery]);
 
-  const handleCreate = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!catalogCode.trim() || !title.trim()) {
+    const cleanCode = catalogCode.trim().toUpperCase();
+    const cleanTitle = title.trim();
+    if (!cleanCode || !cleanTitle) {
       notify(
         "Data arsip belum lengkap",
         "Kode katalog dan judul koleksi arsip tidak boleh kosong atau hanya spasi.",
@@ -148,20 +185,67 @@ export function AdminArchivesPanel({
       return;
     }
 
-    onAddArchive({
-      catalogCode: catalogCode.trim().toUpperCase(),
-      title: title.trim(),
-      era: era.trim() || "Abad XX",
-      category,
-      digitizedStatus,
-      condition: "Baik — Terdaftar di katalog digital LADS",
-      summary:
-        summary.trim() ||
-        "Entri khazanah arsip baru yang diregistrasikan melalui Panel Admin Arsiparis.",
-      relatedServiceId: activeServices[0]?.id ?? "",
-      keywords: [category, digitizedStatus, catalogCode.trim()],
-      ...CATEGORY_DEFAULT_MEDIA[category],
-    });
+    const cleanEra = era.trim();
+    const cleanSummary = summary.trim();
+    const cleanCondition = condition.trim();
+    const cleanOrigin = originLocation.trim() || undefined;
+    const cleanResolution = resolution.trim() || undefined;
+    const resolvedServiceId =
+      relatedServiceId ||
+      editingArchive?.relatedServiceId ||
+      activeServices[0]?.id ||
+      "";
+
+    if (editingArchive) {
+      const mergedKeywords = Array.from(
+        new Set([
+          ...editingArchive.keywords.filter(
+            (kw) =>
+              kw !== editingArchive.category &&
+              kw !== editingArchive.digitizedStatus &&
+              kw !== editingArchive.catalogCode
+          ),
+          category,
+          digitizedStatus,
+          cleanCode,
+        ])
+      );
+
+      onUpdateArchive(editingArchive.id, {
+        catalogCode: cleanCode,
+        title: cleanTitle,
+        era: cleanEra || editingArchive.era || "Abad XX",
+        category,
+        digitizedStatus,
+        condition:
+          cleanCondition ||
+          editingArchive.condition ||
+          "Baik — Terdaftar di katalog digital LADS",
+        summary: cleanSummary || editingArchive.summary,
+        originLocation: cleanOrigin,
+        resolution: cleanResolution,
+        relatedServiceId: resolvedServiceId,
+        keywords: mergedKeywords,
+      });
+    } else {
+      onAddArchive({
+        catalogCode: cleanCode,
+        title: cleanTitle,
+        era: cleanEra || "Abad XX",
+        category,
+        digitizedStatus,
+        condition:
+          cleanCondition || "Baik — Terdaftar di katalog digital LADS",
+        summary:
+          cleanSummary ||
+          "Entri khazanah arsip baru yang diregistrasikan melalui Panel Admin Arsiparis.",
+        originLocation: cleanOrigin,
+        resolution: cleanResolution,
+        relatedServiceId: resolvedServiceId,
+        keywords: [category, digitizedStatus, cleanCode],
+        ...CATEGORY_DEFAULT_MEDIA[category],
+      });
+    }
 
     handleCloseModal();
   };
@@ -232,7 +316,7 @@ export function AdminArchivesPanel({
 
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
+            onClick={openAddModal}
             className="inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer shrink-0 active:scale-[0.98]"
           >
             <Plus className="w-3.5 h-3.5" />
@@ -290,6 +374,7 @@ export function AdminArchivesPanel({
                   <th className="py-3 px-4">Judul Khazanah &amp; Era</th>
                   <th className="py-3 px-4">Kategori</th>
                   <th className="py-3 px-4">Status Alih Media</th>
+                  <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody
@@ -364,6 +449,17 @@ export function AdminArchivesPanel({
                         ))}
                       </select>
                     </td>
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(item)}
+                        aria-label={`Edit arsip ${item.catalogCode}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D3C6AE] bg-[#FFFDF8] hover:border-[#1F3A34] hover:text-[#1F3A34] text-xs font-semibold text-[#2A2A28] transition-colors cursor-pointer active:scale-[0.98]"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                    </td>
                   </motion.tr>
                 ))}
               </tbody>
@@ -372,17 +468,29 @@ export function AdminArchivesPanel({
         )}
       </div>
 
-      {/* Add Archive Modal */}
+      {/* Add / Edit Archive Modal */}
       <AdminModal
         isOpen={modalOpen}
         onClose={handleCloseModal}
-        title="Tambah Khazanah Arsip"
-        subtitle="Entri baru langsung tersinkron ke katalog publik /arsip"
+        title={
+          editingArchive
+            ? `Edit Khazanah Arsip (${editingArchive.catalogCode})`
+            : "Tambah Khazanah Arsip"
+        }
+        subtitle={
+          editingArchive
+            ? "Perubahan metadata langsung tersinkron ke katalog publik /arsip"
+            : "Entri baru langsung tersinkron ke katalog publik /arsip"
+        }
         icon={<Archive className="w-4 h-4 text-[#1F3A34]" />}
-        maxWidthClassName="max-w-lg"
-        ariaLabel="Tambah Koleksi Arsip Baru"
+        maxWidthClassName="max-w-xl"
+        ariaLabel={
+          editingArchive
+            ? `Edit Arsip ${editingArchive.catalogCode}`
+            : "Tambah Koleksi Arsip Baru"
+        }
       >
-        <form onSubmit={handleCreate} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -486,6 +594,84 @@ export function AdminArchivesPanel({
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="archive-origin"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
+              >
+                Lokasi Asal
+              </label>
+              <input
+                id="archive-origin"
+                type="text"
+                value={originLocation}
+                onChange={(e) => setOriginLocation(e.target.value)}
+                placeholder="Contoh: Makassar, Sulawesi Selatan"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="archive-resolution"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
+              >
+                Resolusi
+              </label>
+              <input
+                id="archive-resolution"
+                type="text"
+                value={resolution}
+                onChange={(e) => setResolution(e.target.value)}
+                placeholder="Contoh: 600 DPI · TIFF / PDF-A"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] font-mono text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                htmlFor="archive-condition"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
+              >
+                Kondisi Fisik
+              </label>
+              <input
+                id="archive-condition"
+                type="text"
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+                placeholder="Baik — Terdaftar di katalog digital LADS"
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] transition-colors"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="archive-related-service"
+                className="block text-xs font-semibold text-[#2A2A28] mb-1"
+              >
+                Layanan Terkait
+              </label>
+              <select
+                id="archive-related-service"
+                value={relatedServiceId}
+                onChange={(e) => setRelatedServiceId(e.target.value)}
+                className="w-full h-10 px-3 rounded-lg border border-[#D3C6AE] bg-[#F6F1E7] text-xs text-[#2A2A28] focus:outline-none focus:border-[#1F3A34] focus:bg-[#FFFDF8] cursor-pointer transition-colors"
+              >
+                {activeServices.length === 0 ? (
+                  <option value="">Belum ada layanan</option>
+                ) : (
+                  activeServices.map((svc) => (
+                    <option key={svc.id} value={svc.id}>
+                      {svc.code} — {svc.name}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+          </div>
+
           <div>
             <label
               htmlFor="archive-summary"
@@ -515,7 +701,7 @@ export function AdminArchivesPanel({
               type="submit"
               className="px-4 py-2 rounded-lg bg-[#1F3A34] hover:bg-[#132622] text-white text-xs font-semibold transition-colors cursor-pointer active:scale-[0.98]"
             >
-              Simpan ke Katalog
+              {editingArchive ? "Simpan Perubahan" : "Simpan ke Katalog"}
             </button>
           </div>
         </form>

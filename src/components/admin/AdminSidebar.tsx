@@ -184,11 +184,11 @@ export function AdminSidebar({
             className="flex items-center gap-2.5 min-w-0 focus:outline-none group"
           >
             <Image
-              src="/assets/heritage/logo.svg"
+              src="/assets/heritage/logo-sapa-badge.webp"
               alt="LADS"
               width={32}
               height={32}
-              className="w-8 h-8 rounded-lg shrink-0"
+              className="w-8 h-8 rounded-lg shrink-0 object-contain"
             />
             {!collapsed && (
               <div className="min-w-0">
@@ -272,34 +272,6 @@ export function AdminSidebar({
           collapsed ? "p-2.5" : "p-4"
         }`}
       >
-        <div
-          title={
-            collapsed
-              ? "BSrE · TTE Aktif — Sertifikat elektronik tersinkron dengan pelacakan publik LADS."
-              : undefined
-          }
-          className={`bg-[#132622] border border-white/10 rounded-lg ${
-            collapsed ? "p-2.5 flex items-center justify-center" : "p-3"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-[#6FAF87] opacity-60" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#6FAF87]" />
-            </span>
-            {!collapsed && (
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E6EFEA] truncate">
-                BSrE · TTE Aktif
-              </span>
-            )}
-          </div>
-          {!collapsed && (
-            <p className="mt-1 text-[11px] leading-snug text-[#A8BEB7]">
-              Sertifikat elektronik tersinkron dengan pelacakan publik LADS.
-            </p>
-          )}
-        </div>
-
         <Link
           href="/"
           title={collapsed ? "Lihat Portal Publik" : undefined}

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Info, X } from "lucide-react";
 
 const TOAST_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+export const TOAST_DURATION_MS = 2500;
 
 export interface ToastMessage {
   id: string;
@@ -22,18 +23,19 @@ export function Toast({ toast, onClose }: ToastProps) {
   const isInfo = toast?.variant === "info";
 
   return (
-    <AnimatePresence>
-      {toast && (
-        <motion.div
-          key={toast.id}
-          role="status"
-          aria-live="polite"
-          initial={{ opacity: 0, y: 16, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 10, scale: 0.98 }}
-          transition={{ duration: 0.22, ease: TOAST_EASE }}
-          className="fixed bottom-6 right-6 z-50 w-[calc(100vw-3rem)] max-w-sm overflow-hidden rounded-xl bg-[#FFFDF8] border border-[#D3C6AE] shadow-lg p-4 pb-4.5 flex items-start gap-3"
-        >
+    <div className="fixed top-5 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: -16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: TOAST_EASE }}
+            className="pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-xl bg-[#FFFDF8] border border-[#D3C6AE] shadow-lg p-4 pb-4.5 flex items-start gap-3"
+          >
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
               isInfo
@@ -76,14 +78,15 @@ export function Toast({ toast, onClose }: ToastProps) {
               key={`progress-${toast.id}`}
               initial={{ scaleX: 1 }}
               animate={{ scaleX: 0 }}
-              transition={{ duration: 4, ease: "linear" }}
+              transition={{ duration: TOAST_DURATION_MS / 1000, ease: "linear" }}
               className={`h-full origin-left ${
                 isInfo ? "bg-[#B08D57]" : "bg-[#1F3A34]"
               }`}
             />
           </div>
         </motion.div>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

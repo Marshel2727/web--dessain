@@ -214,9 +214,12 @@ export function TrackingHubPage() {
   const matchedService = foundRecord
     ? services.find((svc) => svc.id === foundRecord.serviceId)
     : undefined;
-  const isFinished = foundRecord ? foundRecord.currentStep >= 4 : false;
+  const isRejected = foundRecord?.status === "rejected";
+  const isFinished = foundRecord
+    ? !isRejected && foundRecord.currentStep >= 4
+    : false;
   const targetProgress = foundRecord
-    ? foundRecord.currentStep >= 4
+    ? isFinished
       ? 1
       : (foundRecord.currentStep - 1) / 3
     : 0;
@@ -348,10 +351,12 @@ export function TrackingHubPage() {
                           {foundRecord.receiptNumber}
                         </strong>
                       </div>
-                      <p className="slip-status">
-                        {isFinished
-                          ? "Selesai, dokumen siap"
-                          : `Tahap ${foundRecord.currentStep} dari 4, sedang diproses`}
+                      <p className={`slip-status${isRejected ? " is-rejected" : ""}`}>
+                        {isRejected
+                          ? `Ditolak pada Tahap ${foundRecord.currentStep}`
+                          : isFinished
+                            ? "Selesai, dokumen siap"
+                            : `Tahap ${foundRecord.currentStep} dari 4, sedang diproses`}
                       </p>
                     </div>
 
@@ -397,25 +402,33 @@ export function TrackingHubPage() {
                     >
                       {foundRecord.stages.map((stage, index) => {
                         const st =
-                          isFinished || stage.status === "completed"
-                            ? "is-done"
-                            : stage.status === "current"
-                              ? "is-active"
-                              : "is-pending";
+                          stage.status === "rejected"
+                            ? "is-rejected"
+                            : isFinished || stage.status === "completed"
+                              ? "is-done"
+                              : stage.status === "current"
+                                ? "is-active"
+                                : "is-pending";
                         const srStatus =
-                          st === "is-done"
-                            ? "selesai"
-                            : st === "is-active"
-                              ? "sedang berjalan"
-                              : "menunggu";
+                          st === "is-rejected"
+                            ? "ditolak"
+                            : st === "is-done"
+                              ? "selesai"
+                              : st === "is-active"
+                                ? "sedang berjalan"
+                                : "menunggu";
                         const dateLabel =
-                          st === "is-done"
-                            ? stage.timestamp || "Selesai"
-                            : st === "is-active"
-                              ? stage.timestamp
-                                ? `Sedang diproses · ${stage.timestamp}`
-                                : "Sedang diproses"
-                              : "Menunggu";
+                          st === "is-rejected"
+                            ? stage.timestamp
+                              ? `Ditolak · ${stage.timestamp}`
+                              : "Ditolak"
+                            : st === "is-done"
+                              ? stage.timestamp || "Selesai"
+                              : st === "is-active"
+                                ? stage.timestamp
+                                  ? `Sedang diproses · ${stage.timestamp}`
+                                  : "Sedang diproses"
+                                : "Menunggu";
 
                         return (
                           <li
@@ -431,9 +444,11 @@ export function TrackingHubPage() {
                                 ) : (
                                   <HeritageIcon
                                     id={
-                                      st === "is-done"
-                                        ? "i-check"
-                                        : STEP_ICON_MAP[stage.step]
+                                      st === "is-rejected"
+                                        ? "i-x"
+                                        : st === "is-done"
+                                          ? "i-check"
+                                          : STEP_ICON_MAP[stage.step]
                                     }
                                   />
                                 )}
@@ -484,7 +499,12 @@ export function TrackingHubPage() {
                     )}
 
                     <div className="track-actions">
-                      {!isFinished && (
+                      {isRejected ? (
+                        <p className="track-note">
+                          {foundRecord.rejectionReason ??
+                            "Permohonan ditolak oleh arsiparis."}
+                        </p>
+                      ) : !isFinished ? (
                         <p className="track-note">
                           Estimasi selesai: {foundRecord.estimatedCompletion}
                           {matchedService?.estimatedTime
@@ -492,8 +512,7 @@ export function TrackingHubPage() {
                             : ""}
                           .
                         </p>
-                      )}
-                      {isFinished && (
+                      ) : (
                         <p className="track-note">
                           Dokumen ditandatangani elektronik dan siap diunduh.
                         </p>
@@ -588,14 +607,18 @@ export function TrackingHubPage() {
                                   fontSize: "12px",
                                   fontWeight: 600,
                                   color:
-                                    rec.currentStep >= 4
-                                      ? "var(--success)"
-                                      : "var(--brass-text)",
+                                    rec.status === "rejected"
+                                      ? "var(--error)"
+                                      : rec.currentStep >= 4
+                                        ? "var(--success)"
+                                        : "var(--brass-text)",
                                 }}
                               >
-                                {rec.currentStep >= 4
-                                  ? "Selesai"
-                                  : `Tahap ${rec.currentStep}/4`}
+                                {rec.status === "rejected"
+                                  ? "Ditolak"
+                                  : rec.currentStep >= 4
+                                    ? "Selesai"
+                                    : `Tahap ${rec.currentStep}/4`}
                               </span>
                             </span>
                             <span

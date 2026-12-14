@@ -172,9 +172,12 @@ export function TrackingSection({
   const matchedService = foundRecord
     ? services.find((svc) => svc.id === foundRecord.serviceId)
     : undefined;
-  const isFinished = foundRecord ? foundRecord.currentStep >= 4 : false;
+  const isRejected = foundRecord?.status === "rejected";
+  const isFinished = foundRecord
+    ? !isRejected && foundRecord.currentStep >= 4
+    : false;
   const targetProgress = foundRecord
-    ? foundRecord.currentStep >= 4
+    ? isFinished
       ? 1
       : (foundRecord.currentStep - 1) / 3
     : 0;
@@ -294,10 +297,12 @@ export function TrackingSection({
                     <span className="slip-label">Nomor resi</span>
                     <strong className="mono">{foundRecord.receiptNumber}</strong>
                   </div>
-                  <p className="slip-status">
-                    {isFinished
-                      ? "Selesai, dokumen siap"
-                      : `Tahap ${foundRecord.currentStep} dari 4, sedang diproses`}
+                  <p className={`slip-status${isRejected ? " is-rejected" : ""}`}>
+                    {isRejected
+                      ? `Ditolak pada Tahap ${foundRecord.currentStep}`
+                      : isFinished
+                        ? "Selesai, dokumen siap"
+                        : `Tahap ${foundRecord.currentStep} dari 4, sedang diproses`}
                   </p>
                 </div>
 
@@ -331,25 +336,33 @@ export function TrackingSection({
                 >
                   {foundRecord.stages.map((stage, index) => {
                     const st =
-                      isFinished || stage.status === "completed"
-                        ? "is-done"
-                        : stage.status === "current"
-                          ? "is-active"
-                          : "is-pending";
+                      stage.status === "rejected"
+                        ? "is-rejected"
+                        : isFinished || stage.status === "completed"
+                          ? "is-done"
+                          : stage.status === "current"
+                            ? "is-active"
+                            : "is-pending";
                     const srStatus =
-                      st === "is-done"
-                        ? "selesai"
-                        : st === "is-active"
-                          ? "sedang berjalan"
-                          : "menunggu";
+                      st === "is-rejected"
+                        ? "ditolak"
+                        : st === "is-done"
+                          ? "selesai"
+                          : st === "is-active"
+                            ? "sedang berjalan"
+                            : "menunggu";
                     const dateLabel =
-                      st === "is-done"
-                        ? stage.timestamp || "Selesai"
-                        : st === "is-active"
-                          ? stage.timestamp
-                            ? `Sedang diproses · ${stage.timestamp}`
-                            : "Sedang diproses"
-                          : "Menunggu";
+                      st === "is-rejected"
+                        ? stage.timestamp
+                          ? `Ditolak · ${stage.timestamp}`
+                          : "Ditolak"
+                        : st === "is-done"
+                          ? stage.timestamp || "Selesai"
+                          : st === "is-active"
+                            ? stage.timestamp
+                              ? `Sedang diproses · ${stage.timestamp}`
+                              : "Sedang diproses"
+                            : "Menunggu";
 
                     return (
                       <li
@@ -365,9 +378,11 @@ export function TrackingSection({
                             ) : (
                               <HeritageIcon
                                 id={
-                                  st === "is-done"
-                                    ? "i-check"
-                                    : STEP_ICON_MAP[stage.step]
+                                  st === "is-rejected"
+                                    ? "i-x"
+                                    : st === "is-done"
+                                      ? "i-check"
+                                      : STEP_ICON_MAP[stage.step]
                                 }
                               />
                             )}
@@ -396,7 +411,21 @@ export function TrackingSection({
                 </ol>
 
                 <div className="track-actions">
-                  {isFinished ? (
+                  {isRejected ? (
+                    <>
+                      <p className="track-note">
+                        {foundRecord.rejectionReason ??
+                          "Permohonan ditolak oleh arsiparis."}
+                      </p>
+                      <button
+                        type="button"
+                        className="btn btn-ghost"
+                        onClick={() => runTrack(searchedCode)}
+                      >
+                        Perbarui status
+                      </button>
+                    </>
+                  ) : isFinished ? (
                     <>
                       <p className="track-note">
                         Dokumen ditandatangani elektronik dan siap diunduh.

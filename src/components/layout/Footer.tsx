@@ -21,7 +21,13 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
             className="brand brand-light"
             aria-label="SAPA Digital, kembali ke beranda"
           >
-            <Image src="/assets/heritage/logo.svg" alt="" width={40} height={40} />
+            <Image
+              src="/assets/heritage/logo-sapa-badge.webp"
+              alt=""
+              width={40}
+              height={40}
+              className="rounded-lg object-contain"
+            />
             <span className="brand-text">
               <span className="brand-name">SAPA Digital</span>
               <span className="brand-sub">Lembaga Arsip &amp; Dokumentasi Sejarah</span>

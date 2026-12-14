@@ -103,11 +103,17 @@ export function AdminOverviewPanel({
 
   const kpis = useMemo(() => {
     const total = recordList.length;
-    const waiting = recordList.filter((r) => r.currentStep === 1).length;
-    const processing = recordList.filter(
-      (r) => r.currentStep === 2 || r.currentStep === 3
+    const waiting = recordList.filter(
+      (r) => r.status !== "rejected" && r.currentStep === 1
     ).length;
-    const completed = recordList.filter((r) => r.currentStep === 4).length;
+    const processing = recordList.filter(
+      (r) =>
+        r.status !== "rejected" &&
+        (r.currentStep === 2 || r.currentStep === 3)
+    ).length;
+    const completed = recordList.filter(
+      (r) => r.status !== "rejected" && r.currentStep === 4
+    ).length;
     return { total, waiting, processing, completed };
   }, [recordList]);
 
@@ -226,8 +232,8 @@ export function AdminOverviewPanel({
     return [...recordList]
       .reverse()
       .sort((a, b) => {
-        const aDone = a.currentStep === 4 ? 1 : 0;
-        const bDone = b.currentStep === 4 ? 1 : 0;
+        const aDone = a.currentStep === 4 || a.status === "rejected" ? 1 : 0;
+        const bDone = b.currentStep === 4 || b.status === "rejected" ? 1 : 0;
         return aDone - bDone;
       })
       .slice(0, 4);
@@ -476,6 +482,7 @@ export function AdminOverviewPanel({
 
         <div className="divide-y divide-[#E3DACA]">
           {recentQueue.map((record) => {
+            const isRejected = record.status === "rejected";
             const stageTitle =
               record.stages.find((s) => s.step === record.currentStep)?.title ??
               "";
@@ -491,10 +498,14 @@ export function AdminOverviewPanel({
                     </span>
                     <span
                       className={`text-[11px] font-semibold px-2 py-0.5 rounded border ${
-                        STAGE_BADGE_MAP[record.currentStep]
+                        isRejected
+                          ? "bg-[#F8E7E3] text-[#B3402E] border-[#E5B4AC]"
+                          : STAGE_BADGE_MAP[record.currentStep]
                       }`}
                     >
-                      Tahap {record.currentStep}/4 · {stageTitle}
+                      {isRejected
+                        ? `Ditolak · Tahap ${record.currentStep}/4`
+                        : `Tahap ${record.currentStep}/4 · ${stageTitle}`}
                     </span>
                   </div>
                   <p className="text-sm font-medium text-[#2A2A28] mt-1 truncate">
