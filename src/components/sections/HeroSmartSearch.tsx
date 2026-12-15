@@ -170,6 +170,7 @@ export function HeroSmartSearch({
   const searchContainerRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const mobileTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useEffect(() => {
     const hoverMq = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -357,7 +358,11 @@ export function HeroSmartSearch({
     setTilt(null);
     setIsTilting(false);
     if (focusTab) {
-      tabRefs.current[idx]?.focus();
+      if (mobileTabRefs.current[idx]?.offsetParent !== null) {
+        mobileTabRefs.current[idx]?.focus();
+      } else {
+        tabRefs.current[idx]?.focus();
+      }
     }
   };
 
@@ -500,6 +505,34 @@ export function HeroSmartSearch({
           aria-label="Arsip pilihan di meja arsiparis"
         >
           <div
+            className="desk-tabs-mobile"
+            role="tablist"
+            aria-label="Pilih kategori arsip unggulan"
+          >
+            {deskItems.map(({ slot }, i) => {
+              const isFront = i === deskActive;
+              return (
+                <button
+                  key={slot.key}
+                  ref={(el) => {
+                    mobileTabRefs.current[i] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`desk-mtab-${i}`}
+                  className={`desk-mtab ${slot.colorClass}${isFront ? " is-active" : ""}`}
+                  aria-selected={isFront}
+                  aria-controls={`desk-card-${i}`}
+                  onClick={() => selectDesk(i)}
+                  onKeyDown={handleTabKeyDown}
+                >
+                  {slot.tab}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
             className="desk-pile"
             id="desk-pile"
             onPointerLeave={clearTilt}
@@ -568,7 +601,6 @@ export function HeroSmartSearch({
                     <h3
                       className="pile-title"
                       style={{
-                        maxWidth: "22ch",
                         display: "-webkit-box",
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: "vertical",

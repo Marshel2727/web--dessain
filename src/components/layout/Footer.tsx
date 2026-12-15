@@ -84,7 +84,6 @@ export function Footer({ services, onOpenSubmission }: FooterProps) {
           bersifat simulasi.
         </p>
         <p className="footer-credit">SAPA Digital &middot; Portal Resmi LADS</p>
-        <Link href="/admin">Portal Admin</Link>
         <a
           href="#beranda"
           onClick={(e) => {

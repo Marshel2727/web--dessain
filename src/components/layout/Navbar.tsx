@@ -306,13 +306,6 @@ export function Navbar({ onOpenSubmission, activeSubmissionCount }: NavbarProps)
               >
                 Ajukan Layanan
               </button>
-              <Link
-                href="/admin"
-                className="nav-admin-link"
-                onClick={() => setMenuOpen(false)}
-              >
-                Admin
-              </Link>
             </li>
           </ul>
         </nav>

@@ -31,8 +31,9 @@
 .sapa-public .card-cat { font-size: 12.5px; font-weight: 600; color: var(--brass-text); background: rgba(176, 141, 87, .14); padding: 3px 10px; border-radius: 4px; }
 .sapa-public .service-card h3 { font-size: 22px; line-height: 1.2; }
 .sapa-public .service-card p { color: var(--muted); font-size: 15px; }
-.sapa-public .card-foot { margin-top: auto; padding-top: 16px; border-top: 1px dashed var(--line-strong); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.sapa-public .card-foot .btn { min-height: 44px; padding: 0 18px; font-size: 14.5px; }
+.sapa-public .card-foot { margin-top: auto; padding-top: 16px; border-top: 1px dashed var(--line-strong); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.sapa-public .card-foot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sapa-public .card-foot .btn { min-height: 44px; padding: 0 15px; font-size: 14px; }
 
 /* ---------- Subpages (/arsip, /layanan, /pelacakan) ---------- */
 .sapa-public .site-header:has(+ main .subpage) {
@@ -261,7 +262,7 @@
   .sapa-public .directory-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .sapa-public .chips { flex-wrap: nowrap; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 2px 20px 6px; scrollbar-width: none; }
   .sapa-public .chips::-webkit-scrollbar { display: none; }
   .sapa-public .chip { flex-shrink: 0; }
@@ -270,6 +271,12 @@
   .sapa-public .explorer-toolbar { padding: 16px; }
   .sapa-public .explorer-controls { flex-direction: column; align-items: stretch; }
   .sapa-public .explorer-selects select { width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .sapa-public .card-foot { flex-direction: column; align-items: stretch; }
+  .sapa-public .card-foot-actions { width: 100%; }
+  .sapa-public .card-foot-actions .btn { flex: 1 1 150px; }
 }
 
 @media print {

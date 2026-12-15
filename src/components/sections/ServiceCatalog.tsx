@@ -88,6 +88,21 @@ export function ServiceCatalog({
     return () => clearTimeout(timer);
   }, [highlightedServiceId, reduceMotion, services]);
 
+  const handleScrollToDownloads = (
+    event: React.MouseEvent<HTMLAnchorElement>
+  ) => {
+    const target = document.querySelector<HTMLElement>("#unduhan");
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+    if (window.location.hash !== "#unduhan") {
+      window.history.replaceState(null, "", "#unduhan");
+    }
+  };
+
   // Replay index-card swap animation when active drawer changes
   useEffect(() => {
     const currentId = activeService?.id ?? "";
@@ -196,13 +211,23 @@ export function ServiceCatalog({
                       {activeService.estimatedTime}
                     </span>
                   </span>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => onApplyService(activeService.id)}
-                  >
-                    Ajukan layanan ini
-                  </button>
+                  <div className="index-foot-actions">
+                    <Link
+                      href="/#unduhan"
+                      className="btn btn-ghost"
+                      onClick={handleScrollToDownloads}
+                    >
+                      <HeritageIcon id="i-download" className="icon" />
+                      <span>Template berkas</span>
+                    </Link>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => onApplyService(activeService.id)}
+                    >
+                      Ajukan layanan ini
+                    </button>
+                  </div>
                 </div>
               </>
             )}

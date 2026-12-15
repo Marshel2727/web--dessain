@@ -236,13 +236,19 @@ export function ServicesDirectoryPage() {
                         <HeritageIcon id="i-clock" className="icon" />
                         <span>{service.estimatedTime}</span>
                       </span>
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => openSubmission(service.id)}
-                      >
-                        Ajukan Layanan
-                      </button>
+                      <div className="card-foot-actions">
+                        <Link href="/#unduhan" className="btn btn-ghost">
+                          <HeritageIcon id="i-download" className="icon" />
+                          <span>Template berkas</span>
+                        </Link>
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => openSubmission(service.id)}
+                        >
+                          Ajukan Layanan
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
